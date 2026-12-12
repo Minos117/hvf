@@ -32,10 +32,27 @@ public final class Lock {
         return laser || THERMAL.equals(gun.getAttachmentId(s, AttachmentType.SCOPE));
     }
 
-    /** Player is aiming (ADS) a gun with a ZAIA laser and/or ZAIA scope (bullet not required). */
+    public static boolean hasZaiaLaser(ItemStack s) {
+        IGun gun = IGun.getIGunOrNull(s);
+        return gun != null && LASER.equals(gun.getAttachmentId(s, AttachmentType.LASER));
+    }
+
+    /** ZAIA laser: lock is always on (hip-fire too). Any other laser / ZAIA scope: lock while aiming. */
     public static boolean active(Player p) {
         ItemStack s = p.getMainHandItem();
+        if (hasZaiaLaser(s)) return true;
         return IGunOperator.fromLivingEntity(p).getSynIsAiming() && hasSight(s);
+    }
+
+    /** True when no block is between the eye and the entity's head or body. */
+    public static boolean visible(Player p, LivingEntity e) {
+        Vec3 eye = p.getEyePosition();
+        for (Vec3 t : new Vec3[]{e.getEyePosition(), e.getBoundingBox().getCenter()}) {
+            var r = p.level().clip(new net.minecraft.world.level.ClipContext(eye, t,
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+            if (r.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return true;
+        }
+        return false;
     }
 
     /** Living entity closest to the crosshair inside the cone (no line-of-sight check, so walls do not block locking). */
@@ -47,9 +64,9 @@ public final class Lock {
         for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, box, x -> x != p && x.isAlive() && !(x instanceof Player) && !(x instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
             Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
             double d = to.length();
-            if (d < 1 || d > RANGE) continue;
+            if (d < 1 || d > RANGE || !visible(p, e)) continue;
             double dot = to.scale(1 / d).dot(look);
-            if (dot > best) { best = dot; pick = e; }
+            if (dot > best && visible(p, e)) { best = dot; pick = e; }
         }
         return pick;
     }
@@ -57,22 +74,5 @@ public final class Lock {
     public static boolean hasScope(ItemStack s) {
         IGun gun = IGun.getIGunOrNull(s);
         return gun != null && THERMAL.equals(gun.getAttachmentId(s, AttachmentType.SCOPE));
-    }
-
-    /** Nearest living entity on the crosshair ray, ignoring blocks. Returns the entry point of the ray into its hitbox. */
-    public static Vec3 onRay(Player p, double range) {
-        Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(range));
-        AABB box = new AABB(eye, end).inflate(1);
-        double best = Double.MAX_VALUE;
-        Vec3 pick = null;
-        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, box, x -> x != p && x.isAlive()
-                && !(x instanceof Player) && !(x instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
-            var hit = e.getBoundingBox().inflate(0.3).clip(eye, end);
-            if (hit.isPresent()) {
-                double d = hit.get().distanceToSqr(eye);
-                if (d < best) { best = d; pick = hit.get(); }
-            }
-        }
-        return pick;
     }
 }

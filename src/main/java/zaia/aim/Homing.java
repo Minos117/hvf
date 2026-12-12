@@ -12,23 +12,17 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public final class Homing {
     /**
-     * Locked shot (ZAIA laser/scope): bullet goes to the target's head.
-     * ZAIA bullet without lock: bullet goes to the first mob on the crosshair ray, blocks ignored.
-     * In both cases the bullet is placed just in front of the target, so walls never stop it.
+     * Locked shot (ZAIA laser always, scope while aiming): bullet goes to the target's head.
+     * No lock when a block is in the way.
      */
     @SubscribeEvent
     public void onJoin(EntityJoinLevelEvent e) {
         if (e.getLevel().isClientSide() || !(e.getEntity() instanceof EntityKineticBullet b)) return;
         if (!(b.getOwner() instanceof Player p)) return;
-        boolean lockOn = Lock.active(p), bullet = Lock.hasBullet(p.getMainHandItem());
-        if (!lockOn && !bullet) return;
-        Vec3 aim = null;
-        if (lockOn) {
-            LivingEntity t = Lock.find(p);
-            if (t != null) aim = t.getEyePosition();
-        }
-        if (aim == null && bullet) aim = Lock.onRay(p, Lock.RANGE);
-        if (aim == null) return;
+        if (!Lock.active(p)) return;
+        LivingEntity t = Lock.find(p); // only mobs with a clear line of sight (blocks in the way = no lock)
+        if (t == null) return;
+        Vec3 aim = t.getEyePosition();
         Vec3 eye = p.getEyePosition();
         double speed = Math.max(b.getDeltaMovement().length(), 1.0);
         Vec3 dir = aim.subtract(eye).normalize();
