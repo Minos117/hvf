@@ -86,6 +86,13 @@ public final class ClientHud {
             g.drawCenteredString(mc.font, "LOCK " + dist + "m", 0, 0, red);
             g.pose().popPose();
         }
+        else if (Lock.active(mc.player)) {
+            g.pose().pushPose();
+            g.pose().translate(w / 2f, h / 2f + 22, 0);
+            g.pose().scale(0.6f, 0.6f, 1f);
+            g.drawCenteredString(mc.font, "ZAIA LOCK READY", 0, 0, 0xFF80FF80);
+            g.pose().popPose();
+        }
         if (hitTicks > 0) {
             g.pose().pushPose();
             g.pose().translate(w / 2f + 40, h / 2f - 4, 0);

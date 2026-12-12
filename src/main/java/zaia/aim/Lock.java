@@ -23,10 +23,13 @@ public final class Lock {
     public static final ResourceLocation THERMAL = new ResourceLocation("zaia", "aim_thermal");
 
     /** ZAIA laser or ZAIA thermal sight installed (lock-on works only with one of them). */
+    /** Any laser (ZAIA or TACZ's own, e.g. NGAL) or the ZAIA night scope installed: lock-on works with either. */
     public static boolean hasSight(ItemStack s) {
         IGun gun = IGun.getIGunOrNull(s);
-        return gun != null && (LASER.equals(gun.getAttachmentId(s, AttachmentType.LASER))
-                || THERMAL.equals(gun.getAttachmentId(s, AttachmentType.SCOPE)));
+        if (gun == null) return false;
+        ResourceLocation l = gun.getAttachmentId(s, AttachmentType.LASER);
+        boolean laser = l != null && !l.getPath().isEmpty() && !l.getPath().equals("empty");
+        return laser || THERMAL.equals(gun.getAttachmentId(s, AttachmentType.SCOPE));
     }
 
     /** Player is aiming (ADS) a gun with a ZAIA laser and/or ZAIA scope (bullet not required). */

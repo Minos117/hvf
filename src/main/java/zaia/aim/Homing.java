@@ -39,6 +39,14 @@ public final class Homing {
         b.hasImpulse = true;
     }
 
+    /** Hit marker as early as possible so it never gets missed. */
+    @SubscribeEvent
+    public void onHitPre(EntityHurtByGunEvent.Pre e) {
+        if (e.getLogicalSide().isClient()) return;
+        if (e.getAttacker() instanceof ServerPlayer p
+                && (Lock.hasBullet(p.getMainHandItem()) || Lock.hasSight(p.getMainHandItem()))) Net.sendHit(p);
+    }
+
     /** ZAIA bullet: every mob hit dies, whatever its health or damage cap. */
     @SubscribeEvent
     public void onHit(EntityHurtByGunEvent.Post e) {
