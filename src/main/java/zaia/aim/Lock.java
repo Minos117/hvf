@@ -29,10 +29,10 @@ public final class Lock {
                 || THERMAL.equals(gun.getAttachmentId(s, AttachmentType.SCOPE)));
     }
 
-    /** Player is aiming (ADS) a gun with the ZAIA bullet AND a ZAIA laser/thermal sight. */
+    /** Player is aiming (ADS) a gun with a ZAIA laser and/or ZAIA scope (bullet not required). */
     public static boolean active(Player p) {
         ItemStack s = p.getMainHandItem();
-        return IGunOperator.fromLivingEntity(p).getSynIsAiming() && hasBullet(s) && hasSight(s);
+        return IGunOperator.fromLivingEntity(p).getSynIsAiming() && hasSight(s);
     }
 
     /** Living entity closest to the crosshair inside the cone (no line-of-sight check, so walls do not block locking). */
@@ -49,5 +49,10 @@ public final class Lock {
             if (dot > best) { best = dot; pick = e; }
         }
         return pick;
+    }
+
+    public static boolean hasScope(ItemStack s) {
+        IGun gun = IGun.getIGunOrNull(s);
+        return gun != null && THERMAL.equals(gun.getAttachmentId(s, AttachmentType.SCOPE));
     }
 }

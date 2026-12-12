@@ -2,9 +2,9 @@
   "pack.zaia.name": "ZAIA Pack",
   "pack.zaia.desc": "ZAIA God Bullet Killer ammo attachment",
   "tacz.attachment.zaia_god_bullet_killer.name": "§6§lZAIA God Bullet Killer",
-  "tacz.attachment.zaia_god_bullet_killer.desc": "ยิงนัดเดียวม็อบทุกตัวตาย\nดาเมจมหาศาล ทะลุเกราะ\nล็อกเป้าต้องใช้คู่เลเซอร์หรือกล้อง ZAIA",
-  "tacz.attachment.zaia_aim_laser.name": "§c§lZAIA Aim Laser",
-  "tacz.attachment.zaia_aim_laser.desc": "เลเซอร์แดง ใช้คู่กระสุน ZAIA เพื่อล็อกหัว",
-  "tacz.attachment.zaia_aim_thermal.name": "§f§lZAIA Thermal Sight",
-  "tacz.attachment.zaia_aim_thermal.desc": "กล้องความร้อนสีเทา มอนส์ไฮไลท์ขาว ไม่ซูม ใช้คู่กระสุน ZAIA เพื่อล็อกหัว"
+  "tacz.attachment.zaia_god_bullet_killer.desc": "ยิงนัดเดียวม็อบทุกตัวตาย\nดาเมจมหาศาล ทะลุเกราะ",
+  "tacz.attachment.zaia_aim_laser.name": "§b§lZAIA Laser",
+  "tacz.attachment.zaia_aim_laser.desc": "เลเซอร์แบบ NGAL เล็งเพื่อล็อกหัว (ไม่ต้องใช้กระสุน ZAIA)",
+  "tacz.attachment.zaia_aim_thermal.name": "§f§lZAIA Night Scope",
+  "tacz.attachment.zaia_aim_thermal.desc": "กล้องมองกลางคืน มอนส์ส่องสว่างทะลุกำแพง/น้ำ เล็งเพื่อล็อกหัว"
 }

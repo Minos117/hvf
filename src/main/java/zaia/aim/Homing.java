@@ -32,8 +32,10 @@ public final class Homing {
     @SubscribeEvent
     public void onHit(EntityHurtByGunEvent.Post e) {
         if (e.getLogicalSide().isClient()) return;
-        if (!(e.getAttacker() instanceof ServerPlayer p) || !Lock.hasBullet(p.getMainHandItem())) return;
-        if (e.getHurtEntity() instanceof LivingEntity t && !(t instanceof Player)) {
+        if (!(e.getAttacker() instanceof ServerPlayer p)) return;
+        boolean bullet = Lock.hasBullet(p.getMainHandItem());
+        if (!bullet && !Lock.hasSight(p.getMainHandItem())) return;
+        if (bullet && e.getHurtEntity() instanceof LivingEntity t && !(t instanceof Player)) {
             DamageSource src = t.level().damageSources().genericKill();
             if (!t.isDeadOrDying()) t.hurt(src, Float.MAX_VALUE);
             if (!t.isDeadOrDying()) { t.setHealth(0f); t.die(src); }
