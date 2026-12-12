@@ -6,5 +6,7 @@
   "tacz.attachment.zaia_aim_laser.name": "§b§lZAIA Laser",
   "tacz.attachment.zaia_aim_laser.desc": "Auto head lock-on, always on (hip-fire too). Blocked targets are not locked.",
   "tacz.attachment.zaia_aim_thermal.name": "§f§lZAIA Night Scope",
-  "tacz.attachment.zaia_aim_thermal.desc": "Cat-vision night scope, mobs glow through walls and water. Lock-on while aiming."
+  "tacz.attachment.zaia_aim_thermal.desc": "Cat-vision night scope (realistic night view). Lock-on while aiming.",
+  "tacz.attachment.zaia_aim_thermal_hot.name": "§7§lZAIA Thermal Scope",
+  "tacz.attachment.zaia_aim_thermal_hot.desc": "Gray thermal view, mobs shown bright white. Lock-on while aiming."
 }

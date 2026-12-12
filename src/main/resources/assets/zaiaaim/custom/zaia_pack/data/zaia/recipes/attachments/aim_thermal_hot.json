@@ -1,0 +1,15 @@
+{
+  "materials": [
+    {
+      "item": {
+        "item": "minecraft:nether_star"
+      },
+      "count": 5
+    }
+  ],
+  "result": {
+    "type": "attachment",
+    "id": "zaia:aim_thermal_hot"
+  },
+  "type": "tacz:gun_smith_table_crafting"
+}

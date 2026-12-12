@@ -6,5 +6,7 @@
   "tacz.attachment.zaia_aim_laser.name": "§b§lZAIA Laser",
   "tacz.attachment.zaia_aim_laser.desc": "ล็อกหัวอัตโนมัติตลอดเวลา (ยิงเอวก็ล็อก) มีบล็อกบังจะไม่ล็อก",
   "tacz.attachment.zaia_aim_thermal.name": "§f§lZAIA Night Scope",
-  "tacz.attachment.zaia_aim_thermal.desc": "กล้องมองกลางคืนแบบตาแมว มอนส์เรืองทะลุกำแพง/น้ำ ล็อกหัวตอนเล็ง"
+  "tacz.attachment.zaia_aim_thermal.desc": "กล้องมองกลางคืนแบบตาแมว ภาพสมจริง ล็อกหัวตอนเล็ง",
+  "tacz.attachment.zaia_aim_thermal_hot.name": "§7§lZAIA Thermal Scope",
+  "tacz.attachment.zaia_aim_thermal_hot.desc": "กล้องความร้อน ภาพสีเทา มอนส์ไฮไลท์ขาว ล็อกหัวตอนเล็ง"
 }
