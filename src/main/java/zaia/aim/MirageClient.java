@@ -1,0 +1,87 @@
+package zaia.aim;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ComputeFovModifierEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+public final class MirageClient {
+    /** Forge-bus events: orbiting swords around the player, bow-like zoom while charging. */
+    @Mod.EventBusSubscriber(modid = "zaiaaim", value = Dist.CLIENT)
+    public static final class Events {
+        @SubscribeEvent
+        public static void onPlayer(RenderPlayerEvent.Post e) {
+            Player p = e.getEntity();
+            if (!MirageEvents.holding(p)) return;
+            ItemStack st = new ItemStack(Reg.MIRAGE.get());
+            float time = p.tickCount + e.getPartialTick();
+            PoseStack ps = e.getPoseStack();
+            MultiBufferSource buf = e.getMultiBufferSource();
+            for (int i = 0; i < MirageEvents.ORBIT; i++) {
+                Vec3 o = MirageEvents.orbitPos(time, i);
+                float a = time * 8f + i * (360f / MirageEvents.ORBIT);
+                ps.pushPose();
+                ps.translate(o.x, o.y, o.z);
+                ps.mulPose(Axis.YP.rotationDegrees(-a));      // follow the circle
+                ps.mulPose(Axis.ZP.rotationDegrees(-45f));    // blade points along the orbit direction
+                ps.scale(1.6f, 1.6f, 1.6f);
+                Minecraft.getInstance().getItemRenderer().renderStatic(st, ItemDisplayContext.GROUND, 0xF000F0,
+                        OverlayTexture.NO_OVERLAY, ps, buf, p.level(), p.getId());
+                ps.popPose();
+            }
+        }
+
+        @SubscribeEvent
+        public static void onFov(ComputeFovModifierEvent e) {
+            Player p = e.getPlayer();
+            if (p.isUsingItem() && p.getUseItem().is(Reg.MIRAGE.get())) {
+                float t = Math.min(p.getTicksUsingItem() / 20f, 1f);
+                e.setNewFovModifier(e.getNewFovModifier() * (1f - t * t * 0.15f));
+            }
+        }
+    }
+
+    /** Mod-bus: renderer for the flying swords. */
+    @Mod.EventBusSubscriber(modid = "zaiaaim", bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    public static final class Setup {
+        @SubscribeEvent
+        public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
+            e.registerEntityRenderer(Reg.SWORD.get(), SwordRenderer::new);
+        }
+    }
+
+    public static final class SwordRenderer extends EntityRenderer<SummonedSword> {
+        public SwordRenderer(EntityRendererProvider.Context c) { super(c); }
+
+        @Override
+        public void render(SummonedSword en, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
+            ps.pushPose();
+            ps.mulPose(Axis.YP.rotationDegrees(Mth.lerp(pt, en.yRotO, en.getYRot()) - 90f));
+            ps.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(pt, en.xRotO, en.getXRot())));
+            ps.mulPose(Axis.ZP.rotationDegrees(-45f));
+            ps.scale(1.8f, 1.8f, 1.8f);
+            Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(Reg.MIRAGE.get()),
+                    ItemDisplayContext.GROUND, 0xF000F0, OverlayTexture.NO_OVERLAY, ps, buf, en.level(), en.getId());
+            ps.popPose();
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(SummonedSword en) { return TextureAtlas.LOCATION_BLOCKS; }
+    }
+}
