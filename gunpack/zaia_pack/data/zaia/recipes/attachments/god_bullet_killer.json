@@ -1,0 +1,15 @@
+{
+  "materials": [
+    {
+      "item": {
+        "item": "minecraft:nether_star"
+      },
+      "count": 20
+    }
+  ],
+  "result": {
+    "type": "attachment",
+    "id": "zaia:god_bullet_killer"
+  },
+  "type": "tacz:gun_smith_table_crafting"
+}

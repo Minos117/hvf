@@ -1,0 +1,8 @@
+{
+  "name": "tacz.attachment.zaia_god_bullet_killer.name",
+  "display": "zaia:god_bullet_killer_display",
+  "data": "zaia:god_bullet_killer_data",
+  "tooltip": "tacz.attachment.zaia_god_bullet_killer.desc",
+  "type": "extended_mag",
+  "sort": 9999
+}

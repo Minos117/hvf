@@ -1,0 +1,8 @@
+{
+  "name": "tacz.attachment.zaia_aim_laser.name",
+  "display": "zaia:aim_laser_display",
+  "data": "zaia:aim_laser_data",
+  "tooltip": "tacz.attachment.zaia_aim_laser.desc",
+  "type": "laser",
+  "sort": 9998
+}

@@ -1,0 +1,10 @@
+{
+  "pack.zaia.name": "ZAIA Pack",
+  "pack.zaia.desc": "ZAIA God Bullet Killer ammo attachment",
+  "tacz.attachment.zaia_god_bullet_killer.name": "§6§lZAIA God Bullet Killer",
+  "tacz.attachment.zaia_god_bullet_killer.desc": "ยิงนัดเดียวตาย\nดาเมจมหาศาล ทะลุเกราะ เฮดช็อตเสมอ\nแม็กจุเพิ่ม",
+  "tacz.attachment.zaia_aim_laser.name": "§c§lZAIA Aim Laser",
+  "tacz.attachment.zaia_aim_laser.desc": "เลเซอร์แดง เล็งพร้อมกระสุน ZAIA เพื่อล็อกเป้า",
+  "tacz.attachment.zaia_aim_thermal.name": "§c§lZAIA Thermal Sight",
+  "tacz.attachment.zaia_aim_thermal.desc": "กล้องความร้อนโทนแดง ไม่ซูม (เหมือน hipfire) เล็งพร้อมกระสุน ZAIA เพื่อล็อกเป้า"
+}

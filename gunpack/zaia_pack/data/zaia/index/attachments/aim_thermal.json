@@ -1,0 +1,8 @@
+{
+  "name": "tacz.attachment.zaia_aim_thermal.name",
+  "display": "zaia:aim_thermal_display",
+  "data": "zaia:aim_thermal_data",
+  "tooltip": "tacz.attachment.zaia_aim_thermal.desc",
+  "type": "scope",
+  "sort": 9997
+}

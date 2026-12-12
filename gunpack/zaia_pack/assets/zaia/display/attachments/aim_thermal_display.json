@@ -1,0 +1,31 @@
+{
+  "slot": "tacz:attachment/slot/sight_infitac_fmp13",
+  "model": "tacz:attachment/sight_infitac_fmp13_geo",
+  "texture": "tacz:attachment/uv/sight_infitac_fmp13",
+  "lod": {
+    "model": "tacz:attachment/lod/sight_infitac_fmp13",
+    "texture": "tacz:attachment/lod/sight_infitac_fmp13"
+  },
+  "zoom": [
+    1.0
+  ],
+  "scope": true,
+  "sight": false,
+  "fov": 70.0,
+  "scope_lens": {
+    "distortion": 0,
+    "aberration": 0.007,
+    "edge_width": 0.35,
+    "vignette_strength": 1.0,
+    "vignette_width": 0.25,
+    "tint": "#FF2020",
+    "tint_strength": 0.55,
+    "vision_mode": "THERMAL_IRONBOW",
+    "vision_gain": 3.0,
+    "vision_noise": 0.1
+  },
+  "sounds": {
+    "install": "tacz:attachments/scope_general_e",
+    "uninstall": "tacz:attachments/scope_general_e"
+  }
+}

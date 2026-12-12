@@ -1,0 +1,13 @@
+{
+  "weight": 0,
+  "damage": {
+    "addend": 100000
+  },
+  "armor_ignore": {
+    "addend": 1
+  },
+  "head_shot": {
+    "addend": 100
+  },
+  "extended_mag_level": 3
+}
