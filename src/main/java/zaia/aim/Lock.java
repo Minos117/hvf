@@ -19,9 +19,20 @@ public final class Lock {
         return gun != null && BULLET.equals(gun.getAttachmentId(s, AttachmentType.EXTENDED_MAG));
     }
 
-    /** Player is aiming (ADS) a gun that has the ZAIA bullet installed. */
+    public static final ResourceLocation LASER = new ResourceLocation("zaia", "aim_laser");
+    public static final ResourceLocation THERMAL = new ResourceLocation("zaia", "aim_thermal");
+
+    /** ZAIA laser or ZAIA thermal sight installed (lock-on works only with one of them). */
+    public static boolean hasSight(ItemStack s) {
+        IGun gun = IGun.getIGunOrNull(s);
+        return gun != null && (LASER.equals(gun.getAttachmentId(s, AttachmentType.LASER))
+                || THERMAL.equals(gun.getAttachmentId(s, AttachmentType.SCOPE)));
+    }
+
+    /** Player is aiming (ADS) a gun with the ZAIA bullet AND a ZAIA laser/thermal sight. */
     public static boolean active(Player p) {
-        return IGunOperator.fromLivingEntity(p).getSynIsAiming() && hasBullet(p.getMainHandItem());
+        ItemStack s = p.getMainHandItem();
+        return IGunOperator.fromLivingEntity(p).getSynIsAiming() && hasBullet(s) && hasSight(s);
     }
 
     /** Living entity closest to the crosshair inside the cone (no line-of-sight check, so walls do not block locking). */
@@ -30,7 +41,7 @@ public final class Lock {
         double best = Math.cos(Math.toRadians(CONE_DEG));
         LivingEntity pick = null;
         AABB box = p.getBoundingBox().inflate(RANGE);
-        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, box, x -> x != p && x.isAlive())) {
+        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, box, x -> x != p && x.isAlive() && !(x instanceof Player) && !(x instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
             Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
             double d = to.length();
             if (d < 1 || d > RANGE) continue;

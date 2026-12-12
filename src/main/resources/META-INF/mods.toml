@@ -3,9 +3,9 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="zaiaaim"
-version="1.1.0"
+version="2.0.0"
 displayName="ZAIA Aimbot"
-description='''Homing bullets for the ZAIA God Bullet Killer attachment.'''
+description='''ZAIA God Bullet Killer: attachments (bullet, laser, thermal sight) and head lock-on.'''
 [[dependencies.zaiaaim]]
 modId="forge"
 mandatory=true

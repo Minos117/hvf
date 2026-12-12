@@ -1,0 +1,10 @@
+{
+  "pack.zaia.name": "ZAIA Pack",
+  "pack.zaia.desc": "ZAIA God Bullet Killer ammo attachment",
+  "tacz.attachment.zaia_god_bullet_killer.name": "§6§lZAIA God Bullet Killer",
+  "tacz.attachment.zaia_god_bullet_killer.desc": "One shot kills every mob.\nHuge damage, ignores armor.\nLock-on needs ZAIA Laser or Thermal Sight.",
+  "tacz.attachment.zaia_aim_laser.name": "§c§lZAIA Aim Laser",
+  "tacz.attachment.zaia_aim_laser.desc": "Red laser. With ZAIA God Bullet Killer: aim to lock head.",
+  "tacz.attachment.zaia_aim_thermal.name": "§f§lZAIA Thermal Sight",
+  "tacz.attachment.zaia_aim_thermal.desc": "Gray thermal sight, mobs glow white, no zoom. With ZAIA God Bullet Killer: aim to lock head."
+}
