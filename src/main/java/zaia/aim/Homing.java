@@ -5,6 +5,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -23,6 +25,12 @@ public final class Homing {
         if (!(b.getOwner() instanceof Player p) || !Lock.active(p)) return;
         LivingEntity t = Lock.find(p);
         if (t != null) TRACKED.put(b, t);
+    }
+
+    @SubscribeEvent
+    public void onHit(EntityHurtByGunEvent.Post e) {
+        if (e.getLogicalSide().isClient()) return;
+        if (e.getAttacker() instanceof ServerPlayer p && Lock.hasBullet(p.getMainHandItem())) Net.sendHit(p);
     }
 
     @SubscribeEvent

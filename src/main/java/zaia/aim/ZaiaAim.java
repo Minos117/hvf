@@ -5,5 +5,8 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod("zaiaaim")
 public class ZaiaAim {
-    public ZaiaAim() { MinecraftForge.EVENT_BUS.register(new Homing()); }
+    public ZaiaAim() {
+        Net.init();
+        MinecraftForge.EVENT_BUS.register(new Homing());
+    }
 }
