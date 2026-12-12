@@ -11,18 +11,29 @@ import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public final class Homing {
-    /** Locked shot: put the bullet just in front of the target's head, flying at it (skips blocks, always hits). */
+    /**
+     * Locked shot (ZAIA laser/scope): bullet goes to the target's head.
+     * ZAIA bullet without lock: bullet goes to the first mob on the crosshair ray, blocks ignored.
+     * In both cases the bullet is placed just in front of the target, so walls never stop it.
+     */
     @SubscribeEvent
     public void onJoin(EntityJoinLevelEvent e) {
         if (e.getLevel().isClientSide() || !(e.getEntity() instanceof EntityKineticBullet b)) return;
-        if (!(b.getOwner() instanceof Player p) || !Lock.active(p)) return;
-        LivingEntity t = Lock.find(p);
-        if (t == null) return;
-        Vec3 head = t.getEyePosition();
+        if (!(b.getOwner() instanceof Player p)) return;
+        boolean lockOn = Lock.active(p), bullet = Lock.hasBullet(p.getMainHandItem());
+        if (!lockOn && !bullet) return;
+        Vec3 aim = null;
+        if (lockOn) {
+            LivingEntity t = Lock.find(p);
+            if (t != null) aim = t.getEyePosition();
+        }
+        if (aim == null && bullet) aim = Lock.onRay(p, Lock.RANGE);
+        if (aim == null) return;
+        Vec3 eye = p.getEyePosition();
         double speed = Math.max(b.getDeltaMovement().length(), 1.0);
-        Vec3 dir = head.subtract(p.getEyePosition()).normalize();
-        double back = Math.min(speed * 0.5, head.distanceTo(p.getEyePosition()) * 0.5);
-        Vec3 start = head.subtract(dir.scale(back));
+        Vec3 dir = aim.subtract(eye).normalize();
+        double back = Math.min(speed * 0.5, aim.distanceTo(eye) * 0.5);
+        Vec3 start = aim.subtract(dir.scale(back));
         b.setPos(start.x, start.y, start.z);
         b.setDeltaMovement(dir.scale(speed));
         b.hasImpulse = true;

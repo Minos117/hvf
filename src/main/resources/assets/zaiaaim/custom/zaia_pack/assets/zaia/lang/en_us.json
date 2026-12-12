@@ -2,9 +2,9 @@
   "pack.zaia.name": "ZAIA Pack",
   "pack.zaia.desc": "ZAIA God Bullet Killer ammo attachment",
   "tacz.attachment.zaia_god_bullet_killer.name": "§6§lZAIA God Bullet Killer",
-  "tacz.attachment.zaia_god_bullet_killer.desc": "One shot kills every mob.\nHuge damage, ignores armor.",
+  "tacz.attachment.zaia_god_bullet_killer.desc": "One shot kills every mob.\\nHuge damage, ignores armor, passes through blocks.",
   "tacz.attachment.zaia_aim_laser.name": "§b§lZAIA Laser",
   "tacz.attachment.zaia_aim_laser.desc": "NGAL-style laser. Aim to lock heads (no ZAIA bullet needed).",
   "tacz.attachment.zaia_aim_thermal.name": "§f§lZAIA Night Scope",
-  "tacz.attachment.zaia_aim_thermal.desc": "Night vision scope, mobs glow through walls and water. Aim to lock heads."
+  "tacz.attachment.zaia_aim_thermal.desc": "Cat-vision night scope: brightens the dark, mobs glow through walls and water. Aim to lock heads."
 }

@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="zaiaaim"
-version="2.1.0"
+version="2.2.0"
 displayName="ZAIA Aimbot"
 description='''ZAIA God Bullet Killer: attachments (bullet, laser, thermal sight) and head lock-on.'''
 [[dependencies.zaiaaim]]

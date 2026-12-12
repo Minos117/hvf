@@ -55,4 +55,21 @@ public final class Lock {
         IGun gun = IGun.getIGunOrNull(s);
         return gun != null && THERMAL.equals(gun.getAttachmentId(s, AttachmentType.SCOPE));
     }
+
+    /** Nearest living entity on the crosshair ray, ignoring blocks. Returns the entry point of the ray into its hitbox. */
+    public static Vec3 onRay(Player p, double range) {
+        Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(range));
+        AABB box = new AABB(eye, end).inflate(1);
+        double best = Double.MAX_VALUE;
+        Vec3 pick = null;
+        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, box, x -> x != p && x.isAlive()
+                && !(x instanceof Player) && !(x instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
+            var hit = e.getBoundingBox().inflate(0.3).clip(eye, end);
+            if (hit.isPresent()) {
+                double d = hit.get().distanceToSqr(eye);
+                if (d < best) { best = d; pick = hit.get(); }
+            }
+        }
+        return pick;
+    }
 }
