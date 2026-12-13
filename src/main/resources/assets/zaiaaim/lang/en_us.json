@@ -1,1 +1,15 @@
-{ "item.zaiaaim.mirage_edge": "Mirage Edge" }
+{
+ "item.zaiaaim.mirage_edge": "Mirage Edge",
+ "task.zaiaaim.gun": "ZAIA Gunner",
+ "task.zaiaaim.gun.desc": "Shoots with TACZ guns from her inventory. Refills the magazine for free.",
+ "task.zaiaaim.melee": "ZAIA Fighter",
+ "task.zaiaaim.melee.desc": "Fights with the best sword/axe she carries.",
+ "task.zaiaaim.guard": "ZAIA Bodyguard",
+ "task.zaiaaim.guard.desc": "Follows the owner, defends them, switches between gun and melee by range.",
+ "task.zaiaaim.hunt": "ZAIA Hunter",
+ "task.zaiaaim.hunt.desc": "Hunts hostile mobs and wild animals, then collects the drops.",
+ "task.zaiaaim.lumberjack": "ZAIA Lumberjack",
+ "task.zaiaaim.lumberjack.desc": "Fells nearby trees with an axe from her inventory.",
+ "task.zaiaaim.miner": "ZAIA Miner",
+ "task.zaiaaim.miner.desc": "Mines exposed ore with the best pickaxe she carries."
+}

@@ -15,6 +15,13 @@ jobs:
         run: |
           url=$(curl -s 'https://api.modrinth.com/v2/project/timeless-and-classics-zero/version?loaders=%5B%22forge%22%5D&game_versions=%5B%221.20.1%22%5D' | jq -r '.[0].files[0].url')
           echo "downloading $url"; curl -sL "$url" -o libs/tacz.jar; ls -l libs/tacz.jar
+      - name: Download Touhou Little Maid (compile-only API, from Modrinth)
+        run: |
+          pid=$(curl -s 'https://api.modrinth.com/v2/search?query=touhou%20little%20maid&limit=5&facets=%5B%5B%22project_type:mod%22%5D%5D' | jq -r '.hits[] | select(.slug=="touhou-little-maid") | .project_id' | head -1)
+          echo "project $pid"
+          vers=$(curl -s "https://api.modrinth.com/v2/project/$pid/version?loaders=%5B%22forge%22%5D&game_versions=%5B%221.20.1%22%5D")
+          url=$(echo "$vers" | jq -r '[.[] | select(.version_number | contains("1.5.3"))][0].files[0].url // .[0].files[0].url')
+          echo "downloading $url"; curl -sL "$url" -o libs/touhoulittlemaid.jar; ls -l libs/touhoulittlemaid.jar
       - run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with: { name: zaia_aimbot, path: build/libs/*.jar }
