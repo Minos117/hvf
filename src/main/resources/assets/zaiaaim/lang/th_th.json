@@ -11,5 +11,7 @@
  "task.zaiaaim.lumberjack": "ZAIA ตัดไม้",
  "task.zaiaaim.lumberjack.desc": "ตัดต้นไม้ใกล้ๆ ด้วยขวานในตัว",
  "task.zaiaaim.miner": "ZAIA ขุดแร่",
- "task.zaiaaim.miner.desc": "ขุดแร่ที่เปิดโล่งด้วยพิกแอกซ์ที่ดีที่สุดในตัว"
+ "task.zaiaaim.miner.desc": "ขุดแร่ที่เปิดโล่งด้วยพิกแอกซ์ที่ดีที่สุดในตัว",
+ "task.zaiaaim.all": "ZAIA ครบเครื่อง",
+ "task.zaiaaim.all.desc": "ต่อสู้ ป้องกัน ล่า ตัดไม้ ขุดแร่ ตามอุปกรณ์ที่มีในตัว (ปืน/ดาบ ขวาน พิกแอกซ์)"
 }

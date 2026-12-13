@@ -10,11 +10,12 @@ import net.minecraft.world.item.Items;
 public class ZaiaMaidPlugin implements ILittleMaid {
     @Override
     public void addMaidTask(TaskManager manager) {
+        manager.add(new ZCombatTask(ZCombatTask.Kind.ALL, "all", Items.NETHER_STAR));
         manager.add(new ZCombatTask(ZCombatTask.Kind.GUN, "gun", Items.CROSSBOW));
         manager.add(new ZCombatTask(ZCombatTask.Kind.MELEE, "melee", Items.IRON_SWORD));
         manager.add(new ZCombatTask(ZCombatTask.Kind.GUARD, "guard", Items.SHIELD));
         manager.add(new ZCombatTask(ZCombatTask.Kind.HUNT, "hunt", Items.COOKED_BEEF));
-        manager.add(new ZWorkTask(true, "lumberjack", Items.IRON_AXE));
-        manager.add(new ZWorkTask(false, "miner", Items.IRON_PICKAXE));
+        manager.add(new ZWorkTask(ZWork.Mode.LUMBER, "lumberjack", Items.IRON_AXE));
+        manager.add(new ZWorkTask(ZWork.Mode.MINE, "miner", Items.IRON_PICKAXE));
     }
 }

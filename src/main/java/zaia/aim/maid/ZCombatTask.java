@@ -22,7 +22,7 @@ import java.util.Optional;
 
 /** Gun / melee / bodyguard / hunter tasks. They differ only in weapon choice and in who counts as a target. */
 public class ZCombatTask implements IAttackTask {
-    public enum Kind { GUN, MELEE, GUARD, HUNT }
+    public enum Kind { GUN, MELEE, GUARD, HUNT, ALL }
 
     private final Kind kind;
     private final ResourceLocation uid;
@@ -67,7 +67,7 @@ public class ZCombatTask implements IAttackTask {
     }
 
     private Optional<? extends LivingEntity> findTarget(EntityMaid m) {
-        if (kind == Kind.GUARD && !m.isHomeModeEnable()) {
+        if ((kind == Kind.GUARD || kind == Kind.ALL) && !m.isHomeModeEnable()) {
             LivingEntity owner = m.getOwner();
             if (owner != null) {
                 LivingEntity a = owner.getLastHurtByMob();
@@ -96,7 +96,11 @@ public class ZCombatTask implements IAttackTask {
         List<Pair<Integer, BehaviorControl<? super EntityMaid>>> list = Lists.newArrayList(
                 Pair.of(5, start), Pair.of(5, stop), Pair.of(5, new ZCombat(mode())));
         if (kind == Kind.HUNT) list.add(Pair.of(6, new ZCollect()));
-        if (kind == Kind.GUARD) list.add(Pair.of(6, new ZFollow()));
+        if (kind == Kind.GUARD || kind == Kind.ALL) list.add(Pair.of(6, new ZFollow()));
+        if (kind == Kind.ALL) {
+            list.add(Pair.of(6, new ZWork(ZWork.Mode.BOTH)));
+            list.add(Pair.of(7, new ZCollect()));
+        }
         return list;
     }
 

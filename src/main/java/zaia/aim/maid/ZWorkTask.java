@@ -15,12 +15,12 @@ import java.util.List;
 
 /** Lumberjack and miner. Uses an axe / pickaxe from the maid's own inventory. */
 public class ZWorkTask implements IMaidTask {
-    private final boolean lumber;
+    private final ZWork.Mode mode;
     private final ResourceLocation uid;
     private final Item icon;
 
-    public ZWorkTask(boolean lumber, String path, Item icon) {
-        this.lumber = lumber;
+    public ZWorkTask(ZWork.Mode mode, String path, Item icon) {
+        this.mode = mode;
         this.uid = new ResourceLocation("zaiaaim", path);
         this.icon = icon;
     }
@@ -31,6 +31,6 @@ public class ZWorkTask implements IMaidTask {
 
     @Override
     public List<Pair<Integer, BehaviorControl<? super EntityMaid>>> createBrainTasks(EntityMaid maid) {
-        return Lists.newArrayList(Pair.of(5, new ZWork(lumber)), Pair.of(6, new ZCollect()));
+        return Lists.newArrayList(Pair.of(5, new ZWork(mode)), Pair.of(6, new ZCollect()));
     }
 }

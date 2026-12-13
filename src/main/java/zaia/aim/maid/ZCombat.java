@@ -22,7 +22,8 @@ public class ZCombat extends Behavior<EntityMaid> {
     public enum Mode { GUN, MELEE, AUTO }
 
     private final Mode mode;
-    private int meleeCd, switchCd, moveCd;
+    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
+    private int meleeCd, switchCd, moveCd, logCd;
 
     public ZCombat(Mode mode) {
         super(ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT), 1200);
@@ -108,6 +109,10 @@ public class ZCombat extends Behavior<EntityMaid> {
         else if (d <= 9 && op.getSynIsAiming()) op.aim(false);
 
         ShootResult r = op.shoot(() -> pitch, () -> yaw);
+        if (!r.name().equals("SUCCESS") && !r.name().equals("COOLDOWN") && logCd-- <= 0) {
+            logCd = 100;
+            LOG.warn("[ZAIA maid] shoot result {} gun={} ammo={}", r.name(), ig.getGunId(gun), ig.getCurrentAmmoCount(gun));
+        }
         switch (r.name()) {
             case "NOT_DRAW" -> op.draw(m::getMainHandItem);
             case "NEED_BOLT" -> op.bolt();

@@ -11,6 +11,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 
 /** Walks to dropped items nearby (loot from hunting, logs, ore) so the maid's normal pickup can take them. */
 public class ZCollect extends Behavior<EntityMaid> {
+    static final String KEY = "zaia_collect_until";
     private ItemEntity item;
     private int cd;
 
@@ -32,6 +33,7 @@ public class ZCollect extends Behavior<EntityMaid> {
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, EntityMaid m) {
         if (!m.isPickup() || m.isMaidInSittingPose()) return false;
+        if (m.getPersistentData().getLong(ZWork.KEY) > level.getGameTime()) return false;
         if (cd > 0) { cd--; return false; }
         cd = 20;
         item = find(m);
@@ -45,11 +47,13 @@ public class ZCollect extends Behavior<EntityMaid> {
 
     @Override
     protected void tick(ServerLevel level, EntityMaid m, long time) {
+        m.getPersistentData().putLong(KEY, time + 10);
         if (item != null) BehaviorUtils.setWalkAndLookTargetMemories(m, item, 0.85f, 1);
     }
 
     @Override
     protected void stop(ServerLevel level, EntityMaid m, long time) {
         item = null;
+        m.getPersistentData().putLong(KEY, 0);
     }
 }
