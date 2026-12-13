@@ -46,6 +46,14 @@ public class ZCombatTask implements IAttackTask {
         };
     }
 
+    /** TLM scans for targets only inside this box (default = small restrict radius). Widen it unless a home is set. */
+    @Override
+    public net.minecraft.world.phys.AABB searchDimension(EntityMaid m) {
+        if (m.isHomeModeEnable()) return IAttackTask.super.searchDimension(m);
+        double r = kind == Kind.MELEE ? 16 : 32;
+        return m.getBoundingBox().inflate(r, 10, r);
+    }
+
     private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
 
     private boolean ready(EntityMaid m) {
@@ -106,7 +114,7 @@ public class ZCombatTask implements IAttackTask {
 
     @Override
     public List<Pair<Integer, BehaviorControl<? super EntityMaid>>> createBrainTasks(EntityMaid maid) {
-        double far = kind == Kind.HUNT ? 32 : 24;
+        double far = kind == Kind.MELEE ? 24 : 40;
         BehaviorControl<EntityMaid> start = StartAttacking.create(this::ready, this::findTarget);
         BehaviorControl<EntityMaid> stop = StopAttackingIfTargetInvalid.create(
                 (LivingEntity t) -> !canAttack(maid, t) || t.distanceToSqr(maid) > far * far);
