@@ -70,7 +70,7 @@ public class SpecialEvents {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     SpecialData s = SpecialData.of(p);
                     StringBuilder sb = new StringBuilder();
-                    for (Special x : Special.values()) sb.append(x.letter()).append('=').append(s.get(x)).append(' ');
+                    for (Special x : Special.values()) sb.append(x.letter()).append('=').append(s.eff(x)).append(' ');
                     sb.append(s.locked ? "(locked)" : "(not confirmed)");
                     c.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
                     return 1;
