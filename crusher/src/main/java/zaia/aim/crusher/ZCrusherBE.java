@@ -39,7 +39,7 @@ import java.util.Map;
 
 /** Slots: 0 ore chunk, 1 charcoal, 2 Fortune book, 3 output (raw ore x2, times the Fortune bonus). Runs on RF (20/tick) or charcoal. */
 public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyContainer {
-    public static final int TIME = 40, CRUSHES_PER_COAL = 8, RF_PER_TICK = 20, CAP = 20000;
+    public static final int TIME = 80, CRUSHES_PER_COAL = 8, RF_PER_TICK = 20, CAP = 20000;
     private static final Map<ResourceLocation, Item> RAW = new HashMap<>();
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(4, ItemStack.EMPTY);
@@ -101,13 +101,18 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
         return id != null && ZConfig.extraFuel(id);
     }
 
-    private int fortune() {
+    private int bookLevel(net.minecraft.world.item.enchantment.Enchantment e) {
         ItemStack b = items.get(2);
         if (b.isEmpty()) return 0;
-        int l = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, b);
-        if (b.is(Items.ENCHANTED_BOOK)) l = Math.max(l, EnchantmentHelper.deserializeEnchantments(EnchantedBookItem.getEnchantments(b)).getOrDefault(Enchantments.BLOCK_FORTUNE, 0));
+        int l = EnchantmentHelper.getItemEnchantmentLevel(e, b);
+        if (b.is(Items.ENCHANTED_BOOK)) l = Math.max(l, EnchantmentHelper.deserializeEnchantments(EnchantedBookItem.getEnchantments(b)).getOrDefault(e, 0));
         return l;
     }
+
+    private int fortune() { return bookLevel(Enchantments.BLOCK_FORTUNE); }
+
+    /** progress units per tick: 2 (= 40 ticks per crush) plus 1 per Efficiency level */
+    private int speed() { return 2 + bookLevel(Enchantments.BLOCK_EFFICIENCY); }
 
     private int space(Item it) {
         ItemStack o = items.get(3);
@@ -134,7 +139,8 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
         }
         be.working = powered ? 1 : 0;
         if (!powered) { if (be.progress > 0) be.progress--; return; }
-        if (++be.progress < TIME) return;
+        be.progress += be.speed();
+        if (be.progress < TIME) return;
         be.progress = 0;
         if (be.viaCoal) be.burn--;
         int mult = Math.max(0, l.random.nextInt(f + 2) - 1) + 1;   // same shape as vanilla ore Fortune
@@ -158,7 +164,7 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
         return switch (slot) {
             case 0 -> isChunk(s);
             case 1 -> isFuel(s);
-            case 2 -> s.is(Items.ENCHANTED_BOOK) || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, s) > 0;
+            case 2 -> s.is(Items.ENCHANTED_BOOK) || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, s) > 0 || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_EFFICIENCY, s) > 0;
             default -> false;
         };
     }
