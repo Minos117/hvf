@@ -11,5 +11,6 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onClient(FMLClientSetupEvent e) {
         e.enqueueWork(() -> MenuScreens.register(ZaiaCrusher.CRUSHER_MENU.get(), ZCrusherScreen::new));
+        e.enqueueWork(() -> MenuScreens.register(ZaiaCrusher.FHOPPER_MENU.get(), ZHopperScreen::new));
     }
 }

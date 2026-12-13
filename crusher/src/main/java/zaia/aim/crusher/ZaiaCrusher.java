@@ -29,6 +29,12 @@ public class ZaiaCrusher {
     public static final RegistryObject<BlockEntityType<ZCrusherBE>> CRUSHER_BE = BLOCK_ENTITIES.register("ore_crusher",
             () -> BlockEntityType.Builder.of(ZCrusherBE::new, CRUSHER.get()).build(null));
 
+    public static final RegistryObject<MenuType<ZHopperMenu>> FHOPPER_MENU = MENUS.register("filter_hopper", () -> new MenuType<>(ZHopperMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final RegistryObject<Block> FHOPPER = BLOCKS.register("filter_hopper", ZFilterHopperBlock::new);
+    public static final RegistryObject<Item> FHOPPER_ITEM = ITEMS.register("filter_hopper", () -> new BlockItem(FHOPPER.get(), new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<ZFilterHopperBE>> FHOPPER_BE = BLOCK_ENTITIES.register("filter_hopper",
+            () -> BlockEntityType.Builder.of(ZFilterHopperBE::new, FHOPPER.get()).build(null));
+
     public ZaiaCrusher() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON, ZConfig.SPEC);
@@ -37,7 +43,7 @@ public class ZaiaCrusher {
         BLOCK_ENTITIES.register(bus);
         MENUS.register(bus);
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) e.accept(CRUSHER_ITEM);
+            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(CRUSHER_ITEM); e.accept(FHOPPER_ITEM); }
         });
     }
 }
