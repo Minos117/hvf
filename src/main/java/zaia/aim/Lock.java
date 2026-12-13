@@ -24,12 +24,12 @@ public final class Lock {
     public static final ResourceLocation THERMAL_HOT = new ResourceLocation("zaia", "aim_thermal_hot");
 
     /** ZAIA laser or ZAIA thermal sight installed (lock-on works only with one of them). */
-    /** Any laser (ZAIA or TACZ's own, e.g. NGAL) or the ZAIA night scope installed: lock-on works with either. */
+    /** Only ZAIA parts count: the ZAIA laser or a ZAIA night/thermal scope. Other lasers (Nightstick, NGAL...) do nothing. */
     public static boolean hasSight(ItemStack s) {
         IGun gun = IGun.getIGunOrNull(s);
         if (gun == null) return false;
         ResourceLocation l = gun.getAttachmentId(s, AttachmentType.LASER);
-        boolean laser = l != null && !l.getPath().isEmpty() && !l.getPath().equals("empty");
+        boolean laser = LASER.equals(l);
         ResourceLocation sc = gun.getAttachmentId(s, AttachmentType.SCOPE);
         return laser || THERMAL.equals(sc) || THERMAL_HOT.equals(sc);
     }
