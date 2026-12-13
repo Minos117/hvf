@@ -23,7 +23,7 @@ public class ZCombat extends Behavior<EntityMaid> {
 
     private final Mode mode;
     private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
-    private int meleeCd, switchCd, moveCd, logCd;
+    private int meleeCd, switchCd, moveCd, logCd, redrawCd;
 
     public ZCombat(Mode mode) {
         super(ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT), 1200);
@@ -47,7 +47,11 @@ public class ZCombat extends Behavior<EntityMaid> {
     @Override
     protected void start(ServerLevel level, EntityMaid m, long time) {
         LivingEntity t = target(m);
-        if (t != null) pickWeapon(m, m.distanceTo(t), true);
+        if (t != null) {
+            pickWeapon(m, m.distanceTo(t), true);
+            if (MaidUtil.isGun(m.getMainHandItem())) IGunOperator.fromLivingEntity(m).draw(m::getMainHandItem);
+            redrawCd = 30;
+        }
     }
 
     @Override
@@ -65,6 +69,7 @@ public class ZCombat extends Behavior<EntityMaid> {
         if (switchCd > 0) switchCd--;
         if (meleeCd > 0) meleeCd--;
         if (moveCd > 0) moveCd--;
+        if (redrawCd > 0) redrawCd--;
         double d = m.distanceTo(t);
         pickWeapon(m, d, false);
         m.getLookControl().setLookAt(t, 30f, 30f);
@@ -114,9 +119,9 @@ public class ZCombat extends Behavior<EntityMaid> {
             LOG.warn("[ZAIA maid] shoot result {} gun={} ammo={}", r.name(), ig.getGunId(gun), ig.getCurrentAmmoCount(gun));
         }
         switch (r.name()) {
-            case "NOT_DRAW" -> op.draw(m::getMainHandItem);
+            case "NOT_DRAW" -> { if (redrawCd == 0) { redrawCd = 30; op.draw(m::getMainHandItem); } }
             case "NEED_BOLT" -> op.bolt();
-            case "UNKNOWN_FAIL" -> { op.draw(m::getMainHandItem); if (MaidUtil.FREE_AMMO) refill(ig, gun); }
+            case "UNKNOWN_FAIL" -> { if (redrawCd == 0) { redrawCd = 30; op.draw(m::getMainHandItem); } if (MaidUtil.FREE_AMMO) refill(ig, gun); }
             case "NO_AMMO" -> { if (MaidUtil.FREE_AMMO) refill(ig, gun); else op.reload(); }
             default -> { }
         }
