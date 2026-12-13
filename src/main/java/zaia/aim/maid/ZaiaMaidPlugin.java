@@ -10,6 +10,7 @@ import net.minecraft.world.item.Items;
 public class ZaiaMaidPlugin implements ILittleMaid {
     public ZaiaMaidPlugin() {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new MaidRevive());
+        MinecraftForge.EVENT_BUS.register(new MaidMarine());
     }
 
     @Override
