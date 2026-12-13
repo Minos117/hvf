@@ -24,9 +24,9 @@ jobs:
           echo "downloading $url"; curl -sL "$url" -o libs/touhoulittlemaid.jar; ls -l libs/touhoulittlemaid.jar
       - run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
-        with: { name: zaia_aimbot, path: build/libs/*.jar }
+        with: { name: zaia_aimbot, path: "*/build/libs/*.jar" }
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          files: build/libs/*.jar
+          files: "*/build/libs/*.jar"

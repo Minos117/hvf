@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All-Rights-Reserved"
+[[mods]]
+modId="zaiacrusher"
+version="1.0.0"
+displayName="ZAIA Ore Crusher"
+description='''Charcoal-powered crusher: Ex Deorum ore chunk to raw ore x2, with Fortune.'''
+[[dependencies.zaiacrusher]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.zaiacrusher]]
+modId="exdeorum"
+mandatory=false
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"

@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All-Rights-Reserved"
+[[mods]]
+modId="zaiamaid"
+version="1.0.0"
+displayName="ZAIA Maid"
+description='''ZAIA tasks for Touhou Little Maid: gun, melee, bodyguard, hunter, lumberjack, miner, all-in-one.'''
+[[dependencies.zaiamaid]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.zaiamaid]]
+modId="tacz"
+mandatory=true
+versionRange="[1.0,)"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.zaiamaid]]
+modId="touhou_little_maid"
+mandatory=true
+versionRange="[1.0,)"
+ordering="AFTER"
+side="BOTH"

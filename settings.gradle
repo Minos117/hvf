@@ -1,2 +1,3 @@
 pluginManagement { repositories { gradlePluginPortal(); maven { url = 'https://maven.minecraftforge.net' } } }
-rootProject.name = 'zaia_aimbot'
+rootProject.name = 'zaia'
+include 'core', 'maid', 'crusher'

@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All-Rights-Reserved"
+[[mods]]
+modId="zaiaaim"
+version="2.9.0"
+displayName="ZAIA Aimbot"
+description='''ZAIA God Bullet Killer: TACZ attachments (bullet, laser, thermal sight), head lock-on, Mirage Edge.'''
+[[dependencies.zaiaaim]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.zaiaaim]]
+modId="tacz"
+mandatory=true
+versionRange="[1.0,)"
+ordering="AFTER"
+side="BOTH"
