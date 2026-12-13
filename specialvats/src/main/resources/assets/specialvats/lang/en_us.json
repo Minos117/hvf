@@ -76,7 +76,7 @@
  "specialvats.part.arms": "Arms",
  "specialvats.part.legs": "Legs",
  "specialvats.cost.hud": "AP cost %s per shot, damage x%s%%",
- "specialvats.hud.help": "Scroll: body part   V: cancel",
+ "specialvats.hud.help": "Scroll: body part   V: next target   Shift+V: cancel",
  "key.specialvats.perks": "Open perks",
  "key.specialvats.vats": "VATS lock-on",
  "key.categories.specialvats": "SpecialVats"
