@@ -39,6 +39,18 @@ public final class VatsRender {
         PoseStack ps = e.getPoseStack();
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         var vc = buf.getBuffer(RenderType.lines());
+        // every possible target gets a dim box, so it is clear which ones can be picked with V
+        var me = mc.player;
+        if (me != null) {
+            double range = ClientHooks.data.vatsRange();
+            int n = 0;
+            for (LivingEntity o : mc.level.getEntitiesOfClass(LivingEntity.class, me.getBoundingBox().inflate(range), x -> x != me && x.isAlive() && !(x instanceof net.minecraft.world.entity.player.Player))) {
+                if (o.getId() == ClientHooks.lockTarget || me.distanceTo(o) > range || n++ > 40) continue;
+                Vec3 po = o.getPosition(pt);
+                double w2 = o.getBbWidth() / 2, h2 = o.getBbHeight();
+                LevelRenderer.renderLineBox(ps, vc, new AABB(po.x - w2, po.y, po.z - w2, po.x + w2, po.y + h2, po.z + w2).inflate(0.03).move(-cam.x, -cam.y, -cam.z), 0.3f, 0.7f, 0.4f, 0.5f);
+            }
+        }
         for (int[] q : ClientHooks.queue)
             if (mc.level.getEntity(q[0]) instanceof LivingEntity t && t.isAlive()) box(ps, vc, t, VatsPart.of(q[1]), pt, cam, 1f, 0.6f, 0.1f);
         if (ClientHooks.lockTarget >= 0 && mc.level.getEntity(ClientHooks.lockTarget) instanceof LivingEntity le && le.isAlive()) {
