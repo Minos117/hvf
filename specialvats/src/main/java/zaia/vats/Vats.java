@@ -34,7 +34,7 @@ public class Vats {
 
     private static final class Seq {
         final int[] t, part;
-        int idx, state, wait, tries;
+        int idx, state, wait, tries, reloads;
         Seq(int[] t, int[] part) { this.t = t; this.part = part; }
     }
 
@@ -128,11 +128,22 @@ public class Vats {
                 if (!hit) a[1] += (p.getRandom().nextBoolean() ? 1 : -1) * (2.5f + p.getRandom().nextFloat() * 3f);
                 String r = TaczHooks.fire(p, a[0], a[1]);
                 p.displayClientMessage(Component.literal((hit ? "HIT " : "MISS ") + Math.round(d.vatsHit(part, p.distanceTo(le)) * 100) + "%  [" + r + "]"), true);
-                if (r.equals("SUCCESS")) { s.idx++; s.state = 3; s.wait = POST; }
+                if (r.equals("SUCCESS")) { s.idx++; s.state = 3; s.wait = POST; s.reloads = 0; }
+                else if (r.equals("NO_AMMO") && s.reloads < 1) {      // magazine empty: reload, then carry on with the queue
+                    s.reloads++;
+                    TaczHooks.reload(p);
+                    s.state = 4; s.wait = 0;
+                    p.displayClientMessage(Component.translatable("specialvats.reloading"), true);
+                }
                 else if (r.equals("NO_AMMO") || r.equals("NOT_GUN") || ++s.tries > 60) {
                     p.displayClientMessage(Component.translatable("specialvats.fail"), true);
                     exit(p);
                 }
+            }
+            case 4 -> {
+                face(p, le, part);
+                if (++s.wait > 400) { Vats.msg(p, "specialvats.fail"); exit(p); return; }
+                if (s.wait > 4 && !TaczHooks.reloading(p)) { s.state = 2; s.tries = 0; }
             }
             default -> { if (--s.wait <= 0) s.state = 0; }
         }

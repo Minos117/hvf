@@ -86,5 +86,6 @@
  "specialvats.queue.empty": "Queue is empty - click to add a shot",
  "specialvats.hud.queue": "Queue %s   AP %s / %s",
  "specialvats.hud.firing": "Firing...",
- "key.specialvats.confirm": "VATS fire queue"
+ "key.specialvats.confirm": "VATS fire queue",
+ "specialvats.reloading": "Reloading..."
 }

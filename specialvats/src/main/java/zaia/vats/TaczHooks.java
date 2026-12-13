@@ -25,6 +25,12 @@ public class TaczHooks {
         return n;
     }
 
+    public static void reload(ServerPlayer p) { IGunOperator.fromLivingEntity(p).reload(); }
+
+    public static boolean reloading(ServerPlayer p) {
+        return IGunOperator.fromLivingEntity(p).getSynReloadState().getStateType().isReloading();
+    }
+
     /** a VATS shot costs AP when it is actually fired */
     @SubscribeEvent
     public void shoot(GunShootEvent e) {

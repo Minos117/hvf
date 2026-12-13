@@ -86,5 +86,6 @@
  "specialvats.queue.empty": "คิวว่าง - คลิกเพื่อเพิ่มนัดยิง",
  "specialvats.hud.queue": "คิว %s   AP %s / %s",
  "specialvats.hud.firing": "กำลังยิง...",
- "key.specialvats.confirm": "VATS ยิงตามคิว"
+ "key.specialvats.confirm": "VATS ยิงตามคิว",
+ "specialvats.reloading": "กำลังรีโหลด..."
 }
