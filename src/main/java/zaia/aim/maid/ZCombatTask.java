@@ -46,7 +46,18 @@ public class ZCombatTask implements IAttackTask {
         };
     }
 
+    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
+
     private boolean ready(EntityMaid m) {
+        boolean r = ready0(m);
+        if (m.tickCount % 100 == 0) {
+            LOG.info("[ZAIA maid] task={} ready={} hand={} sitting={} home={} activities={}", uid.getPath(), r,
+                    m.getMainHandItem().getItem(), m.isMaidInSittingPose(), m.isHomeModeEnable(), m.getBrain().getActiveActivities());
+        }
+        return r;
+    }
+
+    private boolean ready0(EntityMaid m) {
         return switch (kind) {
             case GUN -> MaidUtil.hold(m, MaidUtil::isGun);
             case MELEE -> MaidUtil.hold(m, MaidUtil::isMelee);
@@ -67,6 +78,12 @@ public class ZCombatTask implements IAttackTask {
     }
 
     private Optional<? extends LivingEntity> findTarget(EntityMaid m) {
+        Optional<? extends LivingEntity> res = findTarget0(m);
+        if (m.tickCount % 100 == 0) LOG.info("[ZAIA maid] task={} target={}", uid.getPath(), res.map(e -> e.getType().toString()).orElse("none"));
+        return res;
+    }
+
+    private Optional<? extends LivingEntity> findTarget0(EntityMaid m) {
         if ((kind == Kind.GUARD || kind == Kind.ALL) && !m.isHomeModeEnable()) {
             LivingEntity owner = m.getOwner();
             if (owner != null) {
