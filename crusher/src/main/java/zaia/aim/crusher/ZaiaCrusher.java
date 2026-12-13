@@ -1,5 +1,7 @@
 package zaia.aim.crusher;
 
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -19,6 +21,9 @@ public class ZaiaCrusher {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, "zaiacrusher");
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, "zaiacrusher");
 
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, "zaiacrusher");
+    public static final RegistryObject<MenuType<ZCrusherMenu>> CRUSHER_MENU = MENUS.register("ore_crusher", () -> new MenuType<>(ZCrusherMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
     public static final RegistryObject<Block> CRUSHER = BLOCKS.register("ore_crusher", ZCrusherBlock::new);
     public static final RegistryObject<Item> CRUSHER_ITEM = ITEMS.register("ore_crusher", () -> new BlockItem(CRUSHER.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<ZCrusherBE>> CRUSHER_BE = BLOCK_ENTITIES.register("ore_crusher",
@@ -29,6 +34,7 @@ public class ZaiaCrusher {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
+        MENUS.register(bus);
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) e.accept(CRUSHER_ITEM);
         });

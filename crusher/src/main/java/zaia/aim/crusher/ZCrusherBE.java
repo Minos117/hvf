@@ -13,7 +13,7 @@ import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.HopperMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.energy.EnergyStorage;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.wrapper.SidedInvWrapper;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -35,13 +36,27 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Slots: 0 ore chunk, 1 charcoal, 2 Fortune book, 3-4 output (raw ore x2, times the Fortune bonus). */
+/** Slots: 0 ore chunk, 1 charcoal, 2 Fortune book, 3 output (raw ore x2, times the Fortune bonus). Runs on RF (20/tick) or charcoal. */
 public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyContainer {
-    private static final int TIME = 40, CRUSHES_PER_COAL = 8;
+    public static final int TIME = 40, CRUSHES_PER_COAL = 8, RF_PER_TICK = 20, CAP = 20000;
     private static final Map<ResourceLocation, Item> RAW = new HashMap<>();
 
-    private final NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
-    private int progress, burn;
+    private final NonNullList<ItemStack> items = NonNullList.withSize(4, ItemStack.EMPTY);
+    private int progress, burn, working;
+    private boolean viaCoal;
+    private final Energy energy = new Energy();
+    private final LazyOptional<EnergyStorage> energyCap = LazyOptional.of(() -> energy);
+    final ContainerData data = new ContainerData() {
+        @Override public int get(int i) { return switch (i) { case 0 -> progress; case 1 -> burn; case 2 -> energy.getEnergyStored(); default -> working; }; }
+        @Override public void set(int i, int v) { }
+        @Override public int getCount() { return 4; }
+    };
+
+    static final class Energy extends EnergyStorage {
+        Energy() { super(CAP, 5000, 0); }
+        void use(int n) { energy = Math.max(0, energy - n); }
+        void put(int n) { energy = Math.min(capacity, Math.max(0, n)); }
+    }
     private final LazyOptional<? extends IItemHandlerModifiable>[] handlers = SidedInvWrapper.create(this, Direction.DOWN, Direction.UP, Direction.NORTH);
 
     public ZCrusherBE(BlockPos pos, BlockState state) { super(ZaiaCrusher.CRUSHER_BE.get(), pos, state); }
@@ -65,7 +80,7 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
         return best;
     }
 
-    private static boolean isChunk(ItemStack s) {
+    public static boolean isChunk(ItemStack s) {
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(s.getItem());
         return id != null && id.getNamespace().equals("exdeorum") && id.getPath().endsWith("_ore_chunk");
     }
@@ -79,38 +94,33 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
     }
 
     private int space(Item it) {
-        int n = 0;
-        for (int i = 3; i <= 4; i++) {
-            ItemStack o = items.get(i);
-            if (o.isEmpty()) n += it.getMaxStackSize();
-            else if (o.is(it)) n += o.getMaxStackSize() - o.getCount();
-        }
-        return n;
+        ItemStack o = items.get(3);
+        return o.isEmpty() ? it.getMaxStackSize() : o.is(it) ? o.getMaxStackSize() - o.getCount() : 0;
     }
 
     private void give(Item it, int n) {
-        for (int i = 3; i <= 4 && n > 0; i++) {
-            ItemStack o = items.get(i);
-            if (o.isEmpty()) { int c = Math.min(n, it.getMaxStackSize()); items.set(i, new ItemStack(it, c)); n -= c; }
-            else if (o.is(it)) { int c = Math.min(n, o.getMaxStackSize() - o.getCount()); o.grow(c); n -= c; }
-        }
+        ItemStack o = items.get(3);
+        if (o.isEmpty()) items.set(3, new ItemStack(it, n)); else o.grow(n);
     }
 
     public static void tick(Level l, BlockPos p, BlockState s, ZCrusherBE be) {
         ItemStack in = be.items.get(0);
         Item out = rawFor(in);
         int f = be.fortune();
-        if (out == null || be.space(out) < 2 * (f + 1)) { be.progress = 0; return; }
-        if (be.burn <= 0) {
-            ItemStack c = be.items.get(1);
-            if (!c.is(Items.CHARCOAL)) { be.progress = 0; return; }
-            c.shrink(1);
-            be.burn = CRUSHES_PER_COAL;
-            be.setChanged();
+        boolean ok = out != null && be.space(out) >= 2 * (f + 1);
+        boolean powered = false;
+        if (ok) {
+            if (be.energy.getEnergyStored() >= RF_PER_TICK) { be.energy.use(RF_PER_TICK); powered = true; be.viaCoal = false; }
+            else {
+                if (be.burn <= 0 && be.items.get(1).is(Items.CHARCOAL)) { be.items.get(1).shrink(1); be.burn = CRUSHES_PER_COAL; be.setChanged(); }
+                if (be.burn > 0) { powered = true; be.viaCoal = true; }
+            }
         }
+        be.working = powered ? 1 : 0;
+        if (!powered) { if (be.progress > 0) be.progress--; return; }
         if (++be.progress < TIME) return;
         be.progress = 0;
-        be.burn--;
+        if (be.viaCoal) be.burn--;
         int mult = Math.max(0, l.random.nextInt(f + 2) - 1) + 1;   // same shape as vanilla ore Fortune
         in.shrink(1);
         be.give(out, 2 * mult);
@@ -118,8 +128,8 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
     }
 
     @Override protected Component getDefaultName() { return Component.translatable("block.zaiacrusher.ore_crusher"); }
-    @Override protected AbstractContainerMenu createMenu(int id, Inventory inv) { return new HopperMenu(id, inv, this); }
-    @Override public int getContainerSize() { return 5; }
+    @Override protected AbstractContainerMenu createMenu(int id, Inventory inv) { return new ZCrusherMenu(id, inv, this, data); }
+    @Override public int getContainerSize() { return 4; }
     @Override public boolean isEmpty() { return items.stream().allMatch(ItemStack::isEmpty); }
     @Override public ItemStack getItem(int i) { return items.get(i); }
     @Override public ItemStack removeItem(int i, int n) { ItemStack r = ContainerHelper.removeItem(items, i, n); if (!r.isEmpty()) setChanged(); return r; }
@@ -128,8 +138,7 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
     @Override public boolean stillValid(Player p) { return Container.stillValidBlockEntity(this, p); }
     @Override public void clearContent() { items.clear(); }
 
-    @Override
-    public boolean canPlaceItem(int slot, ItemStack s) {
+    public static boolean canPlace(int slot, ItemStack s) {
         return switch (slot) {
             case 0 -> isChunk(s);
             case 1 -> s.is(Items.CHARCOAL);
@@ -137,9 +146,10 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
             default -> false;
         };
     }
-    @Override public int[] getSlotsForFace(Direction d) { return d == Direction.DOWN ? new int[]{3, 4} : new int[]{0, 1, 2, 3, 4}; }
+    @Override public boolean canPlaceItem(int slot, ItemStack s) { return canPlace(slot, s); }
+    @Override public int[] getSlotsForFace(Direction d) { return d == Direction.DOWN ? new int[]{3} : new int[]{0, 1, 2, 3}; }
     @Override public boolean canPlaceItemThroughFace(int slot, ItemStack s, @Nullable Direction d) { return canPlaceItem(slot, s); }
-    @Override public boolean canTakeItemThroughFace(int slot, ItemStack s, Direction d) { return slot >= 3; }
+    @Override public boolean canTakeItemThroughFace(int slot, ItemStack s, Direction d) { return slot == 3; }
 
     @Override
     protected void saveAdditional(CompoundTag t) {
@@ -147,6 +157,7 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
         ContainerHelper.saveAllItems(t, items);
         t.putInt("Progress", progress);
         t.putInt("Burn", burn);
+        t.putInt("Energy", energy.getEnergyStored());
     }
 
     @Override
@@ -156,10 +167,12 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
         ContainerHelper.loadAllItems(t, items);
         progress = t.getInt("Progress");
         burn = t.getInt("Burn");
+        energy.put(t.getInt("Energy"));
     }
 
     @Override
     public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+        if (!remove && cap == ForgeCapabilities.ENERGY) return energyCap.cast();
         if (!remove && cap == ForgeCapabilities.ITEM_HANDLER) {
             return (side == Direction.DOWN ? handlers[0] : side == null || side == Direction.UP ? handlers[1] : handlers[2]).cast();
         }
@@ -170,5 +183,6 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
     public void invalidateCaps() {
         super.invalidateCaps();
         for (var h : handlers) h.invalidate();
+        energyCap.invalidate();
     }
 }
