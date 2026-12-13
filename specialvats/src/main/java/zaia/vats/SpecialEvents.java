@@ -50,11 +50,16 @@ public class SpecialEvents {
     private static void push(Player p) {
         if (!(p instanceof ServerPlayer sp)) return;
         SpecialData d = SpecialData.of(sp);
-        if (d != null) Net.sync(sp, !d.locked);   // not confirmed yet -> (re)open the setup screen
+        if (d == null) return;
+        Progress.apply(sp);
+        Net.sync(sp, !d.locked);   // not confirmed yet -> (re)open the setup screen
     }
 
     @SubscribeEvent public void login(PlayerEvent.PlayerLoggedInEvent e) { push(e.getEntity()); }
-    @SubscribeEvent public void respawn(PlayerEvent.PlayerRespawnEvent e) { push(e.getEntity()); }
+    @SubscribeEvent public void respawn(PlayerEvent.PlayerRespawnEvent e) {
+        push(e.getEntity());
+        if (e.getEntity() instanceof ServerPlayer sp) sp.setHealth(sp.getMaxHealth());
+    }
     @SubscribeEvent public void dim(PlayerEvent.PlayerChangedDimensionEvent e) { push(e.getEntity()); }
 
     @SubscribeEvent
@@ -70,6 +75,13 @@ public class SpecialEvents {
                     c.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
                     return 1;
                 }))
+                .then(Commands.literal("addxp").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("amount", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 100000)).executes(c -> {
+                                    ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                                    Progress.addXp(p, com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "amount"));
+                                    return 1;
+                                }))))
                 .then(Commands.literal("reset").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                             ServerPlayer p = EntityArgument.getPlayer(c, "player");

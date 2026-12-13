@@ -1,6 +1,7 @@
 package zaia.vats;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
@@ -8,19 +9,22 @@ import net.minecraftforge.common.capabilities.CapabilityToken;
 
 import java.util.Arrays;
 
-/** Per-player SPECIAL values. Stored in the player's data, so it is per player per world. */
+/** Per-player SPECIAL, level, perks and AP. Stored in the player's data (per player per world); shared formulas live here. */
 public class SpecialData {
-    public static final int TOTAL = 28, MIN = 1, MAX = 10, COUNT = Special.values().length;
+    public static final int TOTAL = 28, MIN = 1, MAX = 10, COUNT = Special.values().length, MAX_LEVEL = 50;
     public static final Capability<SpecialData> CAP = CapabilityManager.get(new CapabilityToken<>() { });
 
     public final int[] v = new int[COUNT];
+    public final int[] ranks = new int[Perk.values().length];
     public boolean locked;
+    public int level = 1, xp, points;
+    public float ap = -1;
+    public transient float sentAp = -999;
 
     public SpecialData() { reset(); }
 
+    /** resets only the SPECIAL values and the lock */
     public void reset() { Arrays.fill(v, MIN); locked = false; }
-
-    public int get(Special s) { return v[s.ordinal()]; }
 
     public static boolean valid(int[] a) {
         if (a == null || a.length != COUNT) return false;
@@ -29,20 +33,79 @@ public class SpecialData {
         return sum == TOTAL;
     }
 
-    public void copyFrom(SpecialData o) { System.arraycopy(o.v, 0, v, 0, COUNT); locked = o.locked; }
+    public void copyFrom(SpecialData o) {
+        System.arraycopy(o.v, 0, v, 0, COUNT);
+        System.arraycopy(o.ranks, 0, ranks, 0, ranks.length);
+        locked = o.locked; level = o.level; xp = o.xp; points = o.points; ap = o.ap;
+    }
 
     public CompoundTag save() {
         CompoundTag t = new CompoundTag();
         t.putIntArray("V", v);
         t.putBoolean("Locked", locked);
+        t.putInt("Lv", level); t.putInt("Xp", xp); t.putInt("Pts", points);
+        t.putIntArray("Ranks", ranks);
+        t.putFloat("Ap", ap);
         return t;
     }
 
     public void load(CompoundTag t) {
         int[] a = t.getIntArray("V");
-        if (valid(a) || (a.length == COUNT && t.getBoolean("Locked") == false)) System.arraycopy(a, 0, v, 0, COUNT); else reset();
+        boolean ok = a.length == COUNT;
+        if (ok) for (int x : a) if (x < MIN || x > MAX) ok = false;
+        if (ok) System.arraycopy(a, 0, v, 0, COUNT); else Arrays.fill(v, MIN);
         locked = t.getBoolean("Locked") && valid(v);
+        level = t.contains("Lv") ? Mth.clamp(t.getInt("Lv"), 1, MAX_LEVEL) : 1;
+        xp = Math.max(0, t.getInt("Xp"));
+        points = Math.max(0, t.getInt("Pts"));
+        int[] r = t.getIntArray("Ranks");
+        for (int i = 0; i < ranks.length; i++) ranks[i] = i < r.length ? Mth.clamp(r[i], 0, Perk.MAX_RANK) : 0;
+        ap = t.contains("Ap") ? t.getFloat("Ap") : -1;
     }
 
     public static SpecialData of(Player p) { return p.getCapability(CAP).resolve().orElse(null); }
+
+    // ---------------- formulas (same on client and server) ----------------
+    public int rank(Perk p) { return ranks[p.ordinal()]; }
+
+    /** SPECIAL value including perk ranks, capped at 10 */
+    public int eff(Special s) {
+        int r = 0;
+        for (Perk p : Perk.values()) if (p.special == s) r += ranks[p.ordinal()];
+        return Math.min(MAX, v[s.ordinal()] + r);
+    }
+
+    public int xpNeed() { return level >= MAX_LEVEL ? Integer.MAX_VALUE : 100 + 60 * (level - 1); }
+
+    public float maxAp() { return 50 + 10 * (eff(Special.AGILITY) - 1) + 10 * rank(Perk.ACTION_BOY); }
+    public float apRegenPerTick() { return (3f + 0.5f * (eff(Special.AGILITY) - 1)) / 20f * (1f + 0.15f * rank(Perk.QUICK_RECOVERY)); }
+    public float meleeMult() { return 1f + 0.05f * (eff(Special.STRENGTH) - 1) + 0.10f * rank(Perk.HEAVY_HITTER); }
+    public double hpBonus() { return 2.0 * (eff(Special.ENDURANCE) - 1) + 4.0 * rank(Perk.TOUGHNESS); }
+    public double armorBonus() { return rank(Perk.PLATING); }
+    public double kbRes() { return 0.1 * rank(Perk.STONE_SKIN); }
+    public float xpMult() { return 1f + 0.05f * (eff(Special.INTELLIGENCE) - 1) + 0.10f * rank(Perk.SCHOLAR); }
+    public float discount() { return Math.min(0.5f, 0.03f * (eff(Special.CHARISMA) - 1) + 0.05f * rank(Perk.HAGGLER)); }
+    public float luckChance() { return 0.04f * (eff(Special.LUCK) - 1); }
+
+    public double vatsRange() { return 12 + 1.5 * (eff(Special.PERCEPTION) - 1) + 2.0 * rank(Perk.STEADY_AIM); }
+
+    public float vatsHit(VatsPart part, double dist) {
+        float base = 0.55f + 0.04f * (eff(Special.PERCEPTION) - 1) + 0.05f * rank(Perk.SHARPSHOOTER);
+        float mod = switch (part) { case HEAD -> -0.20f; case TORSO -> 0.15f; case ARMS -> -0.05f; case LEGS -> 0f; };
+        return Mth.clamp(base + mod - 0.012f * (float) dist, 0.05f, 0.95f);
+    }
+
+    public int vatsCost(VatsPart part) {
+        int base = part == VatsPart.HEAD ? 20 : 15;
+        return Math.max(1, (int) Math.ceil(base * (1.0 - 0.10 * rank(Perk.CAPACITOR))));
+    }
+
+    public float vatsDmg(VatsPart part) {
+        return switch (part) {
+            case HEAD -> 2.0f * (1f + 0.15f * rank(Perk.CRITICAL_EYE));
+            case TORSO -> 1.25f;
+            case ARMS -> 0.75f;
+            case LEGS -> 0.6f;
+        };
+    }
 }
