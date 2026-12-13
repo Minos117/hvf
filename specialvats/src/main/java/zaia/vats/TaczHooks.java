@@ -50,11 +50,6 @@ public class TaczHooks {
         SpecialData d = SpecialData.of(p);
         if (sh == null || d == null || !(e.getHurtEntity() instanceof LivingEntity t) || t.getId() != sh[0]) return;
         VatsPart part = VatsPart.of(sh[1]);
-        if (p.getRandom().nextFloat() > d.vatsHit(part, p.distanceTo(t))) {
-            e.setCanceled(true);
-            p.displayClientMessage(Component.translatable("specialvats.miss"), true);
-            return;
-        }
         e.setBaseAmount(e.getBaseAmount() * d.vatsDmg(part));
         switch (part) {
             case LEGS -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));

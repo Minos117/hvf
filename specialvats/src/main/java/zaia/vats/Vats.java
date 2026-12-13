@@ -123,7 +123,11 @@ public class Vats {
                 int cost = d.vatsCost(part);
                 if (d.ap < cost) { p.displayClientMessage(Component.translatable("specialvats.noap"), true); exit(p); return; }
                 float[] a = angles(p, le, part);
+                // the hit chance is rolled here: a miss is aimed off-target on purpose, a hit is aimed dead centre
+                boolean hit = p.getRandom().nextFloat() <= d.vatsHit(part, p.distanceTo(le));
+                if (!hit) a[1] += (p.getRandom().nextBoolean() ? 1 : -1) * (10f + p.getRandom().nextFloat() * 8f);
                 String r = TaczHooks.fire(p, a[0], a[1]);
+                p.displayClientMessage(Component.literal((hit ? "HIT " : "MISS ") + Math.round(d.vatsHit(part, p.distanceTo(le)) * 100) + "%  [" + r + "]"), true);
                 if (r.equals("SUCCESS")) { s.idx++; s.state = 3; s.wait = POST; }
                 else if (r.equals("NO_AMMO") || r.equals("NOT_GUN") || ++s.tries > 60) {
                     p.displayClientMessage(Component.translatable("specialvats.fail"), true);
