@@ -109,13 +109,14 @@ public class ZCombat extends Behavior<EntityMaid> {
         else if (d <= 9 && op.getSynIsAiming()) op.aim(false);
 
         ShootResult r = op.shoot(() -> pitch, () -> yaw);
-        if (!r.name().equals("SUCCESS") && !r.name().equals("COOLDOWN") && logCd-- <= 0) {
+        if (!r.name().equals("SUCCESS") && !r.name().equals("COOL_DOWN") && !r.name().equals("IS_BOLTING") && !r.name().equals("IS_RELOADING") && !r.name().equals("IS_DRAWING") && logCd-- <= 0) {
             logCd = 100;
             LOG.warn("[ZAIA maid] shoot result {} gun={} ammo={}", r.name(), ig.getGunId(gun), ig.getCurrentAmmoCount(gun));
         }
         switch (r.name()) {
             case "NOT_DRAW" -> op.draw(m::getMainHandItem);
             case "NEED_BOLT" -> op.bolt();
+            case "UNKNOWN_FAIL" -> { op.draw(m::getMainHandItem); if (MaidUtil.FREE_AMMO) refill(ig, gun); }
             case "NO_AMMO" -> { if (MaidUtil.FREE_AMMO) refill(ig, gun); else op.reload(); }
             default -> { }
         }
