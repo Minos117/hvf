@@ -72,7 +72,7 @@ public final class ClientForge {
         if (e.getButton() == 0) addShot(mc.player);
         else if (!ClientHooks.queue.isEmpty()) {
             ClientHooks.queue.remove(ClientHooks.queue.size() - 1);
-            ClientHooks.sound(net.minecraft.sounds.SoundEvents.DISPENSER_FAIL, 1.4f);
+            ClientHooks.sound(Snd.REMOVE.get(), 1.0f);
         }
     }
 
@@ -89,7 +89,7 @@ public final class ClientForge {
         if (ClientHooks.queue.size() >= 12) { p.displayClientMessage(Component.translatable("specialvats.queue.full"), true); return; }
         if (ClientHooks.queuedCost() + d.vatsCost(ClientHooks.lockPart) > d.ap) { p.displayClientMessage(Component.translatable("specialvats.noap"), true); return; }
         ClientHooks.queue.add(new int[]{ClientHooks.lockTarget, ClientHooks.lockPart.ordinal()});
-        ClientHooks.sound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f + 0.08f * ClientHooks.queue.size());
+        ClientHooks.sound(Snd.QUEUE.get(), 1.0f + 0.05f * ClientHooks.queue.size());
     }
 
     private static void confirm(LocalPlayer p) {
@@ -97,7 +97,7 @@ public final class ClientForge {
         int n = ClientHooks.queue.size();
         int[] t = new int[n], pt = new int[n];
         for (int i = 0; i < n; i++) { t[i] = ClientHooks.queue.get(i)[0]; pt[i] = ClientHooks.queue.get(i)[1]; }
-        ClientHooks.sound(net.minecraft.sounds.SoundEvents.ENDER_EYE_LAUNCH, 1.2f);
+        ClientHooks.sound(Snd.CONFIRM.get(), 1.0f);
         Net.CH.sendToServer(new Net.VatsExec(t, pt));
     }
 
@@ -114,7 +114,7 @@ public final class ClientForge {
         ClientHooks.queue.clear();
         ClientHooks.lockTarget = -1;
         Net.CH.sendToServer(new Net.VatsEnter(true));
-        ClientHooks.sound(net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE, 1.6f);
+        ClientHooks.sound(Snd.ENTER.get(), 1.0f);
         pickNext(mc, p, d, false);
     }
 
@@ -134,6 +134,7 @@ public final class ClientForge {
         }
         LivingEntity pick = cycle && next != null ? next : first;
         if (pick == null) { if (cycle) p.displayClientMessage(Component.translatable("specialvats.notarget"), true); return; }
+        if (ClientHooks.lockTarget != pick.getId()) ClientHooks.sound(Snd.LOCK.get(), 1.0f);
         ClientHooks.lockTarget = pick.getId();
     }
 

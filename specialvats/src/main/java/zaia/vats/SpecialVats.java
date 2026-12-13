@@ -26,5 +26,6 @@ public class SpecialVats {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         bus.addListener((RegisterCapabilitiesEvent e) -> e.register(SpecialData.class));
         LOOT.register(bus);
+        Snd.S.register(bus);
     }
 }

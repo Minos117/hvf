@@ -32,11 +32,15 @@ public final class ClientHooks {
     public static void onStep(int target, int part, int index, int total) {
         firing = true; stepIdx = index; stepTotal = total;
         lockTarget = target; lockPart = VatsPart.of(part);
-        sound(SoundEvents.ENCHANTMENT_TABLE_USE, 1.6f);
+        sound(Snd.STEP.get(), 1.0f);
+    }
+
+    public static void onShot() {
+        if (Vats.TACZ) TaczClient.shootSound();
     }
 
     public static void onEnd() {
-        if (vats) sound(SoundEvents.BEACON_DEACTIVATE, 1.4f);
+        if (vats) sound(Snd.EXIT.get(), 1.0f);
         reset();
     }
 

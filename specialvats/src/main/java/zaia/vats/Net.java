@@ -27,6 +27,7 @@ public final class Net {
         CH.registerMessage(5, VatsExec.class, VatsExec::enc, VatsExec::dec, VatsExec::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CH.registerMessage(6, VatsStep.class, VatsStep::enc, VatsStep::dec, VatsStep::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CH.registerMessage(7, VatsEnd.class, VatsEnd::enc, VatsEnd::dec, VatsEnd::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(8, VatsShot.class, VatsShot::enc, VatsShot::dec, VatsShot::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     /** server -> client: whole state; open=true makes the client show the setup screen */
@@ -44,6 +45,10 @@ public final class Net {
 
     public static void vatsStep(ServerPlayer p, int target, int part, int index, int total) {
         CH.send(PacketDistributor.PLAYER.with(() -> p), new VatsStep(target, part, index, total));
+    }
+
+    public static void vatsShot(ServerPlayer p) {
+        CH.send(PacketDistributor.PLAYER.with(() -> p), new VatsShot());
     }
 
     public static void vatsEnd(ServerPlayer p) {
@@ -83,6 +88,15 @@ public final class Net {
         static VatsStep dec(FriendlyByteBuf b) { return new VatsStep(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt()); }
         static void handle(VatsStep m, Supplier<NetworkEvent.Context> c) {
             c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.onStep(m.target, m.part, m.index, m.total)));
+            c.get().setPacketHandled(true);
+        }
+    }
+
+    public record VatsShot() {
+        static void enc(VatsShot m, FriendlyByteBuf b) { }
+        static VatsShot dec(FriendlyByteBuf b) { return new VatsShot(); }
+        static void handle(VatsShot m, Supplier<NetworkEvent.Context> c) {
+            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientHooks::onShot));
             c.get().setPacketHandled(true);
         }
     }

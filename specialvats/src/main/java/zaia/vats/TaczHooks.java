@@ -38,6 +38,7 @@ public class TaczHooks {
         SpecialData d = SpecialData.of(p);
         if (d == null) return;
         Vats.markShot(p);
+        Net.vatsShot(p);
         int[] sh = Vats.shot(p);
         if (sh != null) d.ap = Math.max(0, d.ap - d.vatsCost(VatsPart.of(sh[1])));
     }

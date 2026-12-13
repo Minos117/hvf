@@ -1,0 +1,58 @@
+{
+ "vats_enter": {
+  "sounds": [
+   {
+    "name": "specialvats:vats_enter",
+    "stream": false
+   }
+  ]
+ },
+ "vats_lock": {
+  "sounds": [
+   {
+    "name": "specialvats:vats_lock",
+    "stream": false
+   }
+  ]
+ },
+ "vats_queue": {
+  "sounds": [
+   {
+    "name": "specialvats:vats_queue",
+    "stream": false
+   }
+  ]
+ },
+ "vats_remove": {
+  "sounds": [
+   {
+    "name": "specialvats:vats_remove",
+    "stream": false
+   }
+  ]
+ },
+ "vats_confirm": {
+  "sounds": [
+   {
+    "name": "specialvats:vats_confirm",
+    "stream": false
+   }
+  ]
+ },
+ "vats_step": {
+  "sounds": [
+   {
+    "name": "specialvats:vats_step",
+    "stream": false
+   }
+  ]
+ },
+ "vats_exit": {
+  "sounds": [
+   {
+    "name": "specialvats:vats_exit",
+    "stream": false
+   }
+  ]
+ }
+}
