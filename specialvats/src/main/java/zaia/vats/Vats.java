@@ -38,6 +38,9 @@ public class Vats {
         Seq(int[] t, int[] part) { this.t = t; this.part = part; }
     }
 
+    /** a TACZ gun, or a vanilla bow / crossbow, is in the main hand */
+    public static boolean armed(ServerPlayer p) { return (TACZ && TaczHooks.holdsGun(p)) || VanillaShot.holds(p); }
+
     public static boolean active(Player p) { return ACTIVE.contains(p.getUUID()); }
 
     public static boolean executing(Player p) { return SEQ.containsKey(p.getUUID()); }
@@ -56,7 +59,7 @@ public class Vats {
     public static void enter(ServerPlayer p) {
         SpecialData d = SpecialData.of(p);
         if (d == null || !d.locked) { fail(p, "specialvats.why.locked"); return; }
-        if (!TACZ || !TaczHooks.holdsGun(p)) { fail(p, "specialvats.nogun"); return; }
+        if (!armed(p)) { fail(p, "specialvats.nogun"); return; }
         if (d.ap < d.vatsCost(VatsPart.TORSO)) { fail(p, "specialvats.noap"); return; }
         ACTIVE.add(p.getUUID());
         SINCE.put(p.getUUID(), p.tickCount);
@@ -77,7 +80,7 @@ public class Vats {
     public static void exec(ServerPlayer p, int[] t, int[] part) {
         SpecialData d = SpecialData.of(p);
         if (d == null || !ACTIVE.contains(p.getUUID()) || t.length == 0 || t.length != part.length || t.length > MAX_QUEUE) { exit(p); return; }
-        if (!TACZ || !TaczHooks.holdsGun(p)) { fail(p, "specialvats.nogun"); exit(p); return; }
+        if (!armed(p)) { fail(p, "specialvats.nogun"); exit(p); return; }
         int total = 0;
         for (int i = 0; i < t.length; i++) {
             Entity e = p.level().getEntity(t[i]);
@@ -119,6 +122,7 @@ public class Vats {
             case 0 -> { Net.vatsStep(p, le.getId(), part.ordinal(), s.idx, s.t.length); s.wait = AIM; s.tries = 0; s.state = 1; }
             case 1 -> { face(p, le, part); if (--s.wait <= 0) s.state = 2; }
             case 2 -> {
+                boolean continue_ = false;
                 face(p, le, part);
                 int cost = d.vatsCost(part);
                 if (d.ap < cost) { p.displayClientMessage(Component.translatable("specialvats.noap"), true); exit(p); return; }
@@ -126,10 +130,19 @@ public class Vats {
                 // the hit chance is rolled here: a miss is aimed off-target on purpose, a hit is aimed dead centre
                 boolean hit = p.getRandom().nextFloat() <= d.vatsHit(part, p.distanceTo(le));
                 if (!hit) a[1] += (p.getRandom().nextBoolean() ? 1 : -1) * (2.5f + p.getRandom().nextFloat() * 3f);
-                String r = TaczHooks.fire(p, a[0], a[1]);
+                String r;
+                boolean gun = TACZ && TaczHooks.holdsGun(p);
+                if (gun) r = TaczHooks.fire(p, a[0], a[1]);
+                else {
+                    boolean[] spent = {false};
+                    r = VanillaShot.fire(p, aimPoint(le, part), a[1], le.getId(), part.ordinal(), spent);
+                    if (spent[0]) d.ap = Math.max(0, d.ap - cost);
+                    if (r.equals("LOADED")) { s.state = 3; s.wait = 25; continue_ = true; }
+                }
+                if (continue_) return;
                 p.displayClientMessage(Component.literal((hit ? "HIT " : "MISS ") + Math.round(d.vatsHit(part, p.distanceTo(le)) * 100) + "%  [" + r + "]"), true);
                 if (r.equals("SUCCESS")) { s.idx++; s.state = 3; s.wait = POST; s.reloads = 0; }
-                else if (r.equals("NO_AMMO") && s.reloads < 1) {      // magazine empty: reload, then carry on with the queue
+                else if (gun && r.equals("NO_AMMO") && s.reloads < 1) {      // magazine empty: reload, then carry on with the queue
                     s.reloads++;
                     TaczHooks.reload(p);
                     s.state = 4; s.wait = 0;
@@ -152,6 +165,23 @@ public class Vats {
     private static void face(ServerPlayer p, LivingEntity t, VatsPart part) {
         float[] a = angles(p, t, part);
         p.setXRot(a[0]); p.setYRot(a[1]); p.setYHeadRot(a[1]);
+    }
+
+    /** arrows fired by VATS: body-part damage and leg/arm effects */
+    @SubscribeEvent
+    public void arrowHurt(net.minecraftforge.event.entity.living.LivingHurtEvent e) {
+        if (!(e.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow a) || !(a.getOwner() instanceof ServerPlayer p)) return;
+        var tag = a.getPersistentData();
+        if (!tag.contains("vats_part") || tag.getInt("vats_tgt") != e.getEntity().getId()) return;
+        SpecialData d = SpecialData.of(p);
+        if (d == null) return;
+        VatsPart part = VatsPart.of(tag.getInt("vats_part"));
+        e.setAmount(e.getAmount() * d.vatsDmg(part));
+        switch (part) {
+            case LEGS -> e.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
+            case ARMS -> e.getEntity().addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0));
+            default -> { }
+        }
     }
 
     @SubscribeEvent

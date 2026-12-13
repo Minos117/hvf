@@ -80,7 +80,7 @@
  "key.specialvats.perks": "เปิดหน้า perk",
  "key.specialvats.vats": "ล็อคเป้า VATS",
  "key.categories.specialvats": "SpecialVats",
- "specialvats.nogun": "ต้องถือปืน TACZ ถึงใช้ VATS ได้",
+ "specialvats.nogun": "ต้องถือปืน TACZ ธนู หรือหน้าไม้ ถึงใช้ VATS ได้",
  "specialvats.fail": "VATS หยุด (กระสุนหมดหรือยิงไม่ได้)",
  "specialvats.queue.full": "คิวเต็มแล้ว",
  "specialvats.queue.empty": "คิวว่าง - คลิกเพื่อเพิ่มนัดยิง",

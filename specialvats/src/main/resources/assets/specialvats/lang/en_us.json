@@ -80,7 +80,7 @@
  "key.specialvats.perks": "Open perks",
  "key.specialvats.vats": "VATS lock-on",
  "key.categories.specialvats": "SpecialVats",
- "specialvats.nogun": "Hold a TACZ gun to use VATS",
+ "specialvats.nogun": "Hold a TACZ gun, bow or crossbow to use VATS",
  "specialvats.fail": "VATS stopped (no ammo or cannot fire)",
  "specialvats.queue.full": "Queue is full",
  "specialvats.queue.empty": "Queue is empty - click to add a shot",
