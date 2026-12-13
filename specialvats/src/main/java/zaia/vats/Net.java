@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 public final class Net {
-    private static final String V = "2";
+    private static final String V = "3";
     public static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(new ResourceLocation("specialvats", "main"), () -> V, V::equals, V::equals);
 
     public static void init() {
@@ -23,8 +23,10 @@ public final class Net {
         CH.registerMessage(1, Confirm.class, Confirm::enc, Confirm::dec, Confirm::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CH.registerMessage(2, Ap.class, Ap::enc, Ap::dec, Ap::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CH.registerMessage(3, Buy.class, Buy::enc, Buy::dec, Buy::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CH.registerMessage(4, VatsSet.class, VatsSet::enc, VatsSet::dec, VatsSet::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CH.registerMessage(5, VatsAck.class, VatsAck::enc, VatsAck::dec, VatsAck::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(4, VatsEnter.class, VatsEnter::enc, VatsEnter::dec, VatsEnter::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(5, VatsExec.class, VatsExec::enc, VatsExec::dec, VatsExec::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(6, VatsStep.class, VatsStep::enc, VatsStep::dec, VatsStep::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(7, VatsEnd.class, VatsEnd::enc, VatsEnd::dec, VatsEnd::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     /** server -> client: whole state; open=true makes the client show the setup screen */
@@ -40,8 +42,12 @@ public final class Net {
         CH.send(PacketDistributor.PLAYER.with(() -> p), new Ap(d.ap));
     }
 
-    public static void vatsAck(ServerPlayer p, int target, int part) {
-        CH.send(PacketDistributor.PLAYER.with(() -> p), new VatsAck(target, part));
+    public static void vatsStep(ServerPlayer p, int target, int part, int index, int total) {
+        CH.send(PacketDistributor.PLAYER.with(() -> p), new VatsStep(target, part, index, total));
+    }
+
+    public static void vatsEnd(ServerPlayer p) {
+        CH.send(PacketDistributor.PLAYER.with(() -> p), new VatsEnd());
     }
 
     private static void client(Supplier<NetworkEvent.Context> c, Runnable r) {
@@ -72,11 +78,20 @@ public final class Net {
         }
     }
 
-    public record VatsAck(int target, int part) {
-        static void enc(VatsAck m, FriendlyByteBuf b) { b.writeVarInt(m.target + 1); b.writeVarInt(m.part); }
-        static VatsAck dec(FriendlyByteBuf b) { return new VatsAck(b.readVarInt() - 1, b.readVarInt()); }
-        static void handle(VatsAck m, Supplier<NetworkEvent.Context> c) {
-            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.onVats(m.target, m.part)));
+    public record VatsStep(int target, int part, int index, int total) {
+        static void enc(VatsStep m, FriendlyByteBuf b) { b.writeVarInt(m.target); b.writeVarInt(m.part); b.writeVarInt(m.index); b.writeVarInt(m.total); }
+        static VatsStep dec(FriendlyByteBuf b) { return new VatsStep(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt()); }
+        static void handle(VatsStep m, Supplier<NetworkEvent.Context> c) {
+            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.onStep(m.target, m.part, m.index, m.total)));
+            c.get().setPacketHandled(true);
+        }
+    }
+
+    public record VatsEnd() {
+        static void enc(VatsEnd m, FriendlyByteBuf b) { }
+        static VatsEnd dec(FriendlyByteBuf b) { return new VatsEnd(); }
+        static void handle(VatsEnd m, Supplier<NetworkEvent.Context> c) {
+            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientHooks::onEnd));
             c.get().setPacketHandled(true);
         }
     }
@@ -114,14 +129,28 @@ public final class Net {
         }
     }
 
-    /** client -> server: lock on (target >= 0) or clear (-1), with the chosen body part */
-    public record VatsSet(int target, int part) {
-        static void enc(VatsSet m, FriendlyByteBuf b) { b.writeVarInt(m.target + 1); b.writeVarInt(m.part); }
-        static VatsSet dec(FriendlyByteBuf b) { return new VatsSet(b.readVarInt() - 1, b.readVarInt()); }
-        static void handle(VatsSet m, Supplier<NetworkEvent.Context> c) {
+    /** client -> server: enter (true) or leave (false) VATS selection */
+    public record VatsEnter(boolean enter) {
+        static void enc(VatsEnter m, FriendlyByteBuf b) { b.writeBoolean(m.enter); }
+        static VatsEnter dec(FriendlyByteBuf b) { return new VatsEnter(b.readBoolean()); }
+        static void handle(VatsEnter m, Supplier<NetworkEvent.Context> c) {
             c.get().enqueueWork(() -> {
                 ServerPlayer p = c.get().getSender();
-                if (p != null) Vats.set(p, m.target, m.part);
+                if (p == null) return;
+                if (m.enter) Vats.enter(p); else Vats.exit(p);
+            });
+            c.get().setPacketHandled(true);
+        }
+    }
+
+    /** client -> server: the queued shots (target entity id + body part), fired in order */
+    public record VatsExec(int[] targets, int[] parts) {
+        static void enc(VatsExec m, FriendlyByteBuf b) { b.writeVarIntArray(m.targets); b.writeVarIntArray(m.parts); }
+        static VatsExec dec(FriendlyByteBuf b) { return new VatsExec(b.readVarIntArray(), b.readVarIntArray()); }
+        static void handle(VatsExec m, Supplier<NetworkEvent.Context> c) {
+            c.get().enqueueWork(() -> {
+                ServerPlayer p = c.get().getSender();
+                if (p != null) Vats.exec(p, m.targets, m.parts);
             });
             c.get().setPacketHandled(true);
         }

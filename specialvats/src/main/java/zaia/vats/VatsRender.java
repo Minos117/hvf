@@ -16,28 +16,38 @@ import net.minecraftforge.fml.common.Mod;
 /** Green box around the locked target, with a brighter box on the selected body part. */
 @Mod.EventBusSubscriber(modid = "specialvats", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class VatsRender {
-    @SubscribeEvent
-    public static void render(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || ClientHooks.lockTarget < 0) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !(mc.level.getEntity(ClientHooks.lockTarget) instanceof LivingEntity le) || !le.isAlive()) return;
-        Vec3 cam = e.getCamera().getPosition();
-        Vec3 pos = le.getPosition(e.getPartialTick());
-        double w = le.getBbWidth() / 2, h = le.getBbHeight();
-        PoseStack ps = e.getPoseStack();
-        MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
-        var vc = buf.getBuffer(RenderType.lines());
-        AABB body = new AABB(pos.x - w, pos.y, pos.z - w, pos.x + w, pos.y + h, pos.z + w).inflate(0.05).move(-cam.x, -cam.y, -cam.z);
-        LevelRenderer.renderLineBox(ps, vc, body, 0.2f, 1f, 0.3f, 0.9f);
-        double lo, hi, grow = 0.03;
-        switch (ClientHooks.lockPart) {
+    private static void box(PoseStack ps, com.mojang.blaze3d.vertex.VertexConsumer vc, LivingEntity le, VatsPart part, float pt, Vec3 cam, float r, float g, float b) {
+        Vec3 pos = le.getPosition(pt);
+        double w = le.getBbWidth() / 2, h = le.getBbHeight(), lo, hi, grow = 0.03;
+        switch (part) {
             case HEAD -> { lo = 0.78; hi = 1.0; }
             case TORSO -> { lo = 0.40; hi = 0.78; }
             case ARMS -> { lo = 0.42; hi = 0.80; grow = 0.14; }
             default -> { lo = 0.0; hi = 0.40; }
         }
-        AABB part = new AABB(pos.x - w, pos.y + h * lo, pos.z - w, pos.x + w, pos.y + h * hi, pos.z + w).inflate(0.08 + grow).move(-cam.x, -cam.y, -cam.z);
-        LevelRenderer.renderLineBox(ps, vc, part, 0.8f, 1f, 0.1f, 1f);
+        AABB bb = new AABB(pos.x - w, pos.y + h * lo, pos.z - w, pos.x + w, pos.y + h * hi, pos.z + w).inflate(0.08 + grow).move(-cam.x, -cam.y, -cam.z);
+        LevelRenderer.renderLineBox(ps, vc, bb, r, g, b, 1f);
+    }
+
+    @SubscribeEvent
+    public static void render(RenderLevelStageEvent e) {
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || !ClientHooks.vats) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        Vec3 cam = e.getCamera().getPosition();
+        float pt = e.getPartialTick();
+        PoseStack ps = e.getPoseStack();
+        MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
+        var vc = buf.getBuffer(RenderType.lines());
+        for (int[] q : ClientHooks.queue)
+            if (mc.level.getEntity(q[0]) instanceof LivingEntity t && t.isAlive()) box(ps, vc, t, VatsPart.of(q[1]), pt, cam, 1f, 0.6f, 0.1f);
+        if (ClientHooks.lockTarget >= 0 && mc.level.getEntity(ClientHooks.lockTarget) instanceof LivingEntity le && le.isAlive()) {
+            Vec3 pos = le.getPosition(pt);
+            double w = le.getBbWidth() / 2, h = le.getBbHeight();
+            AABB body = new AABB(pos.x - w, pos.y, pos.z - w, pos.x + w, pos.y + h, pos.z + w).inflate(0.05).move(-cam.x, -cam.y, -cam.z);
+            LevelRenderer.renderLineBox(ps, vc, body, 0.2f, 1f, 0.3f, 0.9f);
+            box(ps, vc, le, ClientHooks.lockPart, pt, cam, 0.8f, 1f, 0.1f);
+        }
         buf.endBatch(RenderType.lines());
     }
 }

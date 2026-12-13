@@ -87,12 +87,12 @@ public class SpecialData {
     public float discount() { return Math.min(0.5f, 0.03f * (eff(Special.CHARISMA) - 1) + 0.05f * rank(Perk.HAGGLER)); }
     public float luckChance() { return 0.04f * (eff(Special.LUCK) - 1); }
 
-    public double vatsRange() { return 12 + 1.5 * (eff(Special.PERCEPTION) - 1) + 2.0 * rank(Perk.STEADY_AIM); }
+    public double vatsRange() { return 40 + 3.0 * (eff(Special.PERCEPTION) - 1) + 4.0 * rank(Perk.STEADY_AIM); }
 
     public float vatsHit(VatsPart part, double dist) {
         float base = 0.55f + 0.04f * (eff(Special.PERCEPTION) - 1) + 0.05f * rank(Perk.SHARPSHOOTER);
         float mod = switch (part) { case HEAD -> -0.20f; case TORSO -> 0.15f; case ARMS -> -0.05f; case LEGS -> 0f; };
-        return Mth.clamp(base + mod - 0.012f * (float) dist, 0.05f, 0.95f);
+        return Mth.clamp(base + mod - 0.018f * (float) dist, 0.05f, 0.95f);
     }
 
     public int vatsCost(VatsPart part) {

@@ -23,20 +23,21 @@ public final class ClientForge {
         if (e.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
-        if (p == null || mc.level == null) { ClientHooks.lockTarget = -1; return; }
+        if (p == null || mc.level == null) { ClientHooks.reset(); return; }
         while (Keys.PERKS.consumeClick()) if (mc.screen == null) mc.setScreen(new PerkScreen());
-        while (Keys.VATS.consumeClick()) if (mc.screen == null) toggle(mc, p);
-
-        if (ClientHooks.lockTarget >= 0) {
-            Entity t = mc.level.getEntity(ClientHooks.lockTarget);
-            if (!(t instanceof LivingEntity le) || !le.isAlive()) { ClientHooks.lockTarget = -1; return; }
-        }
+        while (Keys.VATS.consumeClick()) if (mc.screen == null) vKey(mc, p);
+        while (Keys.CONFIRM.consumeClick()) if (mc.screen == null && ClientHooks.vats && !ClientHooks.firing) confirm(p);
+        if (!ClientHooks.vats) return;
+        // forget dead targets
+        ClientHooks.queue.removeIf(q -> !(mc.level.getEntity(q[0]) instanceof LivingEntity le) || !le.isAlive());
+        if (ClientHooks.lockTarget >= 0 && !(mc.level.getEntity(ClientHooks.lockTarget) instanceof LivingEntity t && t.isAlive())) ClientHooks.lockTarget = -1;
+        if (ClientHooks.lockTarget < 0 && !ClientHooks.firing) pickNext(mc, p, ClientHooks.data, false);
     }
 
-    /** the camera follows the target every rendered frame (not every 20th of a second), so it does not shake */
+    /** camera swings to the target every rendered frame (smoothly) so it neither shakes nor snaps */
     @SubscribeEvent
     public static void frame(TickEvent.RenderTickEvent e) {
-        if (e.phase != TickEvent.Phase.START || ClientHooks.lockTarget < 0) return;
+        if (e.phase != TickEvent.Phase.START || !ClientHooks.vats || ClientHooks.lockTarget < 0) return;
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         if (p == null || mc.level == null || mc.screen != null || mc.isPaused()) return;
@@ -46,32 +47,86 @@ public final class ClientForge {
         Vec3 d = aim.subtract(p.getEyePosition(pt));
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
-        p.setYRot(yaw); p.setXRot(pitch);
-        p.yRotO = yaw; p.xRotO = pitch;
+        float k = ClientHooks.firing ? 0.25f : 0.4f;
+        float ny = p.getYRot() + net.minecraft.util.Mth.wrapDegrees(yaw - p.getYRot()) * k;
+        float np = p.getXRot() + (pitch - p.getXRot()) * k;
+        p.setYRot(ny); p.setXRot(np);
+        p.yRotO = ny; p.xRotO = np;
     }
 
-    private static void toggle(Minecraft mc, LocalPlayer p) {
+    @SubscribeEvent
+    public static void fov(net.minecraftforge.client.event.ViewportEvent.ComputeFov e) {
+        if (ClientHooks.vats) e.setFOV(e.getFOV() * (ClientHooks.firing ? 0.7 : 0.88));
+    }
+
+    /** while in VATS the mouse buttons add/remove queued shots instead of attacking */
+    @SubscribeEvent
+    public static void interact(InputEvent.InteractionKeyMappingTriggered e) {
+        if (!ClientHooks.vats) return;
+        e.setCanceled(true);
+        e.setSwingHand(false);
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer p = mc.player;
+        if (p == null || ClientHooks.firing) return;
+        if (e.isAttack()) addShot(p);
+        else if (e.isUseItem() && !ClientHooks.queue.isEmpty()) {
+            ClientHooks.queue.remove(ClientHooks.queue.size() - 1);
+            ClientHooks.sound(net.minecraft.sounds.SoundEvents.DISPENSER_FAIL, 1.4f);
+        }
+    }
+
+    private static void addShot(LocalPlayer p) {
         SpecialData d = ClientHooks.data;
+        if (ClientHooks.lockTarget < 0) { p.displayClientMessage(Component.translatable("specialvats.notarget"), true); return; }
+        if (ClientHooks.queue.size() >= 12) { p.displayClientMessage(Component.translatable("specialvats.queue.full"), true); return; }
+        if (ClientHooks.queuedCost() + d.vatsCost(ClientHooks.lockPart) > d.ap) { p.displayClientMessage(Component.translatable("specialvats.noap"), true); return; }
+        ClientHooks.queue.add(new int[]{ClientHooks.lockTarget, ClientHooks.lockPart.ordinal()});
+        ClientHooks.sound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f + 0.08f * ClientHooks.queue.size());
+    }
+
+    private static void confirm(LocalPlayer p) {
+        if (ClientHooks.queue.isEmpty()) { p.displayClientMessage(Component.translatable("specialvats.queue.empty"), true); return; }
+        int n = ClientHooks.queue.size();
+        int[] t = new int[n], pt = new int[n];
+        for (int i = 0; i < n; i++) { t[i] = ClientHooks.queue.get(i)[0]; pt[i] = ClientHooks.queue.get(i)[1]; }
+        ClientHooks.sound(net.minecraft.sounds.SoundEvents.ENDER_EYE_LAUNCH, 1.2f);
+        Net.CH.sendToServer(new Net.VatsExec(t, pt));
+    }
+
+    private static void vKey(Minecraft mc, LocalPlayer p) {
+        SpecialData d = ClientHooks.data;
+        if (ClientHooks.firing) return;
         if (!d.locked) { p.displayClientMessage(Component.translatable("specialvats.why.locked"), true); return; }
-        if (ClientHooks.lockTarget >= 0 && net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
-            ClientHooks.lockTarget = -1;
-            Net.CH.sendToServer(new Net.VatsSet(-1, 0));
+        if (ClientHooks.vats) {
+            if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) { Net.CH.sendToServer(new Net.VatsEnter(false)); ClientHooks.onEnd(); }
+            else pickNext(mc, p, d, true);
             return;
         }
-        if (ClientHooks.lockTarget >= 0) { cycle(mc, p, d); return; }
+        ClientHooks.vats = true;
+        ClientHooks.queue.clear();
+        ClientHooks.lockTarget = -1;
+        Net.CH.sendToServer(new Net.VatsEnter(true));
+        ClientHooks.sound(net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE, 1.6f);
+        pickNext(mc, p, d, false);
+    }
+
+    /** choose the target nearest to the crosshair (first), or the next one by angle (cycle) */
+    private static void pickNext(Minecraft mc, LocalPlayer p, SpecialData d, boolean cycle) {
         double range = d.vatsRange();
-        Vec3 eye = p.getEyePosition(), look = p.getViewVector(1f);
-        LivingEntity best = null;
-        double bestDot = Math.cos(Math.toRadians(35));
-        for (LivingEntity le : mc.level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range), x -> x != p && x.isAlive() && !(x instanceof Player))) {
+        Entity cur = cycle ? mc.level.getEntity(ClientHooks.lockTarget) : null;
+        double base = cur == null ? p.getYRot() : yawTo(p, cur);
+        LivingEntity next = null, first = null;
+        double nextDiff = 1e9, firstDiff = 1e9;
+        for (LivingEntity le : mc.level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range), x -> x != p && x != cur && x.isAlive() && !(x instanceof Player))) {
             if (p.distanceTo(le) > range || !p.hasLineOfSight(le)) continue;
-            Vec3 to = le.position().add(0, le.getBbHeight() * 0.6, 0).subtract(eye).normalize();
-            double dot = look.dot(to);
-            if (dot > bestDot) { bestDot = dot; best = le; }
+            double diff = net.minecraft.util.Mth.wrapDegrees(yawTo(p, le) - base);
+            if (!cycle) { double a = Math.abs(diff); if (a < firstDiff) { firstDiff = a; first = le; } continue; }
+            if (diff > 0 && diff < nextDiff) { nextDiff = diff; next = le; }
+            if (diff < firstDiff) { firstDiff = diff; first = le; }
         }
-        if (best == null) { p.displayClientMessage(Component.translatable("specialvats.notarget"), true); return; }
-        ClientHooks.lockTarget = best.getId();
-        Net.CH.sendToServer(new Net.VatsSet(best.getId(), ClientHooks.lockPart.ordinal()));
+        LivingEntity pick = cycle && next != null ? next : first;
+        if (pick == null) { if (cycle) p.displayClientMessage(Component.translatable("specialvats.notarget"), true); return; }
+        ClientHooks.lockTarget = pick.getId();
     }
 
     private static double yawTo(LocalPlayer p, Entity t) {
@@ -79,31 +134,12 @@ public final class ClientForge {
         return Math.toDegrees(Math.atan2(-v.x, v.z));
     }
 
-    /** V while locked: move the lock to the next target, going around by angle; wraps to the first one */
-    private static void cycle(Minecraft mc, LocalPlayer p, SpecialData d) {
-        Entity cur = mc.level.getEntity(ClientHooks.lockTarget);
-        double range = d.vatsRange(), base = cur == null ? p.getYRot() : yawTo(p, cur);
-        LivingEntity next = null, first = null;
-        double nextDiff = 1e9, firstDiff = 1e9;
-        for (LivingEntity le : mc.level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range), x -> x != p && x != cur && x.isAlive() && !(x instanceof Player))) {
-            if (p.distanceTo(le) > range || !p.hasLineOfSight(le)) continue;
-            double diff = net.minecraft.util.Mth.wrapDegrees(yawTo(p, le) - base);
-            if (diff > 0 && diff < nextDiff) { nextDiff = diff; next = le; }
-            if (diff < firstDiff) { firstDiff = diff; first = le; }
-        }
-        LivingEntity pick = next != null ? next : first;
-        if (pick == null) { p.displayClientMessage(Component.translatable("specialvats.notarget"), true); return; }
-        ClientHooks.lockTarget = pick.getId();
-        Net.CH.sendToServer(new Net.VatsSet(pick.getId(), ClientHooks.lockPart.ordinal()));
-    }
-
     @SubscribeEvent
     public static void scroll(InputEvent.MouseScrollingEvent e) {
         Minecraft mc = Minecraft.getInstance();
-        if (ClientHooks.lockTarget < 0 || mc.screen != null) return;
+        if (!ClientHooks.vats || mc.screen != null) return;
         e.setCanceled(true);
-        ClientHooks.lockPart = VatsPart.of(ClientHooks.lockPart.ordinal() + (e.getScrollDelta() > 0 ? -1 : 1));
-        Net.CH.sendToServer(new Net.VatsSet(ClientHooks.lockTarget, ClientHooks.lockPart.ordinal()));
+        if (!ClientHooks.firing) ClientHooks.lockPart = VatsPart.of(ClientHooks.lockPart.ordinal() + (e.getScrollDelta() > 0 ? -1 : 1));
     }
 
     /** click the SPECIAL strip in the inventory to open the perk screen */

@@ -1,6 +1,8 @@
 package zaia.vats;
 
+import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
+import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.event.common.GunShootEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,37 +14,43 @@ import net.minecraftforge.fml.LogicalSide;
 
 /** TACZ bridge. Only registered when TACZ is installed (see SpecialVats). Verified against TACZ 1.2.0 event classes. */
 public class TaczHooks {
-    /** every shot while locked costs AP; not enough AP cancels the shot */
-    @SubscribeEvent
-    public void shoot(GunShootEvent e) {
-        if (e.getLogicalSide() != LogicalSide.SERVER || !(e.getShooter() instanceof ServerPlayer p)) return;
-        Vats.Lock l = Vats.get(p);
-        SpecialData d = SpecialData.of(p);
-        if (l == null || d == null) return;
-        int cost = d.vatsCost(l.part());
-        if (d.ap < cost) {
-            e.setCanceled(true);
-            Vats.msg(p, "specialvats.noap");
-            return;
-        }
-        d.ap -= cost;
+    public static boolean holdsGun(ServerPlayer p) { return IGun.getIGunOrNull(p.getMainHandItem()) != null; }
+
+    /** fires the held gun through TACZ's own API (same call TACZ uses for player shots); returns the ShootResult name */
+    public static String fire(ServerPlayer p, float pitch, float yaw) {
+        IGunOperator op = IGunOperator.fromLivingEntity(p);
+        String n = op.shoot(() -> pitch, () -> yaw).name();
+        if (n.equals("NEED_BOLT")) op.bolt();
+        else if (n.equals("NOT_DRAW")) op.draw(p::getMainHandItem);
+        return n;
     }
 
-    /** hit roll and body-part damage for the locked target */
+    /** a VATS shot costs AP when it is actually fired */
+    @SubscribeEvent
+    public void shoot(GunShootEvent e) {
+        if (e.getLogicalSide() != LogicalSide.SERVER || !(e.getShooter() instanceof ServerPlayer p) || !Vats.executing(p)) return;
+        SpecialData d = SpecialData.of(p);
+        if (d == null) return;
+        Vats.markShot(p);
+        int[] sh = Vats.shot(p);
+        if (sh != null) d.ap = Math.max(0, d.ap - d.vatsCost(VatsPart.of(sh[1])));
+    }
+
+    /** hit roll and body-part damage for the VATS target */
     @SubscribeEvent
     public void hurt(EntityHurtByGunEvent.Pre e) {
         if (e.getLogicalSide() != LogicalSide.SERVER || !(e.getAttacker() instanceof ServerPlayer p)) return;
-        Vats.Lock l = Vats.get(p);
+        int[] sh = Vats.shot(p);
         SpecialData d = SpecialData.of(p);
-        if (l == null || d == null || !(e.getHurtEntity() instanceof LivingEntity t) || t.getId() != l.target()) return;
-        float hit = d.vatsHit(l.part(), p.distanceTo(t));
-        if (p.getRandom().nextFloat() > hit) {
+        if (sh == null || d == null || !(e.getHurtEntity() instanceof LivingEntity t) || t.getId() != sh[0]) return;
+        VatsPart part = VatsPart.of(sh[1]);
+        if (p.getRandom().nextFloat() > d.vatsHit(part, p.distanceTo(t))) {
             e.setCanceled(true);
             p.displayClientMessage(Component.translatable("specialvats.miss"), true);
             return;
         }
-        e.setBaseAmount(e.getBaseAmount() * d.vatsDmg(l.part()));
-        switch (l.part()) {
+        e.setBaseAmount(e.getBaseAmount() * d.vatsDmg(part));
+        switch (part) {
             case LEGS -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
             case ARMS -> t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0));
             default -> { }

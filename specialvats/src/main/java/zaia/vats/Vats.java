@@ -2,55 +2,146 @@ package zaia.vats;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Server side lock-on state: which target and body part each player has locked. */
+/**
+ * Server side VATS. While a player is in VATS, mobs around them are slowed to a crawl. The queued shots are then fired
+ * one by one with the player's TACZ gun (aim swing -> shot -> short pause), each costing AP.
+ */
 public class Vats {
-    public record Lock(int target, VatsPart part) { }
+    private static final int AIM = 14, POST = 10, MAX_QUEUE = 12, MAX_IDLE = 1200;
+    public static final boolean TACZ = ModList.get() != null && ModList.get().isLoaded("tacz");
 
-    private static final Map<UUID, Lock> LOCKS = new ConcurrentHashMap<>();
+    private static final Set<UUID> ACTIVE = ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, Integer> SINCE = new ConcurrentHashMap<>();
+    private static final Map<UUID, Seq> SEQ = new ConcurrentHashMap<>();
+    /** last fired VATS shot per player: {target id, part, expire tick} so the bullet that lands later still counts */
+    private static final Map<UUID, int[]> SHOT = new ConcurrentHashMap<>();
 
-    public static Lock get(Player p) { return LOCKS.get(p.getUUID()); }
-
-    public static void clear(ServerPlayer p) {
-        if (LOCKS.remove(p.getUUID()) != null) Net.vatsAck(p, -1, 0);
+    private static final class Seq {
+        final int[] t, part;
+        int idx, state, wait, tries;
+        Seq(int[] t, int[] part) { this.t = t; this.part = part; }
     }
 
-    public static void set(ServerPlayer p, int target, int part) {
+    public static boolean executing(Player p) { return SEQ.containsKey(p.getUUID()); }
+
+    /** current shot, valid for ~2 seconds after firing */
+    public static int[] shot(Player p) {
+        int[] s = SHOT.get(p.getUUID());
+        return s != null && p.tickCount <= s[2] ? s : null;
+    }
+
+    public static void markShot(ServerPlayer p) {
+        Seq s = SEQ.get(p.getUUID());
+        if (s != null && s.idx < s.t.length) SHOT.put(p.getUUID(), new int[]{s.t[s.idx], s.part[s.idx], p.tickCount + 40});
+    }
+
+    public static void enter(ServerPlayer p) {
         SpecialData d = SpecialData.of(p);
-        if (d == null || !d.locked) return;
-        if (target < 0) { clear(p); return; }
-        Entity t = p.level().getEntity(target);
-        if (!(t instanceof LivingEntity le) || !le.isAlive() || t instanceof Player || p.distanceTo(t) > d.vatsRange() + 2 || !p.hasLineOfSight(t)) {
-            clear(p);
-            return;
+        if (d == null || !d.locked) { fail(p, "specialvats.why.locked"); return; }
+        if (!TACZ || !TaczHooks.holdsGun(p)) { fail(p, "specialvats.nogun"); return; }
+        if (d.ap < d.vatsCost(VatsPart.TORSO)) { fail(p, "specialvats.noap"); return; }
+        ACTIVE.add(p.getUUID());
+        SINCE.put(p.getUUID(), p.tickCount);
+    }
+
+    private static void fail(ServerPlayer p, String key) {
+        p.displayClientMessage(Component.translatable(key), true);
+        Net.vatsEnd(p);
+    }
+
+    public static void exit(ServerPlayer p) {
+        boolean was = ACTIVE.remove(p.getUUID());
+        was |= SEQ.remove(p.getUUID()) != null;
+        SINCE.remove(p.getUUID());
+        if (was) Net.vatsEnd(p);
+    }
+
+    public static void exec(ServerPlayer p, int[] t, int[] part) {
+        SpecialData d = SpecialData.of(p);
+        if (d == null || !ACTIVE.contains(p.getUUID()) || t.length == 0 || t.length != part.length || t.length > MAX_QUEUE) { exit(p); return; }
+        if (!TACZ || !TaczHooks.holdsGun(p)) { fail(p, "specialvats.nogun"); exit(p); return; }
+        int total = 0;
+        for (int i = 0; i < t.length; i++) {
+            Entity e = p.level().getEntity(t[i]);
+            if (!(e instanceof LivingEntity le) || !le.isAlive() || e instanceof Player || p.distanceTo(e) > d.vatsRange() + 2 || !p.hasLineOfSight(e)) { exit(p); return; }
+            part[i] = VatsPart.of(part[i]).ordinal();
+            total += d.vatsCost(VatsPart.of(part[i]));
         }
-        VatsPart vp = VatsPart.of(part);
-        LOCKS.put(p.getUUID(), new Lock(target, vp));
-        Net.vatsAck(p, target, vp.ordinal());
+        if (d.ap < total) { p.displayClientMessage(Component.translatable("specialvats.noap"), true); exit(p); return; }
+        SEQ.put(p.getUUID(), new Seq(t.clone(), part.clone()));
+    }
+
+    private static Vec3 aimPoint(LivingEntity t, VatsPart part) { return t.position().add(0, t.getBbHeight() * part.frac, 0); }
+
+    private static float[] angles(ServerPlayer p, LivingEntity t, VatsPart part) {
+        Vec3 d = aimPoint(t, part).subtract(p.getEyePosition());
+        return new float[]{(float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))), (float) Math.toDegrees(Math.atan2(-d.x, d.z))};
     }
 
     @SubscribeEvent
     public void tick(TickEvent.PlayerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 10 != 0) return;
-        Lock l = LOCKS.get(p.getUUID());
-        if (l == null) return;
+        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)) return;
+        UUID id = p.getUUID();
+        if (!ACTIVE.contains(id)) return;
         SpecialData d = SpecialData.of(p);
-        Entity t = p.level().getEntity(l.target());
-        if (d == null || t == null || !t.isAlive() || p.distanceTo(t) > d.vatsRange() * 1.3 + 2 || !p.hasLineOfSight(t)) clear(p);
+        Seq s = SEQ.get(id);
+        if (d == null || !p.isAlive() || (s == null && p.tickCount - SINCE.getOrDefault(id, p.tickCount) > MAX_IDLE)) { exit(p); return; }
+
+        if (p.tickCount % 5 == 0) {     // mobs crawl while the player is in VATS (the effect expires by itself shortly after)
+            double r = Math.min(48, d.vatsRange() + 8);
+            for (LivingEntity le : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), x -> x != p && !(x instanceof Player) && x.isAlive())) {
+                le.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 5, false, false, false));
+            }
+        }
+        if (s == null) return;
+        if (s.idx >= s.t.length) { exit(p); return; }
+        if (!(p.level().getEntity(s.t[s.idx]) instanceof LivingEntity le) || !le.isAlive()) { s.idx++; s.state = 0; return; }
+        VatsPart part = VatsPart.of(s.part[s.idx]);
+        switch (s.state) {
+            case 0 -> { Net.vatsStep(p, le.getId(), part.ordinal(), s.idx, s.t.length); s.wait = AIM; s.tries = 0; s.state = 1; }
+            case 1 -> { face(p, le, part); if (--s.wait <= 0) s.state = 2; }
+            case 2 -> {
+                face(p, le, part);
+                int cost = d.vatsCost(part);
+                if (d.ap < cost) { p.displayClientMessage(Component.translatable("specialvats.noap"), true); exit(p); return; }
+                float[] a = angles(p, le, part);
+                String r = TaczHooks.fire(p, a[0], a[1]);
+                if (r.equals("SUCCESS")) { s.idx++; s.state = 3; s.wait = POST; }
+                else if (r.equals("NO_AMMO") || r.equals("NOT_GUN") || ++s.tries > 60) {
+                    p.displayClientMessage(Component.translatable("specialvats.fail"), true);
+                    exit(p);
+                }
+            }
+            default -> { if (--s.wait <= 0) s.state = 0; }
+        }
+    }
+
+    private static void face(ServerPlayer p, LivingEntity t, VatsPart part) {
+        float[] a = angles(p, t, part);
+        p.setXRot(a[0]); p.setYRot(a[1]); p.setYHeadRot(a[1]);
     }
 
     @SubscribeEvent
-    public void out(PlayerEvent.PlayerLoggedOutEvent e) { LOCKS.remove(e.getEntity().getUUID()); }
+    public void out(PlayerEvent.PlayerLoggedOutEvent e) {
+        UUID id = e.getEntity().getUUID();
+        ACTIVE.remove(id); SEQ.remove(id); SINCE.remove(id); SHOT.remove(id);
+    }
 
     public static void msg(ServerPlayer p, String key) { p.displayClientMessage(Component.translatable(key), true); }
 }

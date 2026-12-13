@@ -76,8 +76,15 @@
  "specialvats.part.arms": "Arms",
  "specialvats.part.legs": "Legs",
  "specialvats.cost.hud": "AP cost %s per shot, damage x%s%%",
- "specialvats.hud.help": "Scroll: body part   V: next target   Shift+V: cancel",
+ "specialvats.hud.help": "Scroll: part   Click: add shot   Right-click: remove   V: next target   Enter: fire   Shift+V: cancel",
  "key.specialvats.perks": "Open perks",
  "key.specialvats.vats": "VATS lock-on",
- "key.categories.specialvats": "SpecialVats"
+ "key.categories.specialvats": "SpecialVats",
+ "specialvats.nogun": "Hold a TACZ gun to use VATS",
+ "specialvats.fail": "VATS stopped (no ammo or cannot fire)",
+ "specialvats.queue.full": "Queue is full",
+ "specialvats.queue.empty": "Queue is empty - click to add a shot",
+ "specialvats.hud.queue": "Queue %s   AP %s / %s",
+ "specialvats.hud.firing": "Firing...",
+ "key.specialvats.confirm": "VATS fire queue"
 }

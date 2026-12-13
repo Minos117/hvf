@@ -12,6 +12,7 @@ public final class ClientMod {
     public static void keys(RegisterKeyMappingsEvent e) {
         e.register(Keys.PERKS);
         e.register(Keys.VATS);
+        e.register(Keys.CONFIRM);
     }
 
     @SubscribeEvent
