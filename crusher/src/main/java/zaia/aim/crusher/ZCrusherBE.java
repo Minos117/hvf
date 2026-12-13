@@ -65,7 +65,7 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
     static Item rawFor(ItemStack s) {
         if (s.isEmpty()) return null;
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(s.getItem());
-        if (id == null || !id.getNamespace().equals("exdeorum") || !id.getPath().endsWith("_ore_chunk")) return null;
+        if (id == null || !id.getNamespace().equals("exdeorum") || !id.getPath().endsWith("_ore_chunk") || ZConfig.blocked(id)) return null;
         Item hit = RAW.get(id);
         if (hit != null) return hit;
         String metal = id.getPath().substring(0, id.getPath().length() - "_ore_chunk".length());
@@ -82,7 +82,13 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
 
     public static boolean isChunk(ItemStack s) {
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(s.getItem());
-        return id != null && id.getNamespace().equals("exdeorum") && id.getPath().endsWith("_ore_chunk");
+        return id != null && id.getNamespace().equals("exdeorum") && id.getPath().endsWith("_ore_chunk") && !ZConfig.blocked(id);
+    }
+
+    public static boolean isFuel(ItemStack s) {
+        if (s.is(net.minecraft.tags.ItemTags.COALS)) return true;
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(s.getItem());
+        return id != null && ZConfig.extraFuel(id);
     }
 
     private int fortune() {
@@ -112,7 +118,7 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
         if (ok) {
             if (be.energy.getEnergyStored() >= RF_PER_TICK) { be.energy.use(RF_PER_TICK); powered = true; be.viaCoal = false; }
             else {
-                if (be.burn <= 0 && be.items.get(1).is(Items.CHARCOAL)) { be.items.get(1).shrink(1); be.burn = CRUSHES_PER_COAL; be.setChanged(); }
+                if (be.burn <= 0 && isFuel(be.items.get(1))) { be.items.get(1).shrink(1); be.burn = CRUSHES_PER_COAL; be.setChanged(); }
                 if (be.burn > 0) { powered = true; be.viaCoal = true; }
             }
         }
@@ -141,7 +147,7 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
     public static boolean canPlace(int slot, ItemStack s) {
         return switch (slot) {
             case 0 -> isChunk(s);
-            case 1 -> s.is(Items.CHARCOAL);
+            case 1 -> isFuel(s);
             case 2 -> s.is(Items.ENCHANTED_BOOK) || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, s) > 0;
             default -> false;
         };
