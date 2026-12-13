@@ -54,12 +54,11 @@ public final class Hud {
         }
         SpecialData d = ClientHooks.data;
         if (!d.locked) return;
-        // AP bar above the armor row
-        int bx = w / 2 - 91, by = h - 66, bw = 81;
+        // AP bar right above the food bar, level just over it
+        int bx = w / 2 + 10, by = h - 51;
         float apMax = Math.max(1f, d.maxAp());
-        g.fill(bx - 1, by - 1, bx + bw + 1, by + 7, 0xFF000000);
-        g.fill(bx, by, bx + (int) (bw * Math.min(1f, Math.max(0f, d.ap) / apMax)), by + 6, 0xFF3FA3E0);
-        g.drawString(font, "AP " + (int) d.ap + "/" + (int) apMax + "   Lv " + d.level, bx, by - 10, 0xFFFFFF, true);
+        bar(g, font, bx, by, 81, d.ap / apMax, 0xFF3FA3E0, "AP " + (int) d.ap + " / " + (int) apMax);
+        g.drawString(font, "Lv " + d.level, bx, by - 10, 0xFFFFFF, true);
 
         if (!ClientHooks.vats) return;
         g.fill(0, 0, w, h, 0x2400C060);                       // green tint

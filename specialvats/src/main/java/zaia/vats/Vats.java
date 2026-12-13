@@ -125,7 +125,7 @@ public class Vats {
                 float[] a = angles(p, le, part);
                 // the hit chance is rolled here: a miss is aimed off-target on purpose, a hit is aimed dead centre
                 boolean hit = p.getRandom().nextFloat() <= d.vatsHit(part, p.distanceTo(le));
-                if (!hit) a[1] += (p.getRandom().nextBoolean() ? 1 : -1) * (10f + p.getRandom().nextFloat() * 8f);
+                if (!hit) a[1] += (p.getRandom().nextBoolean() ? 1 : -1) * (2.5f + p.getRandom().nextFloat() * 3f);
                 String r = TaczHooks.fire(p, a[0], a[1]);
                 p.displayClientMessage(Component.literal((hit ? "HIT " : "MISS ") + Math.round(d.vatsHit(part, p.distanceTo(le)) * 100) + "%  [" + r + "]"), true);
                 if (r.equals("SUCCESS")) { s.idx++; s.state = 3; s.wait = POST; }

@@ -90,9 +90,9 @@ public class SpecialData {
     public double vatsRange() { return 40 + 3.0 * (eff(Special.PERCEPTION) - 1) + 4.0 * rank(Perk.STEADY_AIM); }
 
     public float vatsHit(VatsPart part, double dist) {
-        float base = 0.55f + 0.04f * (eff(Special.PERCEPTION) - 1) + 0.05f * rank(Perk.SHARPSHOOTER);
+        float base = 0.75f + 0.04f * (eff(Special.PERCEPTION) - 1) + 0.05f * rank(Perk.SHARPSHOOTER);
         float mod = switch (part) { case HEAD -> -0.20f; case TORSO -> 0.15f; case ARMS -> -0.05f; case LEGS -> 0f; };
-        return Mth.clamp(base + mod - 0.018f * (float) dist, 0.05f, 0.95f);
+        return Mth.clamp(base + mod - 0.008f * (float) dist, 0.10f, 0.95f);
     }
 
     public int vatsCost(VatsPart part) {
