@@ -28,6 +28,8 @@ public final class ClientForge {
         while (Keys.VATS.consumeClick()) if (mc.screen == null) vKey(mc, p);
         while (Keys.CONFIRM.consumeClick()) if (mc.screen == null && ClientHooks.vats && !ClientHooks.firing) confirm(p);
         if (!ClientHooks.vats) return;
+        mc.options.keyAttack.setDown(false);
+        mc.options.keyUse.setDown(false);
         // forget dead targets
         ClientHooks.queue.removeIf(q -> !(mc.level.getEntity(q[0]) instanceof LivingEntity le) || !le.isAlive());
         if (ClientHooks.lockTarget >= 0 && !(mc.level.getEntity(ClientHooks.lockTarget) instanceof LivingEntity t && t.isAlive())) ClientHooks.lockTarget = -1;
@@ -59,20 +61,26 @@ public final class ClientForge {
         if (ClientHooks.vats) e.setFOV(e.getFOV() * (ClientHooks.firing ? 0.7 : 0.88));
     }
 
-    /** while in VATS the mouse buttons add/remove queued shots instead of attacking */
+    /** in VATS the mouse never reaches the game or TACZ: left click = add shot to queue, right click = remove last */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+    public static void mouse(InputEvent.MouseButton.Pre e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!ClientHooks.vats || mc.screen != null || mc.player == null) return;
+        if (e.getButton() > 1) { e.setCanceled(true); return; }
+        e.setCanceled(true);
+        if (e.getAction() != 1 || ClientHooks.firing) return;      // act on press only
+        if (e.getButton() == 0) addShot(mc.player);
+        else if (!ClientHooks.queue.isEmpty()) {
+            ClientHooks.queue.remove(ClientHooks.queue.size() - 1);
+            ClientHooks.sound(net.minecraft.sounds.SoundEvents.DISPENSER_FAIL, 1.4f);
+        }
+    }
+
     @SubscribeEvent
     public static void interact(InputEvent.InteractionKeyMappingTriggered e) {
         if (!ClientHooks.vats) return;
         e.setCanceled(true);
         e.setSwingHand(false);
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer p = mc.player;
-        if (p == null || ClientHooks.firing) return;
-        if (e.isAttack()) addShot(p);
-        else if (e.isUseItem() && !ClientHooks.queue.isEmpty()) {
-            ClientHooks.queue.remove(ClientHooks.queue.size() - 1);
-            ClientHooks.sound(net.minecraft.sounds.SoundEvents.DISPENSER_FAIL, 1.4f);
-        }
     }
 
     private static void addShot(LocalPlayer p) {
