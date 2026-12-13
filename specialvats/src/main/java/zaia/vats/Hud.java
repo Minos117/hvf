@@ -65,6 +65,8 @@ public final class Hud {
         g.fill(0, 0, w, h, 0x2400C060);                       // green tint
         if (ClientHooks.firing) { g.fill(0, 0, w, h / 12, 0xCC000000); g.fill(0, h - h / 12, w, h, 0xCC000000); }
 
+        g.fill(w / 2 - 50, 2, w / 2 + 50, 13, 0xAA000000);
+        g.drawCenteredString(font, "V.A.T.S.", w / 2, 4, 0x55FF55);
         // queue on the left
         int qx = 8, qy = h / 2 - 40;
         g.drawString(font, Component.translatable("specialvats.hud.queue", ClientHooks.queue.size(), ClientHooks.queuedCost(), (int) d.ap), qx, qy - 12, 0xFFD35A, true);
@@ -86,8 +88,8 @@ public final class Hud {
         }
         if (!(mc.level.getEntity(ClientHooks.lockTarget) instanceof LivingEntity le)) return;
         double dist = mc.player.distanceTo(le);
-        g.drawCenteredString(font, le.getDisplayName(), w / 2, 14, 0xFFFFFF);
-        g.drawCenteredString(font, String.format("%.0f / %.0f   %.0fm", le.getHealth(), le.getMaxHealth(), dist), w / 2, 25, 0xFF6060);
+        g.drawCenteredString(font, le.getDisplayName(), w / 2, 18, 0xFFFFFF);
+        g.drawCenteredString(font, String.format("%.0f / %.0f   %.0fm", le.getHealth(), le.getMaxHealth(), dist), w / 2, 29, 0xFF6060);
         VatsPart[] parts = VatsPart.values();
         int cw = 58, x0 = w / 2 - cw * 2, y0 = h - 100;
         for (int i = 0; i < parts.length; i++) {

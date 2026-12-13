@@ -28,7 +28,13 @@ public class TaczHooks {
     /** a VATS shot costs AP when it is actually fired */
     @SubscribeEvent
     public void shoot(GunShootEvent e) {
-        if (e.getLogicalSide() != LogicalSide.SERVER || !(e.getShooter() instanceof ServerPlayer p) || !Vats.executing(p)) return;
+        // in VATS selection a normal trigger pull must not fire: TACZ reads the mouse itself, so block it here
+        if (e.getLogicalSide() == LogicalSide.CLIENT) {
+            if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient() && ClientHooks.vats && !ClientHooks.firing) e.setCanceled(true);
+            return;
+        }
+        if (!(e.getShooter() instanceof ServerPlayer p)) return;
+        if (!Vats.executing(p)) { if (Vats.active(p)) e.setCanceled(true); return; }
         SpecialData d = SpecialData.of(p);
         if (d == null) return;
         Vats.markShot(p);

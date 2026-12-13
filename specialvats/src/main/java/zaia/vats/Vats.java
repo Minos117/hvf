@@ -38,6 +38,8 @@ public class Vats {
         Seq(int[] t, int[] part) { this.t = t; this.part = part; }
     }
 
+    public static boolean active(Player p) { return ACTIVE.contains(p.getUUID()); }
+
     public static boolean executing(Player p) { return SEQ.containsKey(p.getUUID()); }
 
     /** current shot, valid for ~2 seconds after firing */
