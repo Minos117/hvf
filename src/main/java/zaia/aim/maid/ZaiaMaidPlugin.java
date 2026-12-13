@@ -8,6 +8,10 @@ import net.minecraft.world.item.Items;
 /** Loaded only when Touhou Little Maid is installed (TLM scans for @LittleMaidExtension). */
 @LittleMaidExtension
 public class ZaiaMaidPlugin implements ILittleMaid {
+    public ZaiaMaidPlugin() {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new MaidRevive());
+    }
+
     @Override
     public void addMaidTask(TaskManager manager) {
         manager.add(new ZCombatTask(ZCombatTask.Kind.ALL, "all", Items.NETHER_STAR));
