@@ -1,7 +1,7 @@
 package zaia.vats;
 
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.RegisterCapabilitiesEvent;
+import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 

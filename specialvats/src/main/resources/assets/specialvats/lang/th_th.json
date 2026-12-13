@@ -15,5 +15,6 @@
  "specialvats.stat.agility": "Agility (ความคล่องแคล่ว)",
  "specialvats.stat.agility.desc": "AP สูงสุดและความเร็วฟื้น AP",
  "specialvats.stat.luck": "Luck (โชค)",
- "specialvats.stat.luck.desc": "ของหายากจากหีบ มอนสเตอร์ ตกปลา"
+ "specialvats.stat.luck.desc": "ของหายากจากหีบ มอนสเตอร์ ตกปลา",
+ "specialvats.help": "กด - / + แจกแต้มให้ครบ (แต้มคงเหลือต้องเป็น 0) แล้วกดยืนยัน ยืนยันแล้วแก้ไม่ได้"
 }

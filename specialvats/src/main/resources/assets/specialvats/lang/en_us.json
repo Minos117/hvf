@@ -15,5 +15,6 @@
  "specialvats.stat.agility": "Agility",
  "specialvats.stat.agility.desc": "Max AP and AP recovery speed",
  "specialvats.stat.luck": "Luck",
- "specialvats.stat.luck.desc": "Rare loot from chests, mobs and fishing"
+ "specialvats.stat.luck.desc": "Rare loot from chests, mobs and fishing",
+ "specialvats.help": "Use - / + to spend points. Total must reach 0, then press Confirm (cannot be changed later)."
 }
