@@ -13,5 +13,6 @@
  "task.zaiaaim.miner": "ZAIA Miner",
  "task.zaiaaim.miner.desc": "Mines exposed ore with the best pickaxe she carries.",
  "task.zaiaaim.all": "ZAIA All-in-one",
- "task.zaiaaim.all.desc": "Fights, guards, hunts, chops trees and mines ore, depending on the tools in her inventory (gun/sword, axe, pickaxe)."
+ "task.zaiaaim.all.desc": "Fights, guards, hunts, chops trees and mines ore, depending on the tools in her inventory (gun/sword, axe, pickaxe).",
+ "block.zaiaaim.ore_crusher": "ZAIA Ore Crusher"
 }

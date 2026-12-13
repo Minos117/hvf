@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["FFF","IPI","SSS"],"key":{"F":{"item":"minecraft:flint"},"I":{"item":"minecraft:iron_ingot"},"P":{"item":"minecraft:piston"},"S":{"item":"minecraft:cobblestone"}},"result":{"item":"zaiaaim:ore_crusher"}}
