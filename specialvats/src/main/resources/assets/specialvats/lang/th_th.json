@@ -1,0 +1,19 @@
+{
+ "specialvats.title": "S.P.E.C.I.A.L.",
+ "specialvats.points": "แต้มคงเหลือ: %s",
+ "specialvats.confirm": "ยืนยัน",
+ "specialvats.stat.strength": "Strength (พลัง)",
+ "specialvats.stat.strength.desc": "ดาเมจระยะประชิด",
+ "specialvats.stat.perception": "Perception (การรับรู้)",
+ "specialvats.stat.perception.desc": "% โดนและระยะล็อคของ VATS",
+ "specialvats.stat.endurance": "Endurance (ความทนทาน)",
+ "specialvats.stat.endurance.desc": "เลือดสูงสุด",
+ "specialvats.stat.charisma": "Charisma (เสน่ห์)",
+ "specialvats.stat.charisma.desc": "ซื้อขายกับชาวบ้านถูกลง",
+ "specialvats.stat.intelligence": "Intelligence (สติปัญญา)",
+ "specialvats.stat.intelligence.desc": "ได้ EXP เพิ่ม",
+ "specialvats.stat.agility": "Agility (ความคล่องแคล่ว)",
+ "specialvats.stat.agility.desc": "AP สูงสุดและความเร็วฟื้น AP",
+ "specialvats.stat.luck": "Luck (โชค)",
+ "specialvats.stat.luck.desc": "ของหายากจากหีบ มอนสเตอร์ ตกปลา"
+}

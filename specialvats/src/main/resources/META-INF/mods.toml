@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All-Rights-Reserved"
+[[mods]]
+modId="specialvats"
+version="0.1.0"
+displayName="SpecialVats"
+description='''Fallout-style SPECIAL stats, perks and VATS targeting (WIP). Phase 1: SPECIAL setup screen.'''
+[[dependencies.specialvats]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"

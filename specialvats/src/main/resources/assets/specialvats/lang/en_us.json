@@ -1,0 +1,19 @@
+{
+ "specialvats.title": "S.P.E.C.I.A.L.",
+ "specialvats.points": "Points left: %s",
+ "specialvats.confirm": "Confirm",
+ "specialvats.stat.strength": "Strength",
+ "specialvats.stat.strength.desc": "Melee damage",
+ "specialvats.stat.perception": "Perception",
+ "specialvats.stat.perception.desc": "VATS hit chance and lock range",
+ "specialvats.stat.endurance": "Endurance",
+ "specialvats.stat.endurance.desc": "Max health",
+ "specialvats.stat.charisma": "Charisma",
+ "specialvats.stat.charisma.desc": "Cheaper villager trades",
+ "specialvats.stat.intelligence": "Intelligence",
+ "specialvats.stat.intelligence.desc": "Bonus experience",
+ "specialvats.stat.agility": "Agility",
+ "specialvats.stat.agility.desc": "Max AP and AP recovery speed",
+ "specialvats.stat.luck": "Luck",
+ "specialvats.stat.luck.desc": "Rare loot from chests, mobs and fishing"
+}
