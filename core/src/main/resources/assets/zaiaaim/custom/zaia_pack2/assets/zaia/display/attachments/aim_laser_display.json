@@ -1,8 +1,12 @@
 {
   "slot": "tacz:attachment/slot/laser_ngal",
-  "model": "zaia:attachment/aim_laser_geo",
+  "model": "tacz:attachment/laser_ngal_geo",
   "adapter": "laser_adapter",
-  "texture": "zaia:attachment/uv/aim_laser",
+  "texture": "tacz:attachment/uv/laser_ngal",
+  "lod": {
+    "model": "tacz:attachment/lod/laser_ngal",
+    "texture": "tacz:attachment/lod/laser_ngal"
+  },
   "sounds": {
     "install": "tacz:attachments/attachment_general_b",
     "uninstall": "tacz:attachments/attachment_general_uninstall"

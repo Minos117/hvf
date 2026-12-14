@@ -1,7 +1,7 @@
 {
   "slot": "gucci_attachments:attachment/slot/nsic_sight",
-  "model": "zaia:attachment/aim_redmark_geo",
-  "texture": "zaia:attachment/uv/aim_redmark",
+  "model": "gucci_attachments:attachment/nsic_sight_geo",
+  "texture": "gucci_attachments:attachment/uv/nsic_sight",
   "zoom": [
     1.33
   ],
