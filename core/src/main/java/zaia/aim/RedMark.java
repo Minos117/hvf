@@ -76,11 +76,11 @@ public final class RedMark {
 
         @Override
         public void render(PoseStack ps, MultiBufferSource buf, int light, net.minecraft.world.entity.Entity ent, float a, float b, float pt, float c, float d, float f) {
-            float[] c = MARKED.get(ent.getId());
-            if (c == null || !(ent instanceof LivingEntity le)) return;
+            float[] mc4 = MARKED.get(ent.getId());
+            if (mc4 == null || !(ent instanceof LivingEntity le)) return;
             try {
                 EntityModel m = (EntityModel) parent.getModel();
-                m.renderToBuffer(ps, buf.getBuffer(RenderType.eyes(parent.getTextureLocation(le))), 0xF000F0, OverlayTexture.NO_OVERLAY, c[0], c[1], c[2], c[3]);
+                m.renderToBuffer(ps, buf.getBuffer(RenderType.eyes(parent.getTextureLocation(le))), 0xF000F0, OverlayTexture.NO_OVERLAY, mc4[0], mc4[1], mc4[2], mc4[3]);
             } catch (Throwable ignored) { }
         }
     }
