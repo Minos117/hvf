@@ -25,6 +25,40 @@
     1.15,
     1.15
    ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    7,
+    0
+   ],
+   "scale": [
+    0.62,
+    0.62,
+    0.62
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    7,
+    0
+   ],
+   "scale": [
+    0.62,
+    0.62,
+    0.62
+   ]
   }
  },
  "parent": "minecraft:block/block"
