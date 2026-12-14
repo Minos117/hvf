@@ -73,7 +73,7 @@ public class GodEnchantedRenderer implements BlockEntityRenderer<GodEnchantedBE>
             ps.mulPose(Axis.XP.rotationDegrees(8f * Mth.sin(t * 0.09f + i)));
             float flip = Mth.frac(t * 0.01f + i * 0.37f) * 1.4f;
             book.setupAnim(t * 0.1f + i * 3f, Mth.clamp(flip, 0f, 1f), Mth.clamp(flip - 0.2f, 0f, 1f), 1.15f);
-            book.render(ps, vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0.78f + 0.12f * pulse, 0.55f, 1f, 1f);
+            book.render(ps, vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0.42f + 0.10f * pulse, 0.24f, 0.66f, 1f);
             ps.popPose();
         }
     }
