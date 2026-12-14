@@ -1,11 +1,7 @@
 {
   "slot": "tacz:attachment/slot/sight_infitac_fmp13",
-  "model": "tacz:attachment/sight_infitac_fmp13_geo",
-  "texture": "tacz:attachment/uv/sight_infitac_fmp13",
-  "lod": {
-    "model": "tacz:attachment/lod/sight_infitac_fmp13",
-    "texture": "tacz:attachment/lod/sight_infitac_fmp13"
-  },
+  "model": "zaia:attachment/aim_thermal_hot_geo",
+  "texture": "zaia:attachment/uv/aim_thermal_hot",
   "zoom": [
     1.25
   ],
