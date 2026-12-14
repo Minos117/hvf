@@ -267,7 +267,7 @@ public class GodEnchantedScreen extends AbstractContainerScreen<GodEnchantedMenu
         for (int i = 0; i < 4; i++) {
             int lx = x + 13 + (i % 2) * 78 + (i % 2 == 1 ? 8 : 0), ly = y + 148 + (i / 2) * 9;
             g.drawString(font, "✔", lx, ly, 0xFFB98CFF, false);
-            g.drawString(font, font.plainSubstrByWidth(l[i], i % 2 == 0 ? 72 : 92), lx + 9, ly, 0xFFD9C4FF, false);
+            g.drawString(font, font.plainSubstrByWidth(l[i], 72), lx + 9, ly, 0xFFD9C4FF, false);
         }
         g.drawString(font, Component.translatable("gui.godench.hint"), x + 8, y + 173, 0xFF5A4A78, false);
 
