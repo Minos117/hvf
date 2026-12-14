@@ -52,6 +52,13 @@ public final class Net {
                     DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> IdroidClient.setMarks(m.list()));
                     ctx.get().setPacketHandled(true);
                 }).add();
+        CH.messageBuilder(Structs.class, 5, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((m, b) -> { b.writeVarInt(m.ids().size()); for (String i : m.ids()) b.writeUtf(i, 256); })
+                .decoder(b -> { int n = Math.min(b.readVarInt(), 4096); java.util.List<String> l = new java.util.ArrayList<>(); for (int i = 0; i < n; i++) l.add(b.readUtf(256)); return new Structs(l); })
+                .consumerMainThread((m, ctx) -> {
+                    DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> IdroidClient.structs = m.ids());
+                    ctx.get().setPacketHandled(true);
+                }).add();
         CH.messageBuilder(Status.class, 4, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder((m, b) -> { b.writeUtf(m.id(), 256); b.writeVarInt(m.code()); })
                 .decoder(b -> new Status(b.readUtf(256), b.readVarInt()))
@@ -65,6 +72,7 @@ public final class Net {
     public record Remove(int kind, String id, String dim) {}
     public record Marks(java.util.List<Mark> list) {}
     public record Status(String id, int code) {}
+    public record Structs(java.util.List<String> ids) {}
 
     public static void sendHit(ServerPlayer p) {
         CH.send(PacketDistributor.PLAYER.with(() -> p), new Hit());

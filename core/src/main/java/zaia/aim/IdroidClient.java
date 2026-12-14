@@ -53,13 +53,15 @@ public final class IdroidClient {
     }
 
     /** every structure (kind 0) or biome (kind 1) the connected world knows, vanilla and modded */
+    public static volatile List<String> structs = new ArrayList<>();
+
     public static List<Entry> catalog(int kind) {
         List<Entry> out = new ArrayList<>();
         var mc = Minecraft.getInstance();
         if (mc.level == null) return out;
         var access = mc.level.registryAccess();
-        var keys = kind == 0 ? access.registryOrThrow(Registries.STRUCTURE).keySet() : access.registryOrThrow(Registries.BIOME).keySet();
-        for (ResourceLocation rl : keys) out.add(new Entry(rl.toString(), nameOf(kind, rl.toString())));
+        if (kind == 0) { for (String id : structs) out.add(new Entry(id, nameOf(0, id))); }
+        else for (ResourceLocation rl : access.registryOrThrow(Registries.BIOME).keySet()) out.add(new Entry(rl.toString(), nameOf(1, rl.toString())));
         out.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
         return out;
     }

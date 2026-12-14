@@ -56,6 +56,9 @@ public final class Locator {
 
     public static void sync(ServerPlayer p) {
         Net.CH.send(PacketDistributor.PLAYER.with(() -> p), new Net.Marks(load(p)));
+        List<String> ids = new ArrayList<>();
+        for (ResourceLocation rl : p.server.registryAccess().registryOrThrow(Registries.STRUCTURE).keySet()) ids.add(rl.toString());
+        Net.CH.send(PacketDistributor.PLAYER.with(() -> p), new Net.Structs(ids));
     }
 
     private static void status(ServerPlayer p, String id, int code) {
