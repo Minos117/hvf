@@ -8,5 +8,7 @@
   "tacz.attachment.zaia_aim_thermal.name": "§f§lZAIA Night Scope",
   "tacz.attachment.zaia_aim_thermal.desc": "กล้องมองกลางคืนแบบตาแมว ภาพสมจริง ล็อกหัวตอนเล็ง",
   "tacz.attachment.zaia_aim_thermal_hot.name": "§7§lZAIA Thermal Scope",
-  "tacz.attachment.zaia_aim_thermal_hot.desc": "กล้องความร้อน ภาพสีเทา มอนส์ไฮไลท์ขาว ล็อกหัวตอนเล็ง"
+  "tacz.attachment.zaia_aim_thermal_hot.desc": "กล้องความร้อน ภาพสีเทา มอนส์ไฮไลท์ขาว ล็อกหัวตอนเล็ง",
+  "tacz.attachment.zaia_aim_redmark.name": "§c§lZAIA Red Mark Scope",
+  "tacz.attachment.zaia_aim_redmark.desc": "สโคปโครงเปิด ตอนเล็งจะไฮไลต์ศัตรูที่เห็นเป็นสีแดง ไม่ล็อกเป้า"
 }

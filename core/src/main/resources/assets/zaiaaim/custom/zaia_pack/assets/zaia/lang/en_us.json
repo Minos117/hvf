@@ -8,5 +8,7 @@
   "tacz.attachment.zaia_aim_thermal.name": "§f§lZAIA Night Scope",
   "tacz.attachment.zaia_aim_thermal.desc": "Cat-vision night scope (realistic night view). Lock-on while aiming.",
   "tacz.attachment.zaia_aim_thermal_hot.name": "§7§lZAIA Thermal Scope",
-  "tacz.attachment.zaia_aim_thermal_hot.desc": "Gray thermal view, mobs shown bright white. Lock-on while aiming."
+  "tacz.attachment.zaia_aim_thermal_hot.desc": "Gray thermal view, mobs shown bright white. Lock-on while aiming.",
+  "tacz.attachment.zaia_aim_redmark.name": "§c§lZAIA Red Mark Scope",
+  "tacz.attachment.zaia_aim_redmark.desc": "Open-frame scope. Enemies in view are marked red while aiming. No lock-on."
 }

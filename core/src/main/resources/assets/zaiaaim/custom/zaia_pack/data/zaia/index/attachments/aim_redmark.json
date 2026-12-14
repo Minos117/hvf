@@ -1,0 +1,8 @@
+{
+  "name": "tacz.attachment.zaia_aim_redmark.name",
+  "display": "zaia:aim_redmark_display",
+  "data": "zaia:aim_redmark_data",
+  "tooltip": "tacz.attachment.zaia_aim_redmark.desc",
+  "type": "scope",
+  "sort": 9995
+}
