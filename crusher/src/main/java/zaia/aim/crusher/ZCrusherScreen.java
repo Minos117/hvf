@@ -30,7 +30,7 @@ public class ZCrusherScreen extends AbstractContainerScreen<ZCrusherMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
-        mode.setMessage(Component.literal(menu.data.get(4) == 1 ? "Whitelist (only these)" : "Blacklist (not these)"));
+        mode.setMessage(Component.literal(menu.data.get(4) == 1 ? "Mode: Whitelist" : "Mode: Blacklist"));
     }
 
     @Override

@@ -45,17 +45,17 @@ public final class Hud {
             var pl = mc.player;
             float hp = pl.getHealth(), max = Math.max(1f, pl.getMaxHealth()), abs = pl.getAbsorptionAmount();
             int col = pl.hasEffect(MobEffects.WITHER) ? 0xFF4A3B3B : pl.hasEffect(MobEffects.POISON) ? 0xFF8A9A2B : 0xFFD83A3A;
-            bar(g, font, w / 2 - 91, h - 38, 81, hp / max, col,
+            bar(g, font, w / 2 - 91, h - 54, 81, hp / max, col,
                     (int) Math.ceil(hp) + " / " + (int) max + (abs > 0 ? " +" + (int) Math.ceil(abs) : ""));
             if (!(pl.getVehicle() instanceof LivingEntity)) {
                 var fd = pl.getFoodData();
-                bar(g, font, w / 2 + 10, h - 38, 81, fd.getFoodLevel() / 20f, pl.hasEffect(MobEffects.HUNGER) ? 0xFF6E8B3D : 0xFFD88A2B, fd.getFoodLevel() + " / 20");
+                bar(g, font, w / 2 + 10, h - 54, 81, fd.getFoodLevel() / 20f, pl.hasEffect(MobEffects.HUNGER) ? 0xFF6E8B3D : 0xFFD88A2B, fd.getFoodLevel() + " / 20");
             }
         }
         SpecialData d = ClientHooks.data;
         if (!d.locked) return;
-        // AP bar right above the food bar, level just over it
-        int bx = w / 2 + 10, by = h - 51;
+        // AP bar right above the food bar (all bars sit above the XP bar / level number), level just over it
+        int bx = w / 2 + 10, by = h - 67;
         float apMax = Math.max(1f, d.maxAp());
         bar(g, font, bx, by, 81, d.ap / apMax, 0xFF3FA3E0, "AP " + (int) d.ap + " / " + (int) apMax);
         g.drawString(font, "Lv " + d.level, bx, by - 10, 0xFFFFFF, true);
