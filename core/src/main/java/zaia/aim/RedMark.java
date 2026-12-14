@@ -51,6 +51,32 @@ public final class RedMark {
         }
     }
 
+    /** Red hitbox frame around every marked target (Red Mark scope only). */
+    @SubscribeEvent
+    public static void onLevel(net.minecraftforge.client.event.RenderLevelStageEvent e) {
+        if (e.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_PARTICLES || MARKED.isEmpty()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        net.minecraft.world.phys.Vec3 cam = e.getCamera().getPosition();
+        PoseStack ps = e.getPoseStack();
+        MultiBufferSource.BufferSource bs = mc.renderBuffers().bufferSource();
+        com.mojang.blaze3d.vertex.VertexConsumer vc = bs.getBuffer(RenderType.lines());
+        float pt = e.getPartialTick();
+        for (java.util.Map.Entry<Integer, float[]> en : MARKED.entrySet()) {
+            if (en.getValue()[0] != 1f || en.getValue()[1] > 0.1f) continue; // red scope only
+            net.minecraft.world.entity.Entity t = mc.level.getEntity(en.getKey());
+            if (t == null) continue;
+            double dx = net.minecraft.util.Mth.lerp(pt, t.xOld, t.getX()) - t.getX();
+            double dy = net.minecraft.util.Mth.lerp(pt, t.yOld, t.getY()) - t.getY();
+            double dz = net.minecraft.util.Mth.lerp(pt, t.zOld, t.getZ()) - t.getZ();
+            net.minecraft.world.phys.AABB bb = t.getBoundingBox().move(dx - cam.x, dy - cam.y, dz - cam.z);
+            net.minecraft.client.renderer.LevelRenderer.renderLineBox(ps, vc, bb, 1f, 0.05f, 0.05f, 1f);
+            net.minecraft.client.renderer.LevelRenderer.renderLineBox(ps, vc, bb.inflate(0.012), 1f, 0.05f, 0.05f, 1f);
+            net.minecraft.client.renderer.LevelRenderer.renderLineBox(ps, vc, bb.inflate(0.024), 1f, 0.2f, 0.2f, 0.8f);
+        }
+        bs.endBatch(RenderType.lines());
+    }
+
     @Mod.EventBusSubscriber(modid = "zaiaaim", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static final class ModBus {
     @SuppressWarnings({"unchecked", "rawtypes"})
