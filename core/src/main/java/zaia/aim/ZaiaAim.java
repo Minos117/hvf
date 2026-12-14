@@ -10,7 +10,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 public class ZaiaAim {
     public ZaiaAim() {
         // Exports the bundled gunpack (assets/zaiaaim/custom/zaia_pack) to .minecraft/tacz
-        ResourceManager.registerExportResource(ZaiaAim.class, "/assets/zaiaaim/custom/zaia_pack");
+        ResourceManager.registerExportResource(ZaiaAim.class, "/assets/zaiaaim/custom/zaia_pack2");
         Net.init();
         MinecraftForge.EVENT_BUS.register(new Homing());
         MinecraftForge.EVENT_BUS.register(new MirageEvents());
