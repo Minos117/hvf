@@ -14,11 +14,13 @@ public final class Reg {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, "zaiaaim");
 
     public static final RegistryObject<Item> MIRAGE = ITEMS.register("mirage_edge", MirageEdge::new);
+    public static final RegistryObject<Item> IDROID = ITEMS.register("idroid", IdroidItem::new);
     public static final RegistryObject<EntityType<SummonedSword>> SWORD = ENTITIES.register("summoned_sword",
             () -> EntityType.Builder.<SummonedSword>of(SummonedSword::new, MobCategory.MISC)
                     .sized(0.5f, 0.5f).clientTrackingRange(16).updateInterval(1).build("summoned_sword"));
 
     public static void tab(BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey() == CreativeModeTabs.COMBAT) e.accept(MIRAGE);
+        if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) e.accept(IDROID);
     }
 }

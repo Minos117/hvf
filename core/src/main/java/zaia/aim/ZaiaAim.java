@@ -14,6 +14,7 @@ public class ZaiaAim {
         Net.init();
         MinecraftForge.EVENT_BUS.register(new Homing());
         MinecraftForge.EVENT_BUS.register(new MirageEvents());
+        MinecraftForge.EVENT_BUS.register(new Locator());
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         Reg.ITEMS.register(bus);
         Reg.ENTITIES.register(bus);
