@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+[[mods]]
+modId="nopebble"
+version="1.0.0"
+displayName="No Pebble"
+description="Adds the No Pebble enchantment for Ex Deorum sieve meshes. Level 5 = pebbles never drop."
+[[dependencies.nopebble]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.nopebble]]
+modId="exdeorum"
+mandatory=false
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"

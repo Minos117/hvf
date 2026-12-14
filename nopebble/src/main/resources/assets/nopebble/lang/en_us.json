@@ -1,0 +1,4 @@
+{
+  "enchantment.nopebble.no_pebble": "No Pebble",
+  "enchantment.nopebble.no_pebble.desc": "Sieve meshes only. Each level adds a 20% chance per sift that pebbles do not drop. Level V: never."
+}

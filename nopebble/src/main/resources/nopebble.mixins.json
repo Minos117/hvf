@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "zaia.nopebble.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["SieveLogicMixin"],
+  "injectors": { "defaultRequire": 0 }
+}
