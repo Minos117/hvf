@@ -59,6 +59,13 @@ public class IdroidScreen extends Screen {
 
     @Override public boolean isPauseScreen() { return false; }
 
+    @Override
+    public boolean keyPressed(int key, int sc, int mod) {
+        if (key == 256) { onClose(); return true; }
+        if (!search.isFocused() && minecraft.options.keyInventory.matches(key, sc)) { onClose(); return true; }
+        return super.keyPressed(key, sc, mod);
+    }
+
     private boolean in(double mx, double my, int x, int y, int w, int h) { return mx >= left + x && mx < left + x + w && my >= top + y && my < top + y + h; }
 
     // ------------------------------------------------------------------ input
@@ -66,6 +73,7 @@ public class IdroidScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
         if (btn == 0) {
+            if (in(mx, my, W - 20, 4, 14, 14)) { onClose(); return true; }
             if (in(mx, my, 10, 24, 90, 14)) { click(); loadTab(0); return true; }
             if (in(mx, my, 104, 24, 66, 14)) { click(); loadTab(1); return true; }
             if (in(mx, my, LIST_X, LIST_Y, LIST_W, ROWS * ROW_H)) {
@@ -80,14 +88,14 @@ public class IdroidScreen extends Screen {
                 return true;
             }
             List<Mark> here = marksHere();
-            for (int i = 0; i < Math.min(5, here.size()); i++) {
-                if (in(mx, my, 322, 160 + i * 12, 10, 10)) {
+            for (int i = 0; i < Math.min(4, here.size()); i++) {
+                if (in(mx, my, 322, 176 + i * 12, 10, 10)) {
                     Mark m = here.get(i); click();
                     Net.CH.sendToServer(new Net.Remove(m.kind(), m.id(), m.dim()));
                     return true;
                 }
             }
-            if (in(mx, my, 180, 218, 70, 11)) { click(); Net.CH.sendToServer(new Net.Remove(0, "", "")); return true; }
+            if (in(mx, my, 262, 160, 68, 11)) { click(); Net.CH.sendToServer(new Net.Remove(0, "", "")); return true; }
         }
         return super.mouseClicked(mx, my, btn);
     }
@@ -138,12 +146,16 @@ public class IdroidScreen extends Screen {
         bracket(g, x, y, W, H, GREEN);
         g.renderOutline(x + 3, y + 3, W - 6, H - 6, DIM);
 
+        boolean xh = mx >= x + W - 20 && mx < x + W - 6 && my >= y + 4 && my < y + 18;
+        g.fill(x + W - 20, y + 4, x + W - 6, y + 18, xh ? 0xFF7A1F18 : 0xFF03100C);
+        g.renderOutline(x + W - 20, y + 4, 14, 14, xh ? 0xFFFF6A5A : DIM);
+        g.drawCenteredString(font, "x", x + W - 13, y + 7, xh ? 0xFFFFFFFF : MID);
         // header
         g.drawString(font, "iDROID", x + 10, y + 8, GREEN, false);
         g.drawString(font, "// LOCATION SCANNER", x + 52, y + 8, MID, false);
         var p = minecraft.player;
         String pos = String.format("X %d  Y %d  Z %d", (int) p.getX(), (int) p.getY(), (int) p.getZ());
-        g.drawString(font, pos, x + W - 10 - font.width(pos), y + 8, MID, false);
+        g.drawString(font, pos, x + W - 26 - font.width(pos), y + 8, MID, false);
         g.fill(x + 10, y + 19, x + W - 10, y + 20, DIM);
 
         // tabs
@@ -153,7 +165,7 @@ public class IdroidScreen extends Screen {
         // search + list
         g.fill(x + LIST_X, y + 42, x + LIST_X + LIST_W, y + 56, 0xFF020806);
         g.renderOutline(x + LIST_X, y + 42, LIST_W, 14, DIM);
-        search.setX(x + LIST_X + 3); search.setY(y + 46);
+        search.setX(x + LIST_X + 3); search.setY(y + 46); search.setWidth(LIST_W - 50);
         search.render(g, mx, my, pt);
         g.fill(x + LIST_X, y + LIST_Y, x + LIST_X + LIST_W, y + LIST_Y + ROWS * ROW_H, 0xFF020806);
         g.renderOutline(x + LIST_X, y + LIST_Y, LIST_W, ROWS * ROW_H, DIM);
@@ -171,7 +183,8 @@ public class IdroidScreen extends Screen {
             g.fill(x + LIST_X + LIST_W - 5, y + LIST_Y + 1, x + LIST_X + LIST_W - 2, y + LIST_Y + 1 + th, 0xFF0A2A22);
             g.fill(x + LIST_X + LIST_W - 5, by, x + LIST_X + LIST_W - 2, by + bh, MID);
         }
-        g.drawString(font, view.size() + " / " + all.size(), x + LIST_X, y + LIST_Y + ROWS * ROW_H + 3, DIM, false);
+        String cnt = view.size() + "/" + all.size();
+        g.drawString(font, cnt, x + LIST_X + LIST_W - 4 - font.width(cnt), y + 46, DIM, false);
 
         // scan button with progress / pulse
         boolean can = sel >= 0 && !IdroidClient.scanning, hov = in(mx, my, 10, 182, LIST_W, 20) && can;
@@ -265,23 +278,23 @@ public class IdroidScreen extends Screen {
     }
 
     private void markList(GuiGraphics g, int x, int y, int mx, int my) {
-        g.drawString(font, "MARKS", x + 180, y + 156 - 12, GREEN, false);
-        g.fill(x + 180, y + 155, x + W - 10, y + 156, DIM);
+        g.drawString(font, "MARKS", x + 180, y + 162, GREEN, false);
+        g.fill(x + 180, y + 172, x + W - 10, y + 173, DIM);
         List<Mark> here = marksHere();
-        if (here.isEmpty()) g.drawString(font, "none", x + 184, y + 160, DIM, false);
-        for (int i = 0; i < Math.min(5, here.size()); i++) {
-            Mark m = here.get(i); int ry = y + 160 + i * 12;
+        if (here.isEmpty()) g.drawString(font, "none", x + 184, y + 176, DIM, false);
+        for (int i = 0; i < Math.min(4, here.size()); i++) {
+            Mark m = here.get(i); int ry = y + 176 + i * 12;
             double d = IdroidClient.dist(m);
             String dist = d >= 1000 ? String.format("%.1fkm", d / 1000) : (int) d + "m";
             g.fill(x + 183, ry + 3, x + 187, ry + 7, AMBER);
             g.drawString(font, font.plainSubstrByWidth(IdroidClient.nameOf(m.kind(), m.id()), 84), x + 191, ry + 1, 0xFFE8FFF6, false);
             g.drawString(font, dist, x + 322 - font.width(dist) - 4, ry + 1, MID, false);
-            boolean hov = in(mx, my, 322, 160 + i * 12, 10, 10);
+            boolean hov = in(mx, my, 322, 176 + i * 12, 10, 10);
             g.drawString(font, "x", x + 325, ry + 1, hov ? 0xFFFF6A5A : DIM, false);
         }
         if (!here.isEmpty()) {
-            boolean hov = in(mx, my, 180, 218, 70, 11);
-            g.drawString(font, "CLEAR ALL", x + 184, y + 220, hov ? 0xFFFF6A5A : DIM, false);
+            boolean hov = in(mx, my, 262, 160, 68, 11);
+            g.drawString(font, "CLEAR ALL", x + W - 10 - font.width("CLEAR ALL"), y + 162, hov ? 0xFFFF6A5A : DIM, false);
         }
     }
 }
