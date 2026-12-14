@@ -63,10 +63,11 @@ public class GodEnchantedRenderer implements BlockEntityRenderer<GodEnchantedBE>
         VertexConsumer vc = EnchantTableRenderer.BOOK_LOCATION.buffer(buf, RenderType::entitySolid);
         for (int i = 0; i < BOOKS; i++) {
             float a = t * 0.035f + i * Mth.TWO_PI / BOOKS;
-            float r = 1.05f + 0.06f * Mth.sin(t * 0.05f + i);
+            float r = 0.95f + 0.05f * Mth.sin(t * 0.05f + i);
             float y = 1.25f + 0.14f * Mth.sin(t * 0.07f + i * 1.7f) + 0.10f * (i % 2);
             ps.pushPose();
-            ps.translate(0.5 + Mth.cos(a) * r, y, 0.5 + Mth.sin(a) * r);
+            ps.translate(0.5 + Mth.cos(a) * r, y + 0.1, 0.5 + Mth.sin(a) * r);
+            ps.scale(0.6f, 0.6f, 0.6f);
             ps.mulPose(Axis.YP.rotation(-a - Mth.HALF_PI));
             ps.mulPose(Axis.ZP.rotationDegrees(78f));
             ps.mulPose(Axis.XP.rotationDegrees(8f * Mth.sin(t * 0.09f + i)));
@@ -100,10 +101,12 @@ public class GodEnchantedRenderer implements BlockEntityRenderer<GodEnchantedBE>
                              float x1, float y1, float z1, float x2, float y2, float z2,
                              float x3, float y3, float z3, float x4, float y4, float z4,
                              float nx, float ny, float nz, float alpha) {
-        vert(vc, pose, x1, y1, z1, 0, 1, nx, ny, nz, alpha);
-        vert(vc, pose, x2, y2, z2, 0, 0, nx, ny, nz, alpha);
-        vert(vc, pose, x3, y3, z3, 1, 0, nx, ny, nz, alpha);
-        vert(vc, pose, x4, y4, z4, 1, 1, nx, ny, nz, alpha);
+        // corners 1,2 are the bottom edge and 3,4 the top edge; the side texture's rune area is rows 5..15
+        float vt = 5f / 16f;
+        vert(vc, pose, x1, y1, z1, 1, 1, nx, ny, nz, alpha);
+        vert(vc, pose, x2, y2, z2, 0, 1, nx, ny, nz, alpha);
+        vert(vc, pose, x3, y3, z3, 0, vt, nx, ny, nz, alpha);
+        vert(vc, pose, x4, y4, z4, 1, vt, nx, ny, nz, alpha);
     }
 
     private static void vert(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float z, float u, float v,
