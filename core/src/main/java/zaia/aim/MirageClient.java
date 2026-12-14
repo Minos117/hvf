@@ -40,8 +40,8 @@ public final class MirageClient {
                 ps.translate(o.x, o.y, o.z);
                 ps.mulPose(Axis.YP.rotationDegrees(-a));      // follow the circle
                 ps.mulPose(Axis.ZP.rotationDegrees(-45f));    // blade points along the orbit direction
-                ps.scale(1.6f, 1.6f, 1.6f);
-                Minecraft.getInstance().getItemRenderer().renderStatic(st, ItemDisplayContext.GROUND, 0xF000F0,
+                ps.scale(0.8f, 0.8f, 0.8f);
+                Minecraft.getInstance().getItemRenderer().renderStatic(st, ItemDisplayContext.NONE, 0xF000F0,
                         OverlayTexture.NO_OVERLAY, ps, buf, p.level(), p.getId());
                 ps.popPose();
             }
@@ -75,9 +75,9 @@ public final class MirageClient {
             ps.mulPose(Axis.YP.rotationDegrees(Mth.lerp(pt, en.yRotO, en.getYRot()) - 90f));
             ps.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(pt, en.xRotO, en.getXRot())));
             ps.mulPose(Axis.ZP.rotationDegrees(-45f));
-            ps.scale(1.8f, 1.8f, 1.8f);
+            ps.scale(0.9f, 0.9f, 0.9f);
             Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(Reg.MIRAGE.get()),
-                    ItemDisplayContext.GROUND, 0xF000F0, OverlayTexture.NO_OVERLAY, ps, buf, en.level(), en.getId());
+                    ItemDisplayContext.NONE, 0xF000F0, OverlayTexture.NO_OVERLAY, ps, buf, en.level(), en.getId());
             ps.popPose();
         }
 

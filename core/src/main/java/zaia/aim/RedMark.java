@@ -47,6 +47,8 @@ public final class RedMark {
         }
     }
 
+    @Mod.EventBusSubscriber(modid = "zaiaaim", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static final class ModBus {
     @SuppressWarnings({"unchecked", "rawtypes"})
     @SubscribeEvent
     public static void onLayers(EntityRenderersEvent.AddLayers e) {
@@ -60,6 +62,7 @@ public final class RedMark {
                 if (r instanceof LivingEntityRenderer lr && !(r instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer)) lr.addLayer(new Glow(lr));
             } catch (Throwable ignored) { }
         }
+    }
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
