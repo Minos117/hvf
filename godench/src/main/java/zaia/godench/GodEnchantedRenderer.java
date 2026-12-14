@@ -41,7 +41,7 @@ public class GodEnchantedRenderer implements BlockEntityRenderer<GodEnchantedBE>
         renderOrb(ps, buf, t, pulse);
 
         ps.pushPose();
-        ps.translate(0.5, 1.2, 0.5);
+        ps.translate(0, 1.2, 0);   // renderBeaconBeam already shifts by (0.5, 0, 0.5)
         BeaconRenderer.renderBeaconBeam(ps, buf, BeaconRenderer.BEAM_LOCATION, pt, 1.0f, gt, 0, 3,
                 new float[]{0.68f, 0.3f, 1.0f}, 0.07f, 0.13f);
         ps.popPose();
