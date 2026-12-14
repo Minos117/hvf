@@ -30,7 +30,7 @@ public class MirageEdge extends SwordItem {
         return InteractionResultHolder.consume(s);
     }
 
-    /** Right click released: fire one sword along the view direction, no range limit (until it hits something). */
+    /** Right click released: fire one sword along the view direction (range 20 blocks, see SummonedSword.RANGE). */
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
         if (level.isClientSide() || !(entity instanceof Player p)) return;
