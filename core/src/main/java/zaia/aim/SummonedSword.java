@@ -12,6 +12,7 @@ public class SummonedSword extends AbstractArrow {
     /** the fired sword flies at most this many blocks */
     public static final double RANGE = 20.0;
     private double sx, sy, sz;
+    private boolean started;
 
     public SummonedSword(EntityType<? extends SummonedSword> t, Level l) { super(t, l); }
 
@@ -25,7 +26,7 @@ public class SummonedSword extends AbstractArrow {
 
     @Override
     public void tick() {
-        if (tickCount == 0) { sx = getX(); sy = getY(); sz = getZ(); }
+        if (!started) { started = true; sx = getX(); sy = getY(); sz = getZ(); }
         super.tick();
         if (!level().isClientSide() && (tickCount > 600 || distanceToSqr(sx, sy, sz) > RANGE * RANGE)) discard();
     }
