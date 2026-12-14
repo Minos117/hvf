@@ -24,6 +24,7 @@ public class GodEnchantedRenderer implements BlockEntityRenderer<GodEnchantedBE>
     private static final ResourceLocation GLOW = new ResourceLocation(GodEnchanted.ID, "textures/block/glow.png");
     private static final ResourceLocation ORB = new ResourceLocation(GodEnchanted.ID, "textures/block/orb.png");
     private static final int BOOKS = 5;
+    private static final net.minecraft.resources.ResourceLocation BOOK_TEX = new net.minecraft.resources.ResourceLocation("godench", "textures/entity/altar_book.png");
     private final BookModel book;
 
     public GodEnchantedRenderer(BlockEntityRendererProvider.Context ctx) {
@@ -60,7 +61,7 @@ public class GodEnchantedRenderer implements BlockEntityRenderer<GodEnchantedBE>
     }
 
     private void renderBooks(PoseStack ps, MultiBufferSource buf, float t, float pulse) {
-        VertexConsumer vc = EnchantTableRenderer.BOOK_LOCATION.buffer(buf, RenderType::entitySolid);
+        VertexConsumer vc = buf.getBuffer(RenderType.entitySolid(BOOK_TEX));
         for (int i = 0; i < BOOKS; i++) {
             float a = t * 0.035f + i * Mth.TWO_PI / BOOKS;
             float r = 0.95f + 0.05f * Mth.sin(t * 0.05f + i);
@@ -73,7 +74,7 @@ public class GodEnchantedRenderer implements BlockEntityRenderer<GodEnchantedBE>
             ps.mulPose(Axis.XP.rotationDegrees(8f * Mth.sin(t * 0.09f + i)));
             float flip = Mth.frac(t * 0.01f + i * 0.37f) * 1.4f;
             book.setupAnim(t * 0.1f + i * 3f, Mth.clamp(flip, 0f, 1f), Mth.clamp(flip - 0.2f, 0f, 1f), 1.15f);
-            book.render(ps, vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0.42f + 0.10f * pulse, 0.24f, 0.66f, 1f);
+            book.render(ps, vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0.82f + 0.18f * pulse, 0.82f + 0.18f * pulse, 0.9f + 0.1f * pulse, 1f);
             ps.popPose();
         }
     }
