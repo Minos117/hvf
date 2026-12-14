@@ -12,6 +12,18 @@
   },
   "fixed": {
    "parent": "zaiaaim:item/mirage_edge_icon"
+  },
+  "firstperson_righthand": {
+   "parent": "zaiaaim:item/mirage_edge_icon_hand"
+  },
+  "firstperson_lefthand": {
+   "parent": "zaiaaim:item/mirage_edge_icon_hand"
+  },
+  "thirdperson_righthand": {
+   "parent": "zaiaaim:item/mirage_edge_icon_hand"
+  },
+  "thirdperson_lefthand": {
+   "parent": "zaiaaim:item/mirage_edge_icon_hand"
   }
  }
 }

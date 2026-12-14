@@ -30,7 +30,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @Mod.EventBusSubscriber(modid = "zaiaaim", value = Dist.CLIENT)
 public final class RedMark {
     public static final ResourceLocation SCOPE = new ResourceLocation("zaia", "aim_redmark");
-    private static final Set<Integer> MARKED = ConcurrentHashMap.newKeySet();
+    public static final ResourceLocation HOT = new ResourceLocation("zaia", "aim_thermal_hot"), NIGHT = new ResourceLocation("zaia", "aim_thermal");
+    private static final java.util.Map<Integer, float[]> MARKED = new ConcurrentHashMap<>();
 
     @SubscribeEvent
     public static void onTick(TickEvent.ClientTickEvent e) {
@@ -39,11 +40,14 @@ public final class RedMark {
         MARKED.clear();
         if (mc.player == null || mc.level == null) return;
         IGun gun = IGun.getIGunOrNull(mc.player.getMainHandItem());
-        if (gun == null || !SCOPE.equals(gun.getAttachmentId(mc.player.getMainHandItem(), AttachmentType.SCOPE))) return;
+        if (gun == null) return;
+        ResourceLocation sc = gun.getAttachmentId(mc.player.getMainHandItem(), AttachmentType.SCOPE);
+        float[] col = SCOPE.equals(sc) ? new float[]{1f, 0.08f, 0.08f, 0.8f} : HOT.equals(sc) ? new float[]{1f, 1f, 1f, 0.75f} : NIGHT.equals(sc) ? new float[]{0.85f, 1f, 0.85f, 0.55f} : null;
+        if (col == null) return;
         if (!IGunOperator.fromLivingEntity(mc.player).getSynIsAiming()) return;
         for (LivingEntity l : mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(96),
                 x -> x != mc.player && x.isAlive() && !x.isInvisible() && !(x instanceof ArmorStand))) {
-            if (mc.player.hasLineOfSight(l)) MARKED.add(l.getId());
+            if (mc.player.hasLineOfSight(l)) MARKED.put(l.getId(), col);
         }
     }
 
@@ -72,10 +76,11 @@ public final class RedMark {
 
         @Override
         public void render(PoseStack ps, MultiBufferSource buf, int light, net.minecraft.world.entity.Entity ent, float a, float b, float pt, float c, float d, float f) {
-            if (MARKED.isEmpty() || !MARKED.contains(ent.getId()) || !(ent instanceof LivingEntity le)) return;
+            float[] c = MARKED.get(ent.getId());
+            if (c == null || !(ent instanceof LivingEntity le)) return;
             try {
                 EntityModel m = (EntityModel) parent.getModel();
-                m.renderToBuffer(ps, buf.getBuffer(RenderType.eyes(parent.getTextureLocation(le))), 0xF000F0, OverlayTexture.NO_OVERLAY, 1f, 0.08f, 0.08f, 0.8f);
+                m.renderToBuffer(ps, buf.getBuffer(RenderType.eyes(parent.getTextureLocation(le))), 0xF000F0, OverlayTexture.NO_OVERLAY, c[0], c[1], c[2], c[3]);
             } catch (Throwable ignored) { }
         }
     }
