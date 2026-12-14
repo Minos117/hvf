@@ -29,7 +29,7 @@ public final class MirageClient {
         public static void onPlayer(RenderPlayerEvent.Post e) {
             Player p = e.getEntity();
             if (!MirageEvents.holding(p)) return;
-            ItemStack st = new ItemStack(Reg.MIRAGE.get());
+            ItemStack st = new ItemStack(Reg.MIRAGE_MODEL.get());
             float time = p.tickCount + e.getPartialTick();
             PoseStack ps = e.getPoseStack();
             MultiBufferSource buf = e.getMultiBufferSource();
@@ -76,7 +76,7 @@ public final class MirageClient {
             ps.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(pt, en.xRotO, en.getXRot())));
             ps.mulPose(Axis.ZP.rotationDegrees(-45f));
             ps.scale(0.9f, 0.9f, 0.9f);
-            Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(Reg.MIRAGE.get()),
+            Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(Reg.MIRAGE_MODEL.get()),
                     ItemDisplayContext.NONE, 0xF000F0, OverlayTexture.NO_OVERLAY, ps, buf, en.level(), en.getId());
             ps.popPose();
         }
