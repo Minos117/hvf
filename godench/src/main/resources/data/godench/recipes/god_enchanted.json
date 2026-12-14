@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ANA",
+  "SDS",
+  "ANA"
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:ancient_debris"
+  },
+  "N": {
+   "item": "minecraft:netherite_block"
+  },
+  "S": {
+   "item": "minecraft:nether_star"
+  },
+  "D": {
+   "item": "minecraft:dragon_breath"
+  }
+ },
+ "result": {
+  "item": "godench:god_enchanted"
+ }
+}
