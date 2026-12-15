@@ -74,6 +74,7 @@ public class Vats {
         boolean was = ACTIVE.remove(p.getUUID());
         was |= SEQ.remove(p.getUUID()) != null;
         SINCE.remove(p.getUUID());
+        thaw(p);
         if (was && TACZ && TaczHooks.holdsGun(p)) TaczHooks.unaim(p);
         if (was) Net.vatsEnd(p);
     }
@@ -100,6 +101,38 @@ public class Vats {
         return new float[]{(float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))), (float) Math.toDegrees(Math.atan2(-d.x, d.z))};
     }
 
+    private static final java.util.Map<UUID, java.util.Set<Integer>> FROZEN = new java.util.HashMap<>();
+    private static final String TAG = "vats_froze";
+
+    /** time stops: every mob within 8 chunks has its AI switched off while VATS is on (put back on exit) */
+    private static void freeze(ServerPlayer p, java.util.Set<Integer> set) {
+        for (net.minecraft.world.entity.Mob m : p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(128), x -> x.isAlive())) {
+            if (m.isNoAi() || set.contains(m.getId())) continue;
+            m.setNoAi(true);
+            m.getPersistentData().putBoolean(TAG, true);
+            set.add(m.getId());
+        }
+    }
+
+    private static void thaw(ServerPlayer p) {
+        var set = FROZEN.remove(p.getUUID());
+        if (set == null) return;
+        for (int i : set) if (p.level().getEntity(i) instanceof net.minecraft.world.entity.Mob m && m.getPersistentData().getBoolean(TAG)) {
+            m.setNoAi(false);
+            m.getPersistentData().remove(TAG);
+        }
+    }
+
+    /** a mob saved while frozen (server stopped mid-VATS) wakes up when it loads again */
+    @SubscribeEvent
+    public void joined(net.minecraftforge.event.entity.EntityJoinLevelEvent e) {
+        if (e.getLevel().isClientSide() || !(e.getEntity() instanceof net.minecraft.world.entity.Mob m)) return;
+        if (m.getPersistentData().getBoolean(TAG) && FROZEN.values().stream().noneMatch(x -> x.contains(m.getId()))) {
+            m.setNoAi(false);
+            m.getPersistentData().remove(TAG);
+        }
+    }
+
     @SubscribeEvent
     public void tick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)) return;
@@ -109,12 +142,7 @@ public class Vats {
         Seq s = SEQ.get(id);
         if (d == null || !p.isAlive() || (s == null && p.tickCount - SINCE.getOrDefault(id, p.tickCount) > MAX_IDLE)) { exit(p); return; }
 
-        if (p.tickCount % 5 == 0) {     // mobs crawl while the player is in VATS (the effect expires by itself shortly after)
-            double r = Math.min(48, d.vatsRange() + 8);
-            for (LivingEntity le : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r), x -> x != p && !(x instanceof Player) && x.isAlive())) {
-                le.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 5, false, false, false));
-            }
-        }
+        if (p.tickCount % 5 == 0) freeze(p, FROZEN.computeIfAbsent(id, k -> new java.util.HashSet<>()));
         if (s == null) return;
         if (s.idx >= s.t.length) { exit(p); return; }
         if (!(p.level().getEntity(s.t[s.idx]) instanceof LivingEntity le) || !le.isAlive()) { s.idx++; s.state = 0; return; }
@@ -188,6 +216,7 @@ public class Vats {
     @SubscribeEvent
     public void out(PlayerEvent.PlayerLoggedOutEvent e) {
         UUID id = e.getEntity().getUUID();
+        if (e.getEntity() instanceof ServerPlayer sp) thaw(sp);
         ACTIVE.remove(id); SEQ.remove(id); SINCE.remove(id); SHOT.remove(id);
     }
 

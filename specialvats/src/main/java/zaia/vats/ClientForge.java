@@ -51,24 +51,42 @@ public final class ClientForge {
         if (ClientHooks.lockTarget < 0 && !ClientHooks.firing) pickNext(mc, p, ClientHooks.data, false, 1);
     }
 
-    /** camera swings to the target every rendered frame (smoothly) so it neither shakes nor snaps */
+    private static float camYaw, camPitch;
+    private static boolean camInit;
+
+    /** the VATS camera has its own angles: the mouse cannot move it, so nothing shakes. Smoothly swings to the target, then stays put. */
     @SubscribeEvent
     public static void frame(TickEvent.RenderTickEvent e) {
-        if (e.phase != TickEvent.Phase.START || !ClientHooks.vats || ClientHooks.lockTarget < 0) return;
+        if (e.phase != TickEvent.Phase.START) return;
+        if (!ClientHooks.vats || ClientHooks.lockTarget < 0) { camInit = false; return; }
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         if (p == null || mc.level == null || mc.screen != null || mc.isPaused()) return;
         if (!(mc.level.getEntity(ClientHooks.lockTarget) instanceof LivingEntity le) || !le.isAlive()) return;
+        if (!camInit) { camYaw = p.getYRot(); camPitch = p.getXRot(); camInit = true; }
         float pt = e.renderTickTime;
         Vec3 aim = ClientHooks.lockPart.point(le, pt);
         Vec3 d = aim.subtract(p.getEyePosition(pt));
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
-        float k = ClientHooks.firing ? 0.25f : 0.4f;
-        float ny = p.getYRot() + net.minecraft.util.Mth.wrapDegrees(yaw - p.getYRot()) * k;
-        float np = p.getXRot() + (pitch - p.getXRot()) * k;
-        p.setYRot(ny); p.setXRot(np);
-        p.yRotO = ny; p.xRotO = np;
+        // aim at the centre of the body (not the chosen part) so switching parts moves only the marker, never the view
+        Vec3 c = VatsPart.TORSO.point(le, pt).subtract(p.getEyePosition(pt));
+        yaw = (float) Math.toDegrees(Math.atan2(-c.x, c.z));
+        pitch = (float) -Math.toDegrees(Math.atan2(c.y, Math.hypot(c.x, c.z)));
+        float k = 0.18f;
+        float dy = net.minecraft.util.Mth.wrapDegrees(yaw - camYaw), dp = pitch - camPitch;
+        camYaw += Math.abs(dy) < 0.05f ? dy : dy * k;
+        camPitch += Math.abs(dp) < 0.05f ? dp : dp * k;
+        p.setYRot(camYaw); p.setXRot(camPitch);
+        p.yRotO = camYaw; p.xRotO = camPitch;
+    }
+
+    @SubscribeEvent
+    public static void angles(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles e) {
+        if (!ClientHooks.vats || !camInit || ClientHooks.lockTarget < 0) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.getCameraType() != net.minecraft.client.CameraType.FIRST_PERSON) return;
+        e.setYaw(camYaw); e.setPitch(camPitch);
     }
 
     private static double zoomFov = -1;

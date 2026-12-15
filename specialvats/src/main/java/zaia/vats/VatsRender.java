@@ -30,13 +30,7 @@ public final class VatsRender {
     }
 
     private static void box(PoseStack ps, com.mojang.blaze3d.vertex.VertexConsumer vc, LivingEntity le, VatsPart part, float pt, Vec3 cam, float r, float g, float b, float a) {
-        double w = le.getBbWidth(), h = le.getBbHeight(), hx, hy;
-        switch (part) {
-            case HEAD -> { hx = w * 0.30; hy = h * 0.09; }
-            case TORSO -> { hx = w * 0.40; hy = h * 0.17; }
-            case LARM, RARM -> { hx = w * 0.13; hy = h * 0.17; }
-            default -> { hx = w * 0.15; hy = h * 0.24; }
-        }
+        double[] hh = part.half(le); double hx = hh[0], hy = hh[1];
         Vec3 c = part.point(le, pt);
         LevelRenderer.renderLineBox(ps, vc, new AABB(c.x - hx, c.y - hy, c.z - hx, c.x + hx, c.y + hy, c.z + hx).move(-cam.x, -cam.y, -cam.z), r, g, b, a);
     }
