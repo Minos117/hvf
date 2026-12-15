@@ -33,6 +33,7 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
         super.init();
         pw = Math.min(width - 12, 420); ph = Math.min(height - 12, 250);
         px = (width - pw) / 2; py = (height - ph) / 2;
+        leftPos = px; topPos = py; imageWidth = pw; imageHeight = ph;      // tell JEI where the panel really is so its lists stay out of it
         cw = (pw - 28) / 2;
         rows = Math.max(3, (ph - 40 - 40) / Ui.ROW);
     }
