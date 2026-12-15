@@ -35,7 +35,19 @@ public class ZaiaCrusher {
     public static final RegistryObject<BlockEntityType<ZFilterHopperBE>> FHOPPER_BE = BLOCK_ENTITIES.register("filter_hopper",
             () -> BlockEntityType.Builder.of(ZFilterHopperBE::new, FHOPPER.get()).build(null));
 
+    public static final RegistryObject<MenuType<ZAutoMenu>> HAMMER_MENU = MENUS.register("auto_hammer", () -> new MenuType<>((id, inv) -> ZAutoMenu.client(ZaiaCrusher.HAMMER_MENU.get(), id, inv, false), FeatureFlags.DEFAULT_FLAGS));
+    public static final RegistryObject<MenuType<ZAutoMenu>> SIEVE_MENU = MENUS.register("auto_sieve", () -> new MenuType<>((id, inv) -> ZAutoMenu.client(ZaiaCrusher.SIEVE_MENU.get(), id, inv, true), FeatureFlags.DEFAULT_FLAGS));
+    public static final RegistryObject<Block> HAMMER = BLOCKS.register("auto_hammer", ZAutoBlock.AutoHammer::new);
+    public static final RegistryObject<Item> HAMMER_ITEM = ITEMS.register("auto_hammer", () -> new BlockItem(HAMMER.get(), new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<ZAutoBE.Hammer>> HAMMER_BE = BLOCK_ENTITIES.register("auto_hammer",
+            () -> BlockEntityType.Builder.of(ZAutoBE.Hammer::new, HAMMER.get()).build(null));
+    public static final RegistryObject<Block> SIEVE = BLOCKS.register("auto_sieve", ZAutoBlock.AutoSieve::new);
+    public static final RegistryObject<Item> SIEVE_ITEM = ITEMS.register("auto_sieve", () -> new BlockItem(SIEVE.get(), new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<ZAutoBE.Sieve>> SIEVE_BE = BLOCK_ENTITIES.register("auto_sieve",
+            () -> BlockEntityType.Builder.of(ZAutoBE.Sieve::new, SIEVE.get()).build(null));
+
     public ZaiaCrusher() {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.AddReloadListenerEvent e) -> ZAutoRecipes.clear());
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON, ZConfig.SPEC);
         BLOCKS.register(bus);
@@ -43,7 +55,7 @@ public class ZaiaCrusher {
         BLOCK_ENTITIES.register(bus);
         MENUS.register(bus);
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(CRUSHER_ITEM); e.accept(FHOPPER_ITEM); }
+            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(CRUSHER_ITEM); e.accept(FHOPPER_ITEM); e.accept(HAMMER_ITEM); e.accept(SIEVE_ITEM); }
         });
     }
 }

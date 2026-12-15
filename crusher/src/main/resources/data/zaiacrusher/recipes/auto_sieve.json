@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["WTW", "SUS", "CCC"], "key": {"W": {"tag": "minecraft:planks"}, "T": {"item": "minecraft:string"}, "S": {"item": "minecraft:stick"}, "U": {"item": "minecraft:furnace"}, "C": {"item": "minecraft:cobblestone"}}, "result": {"item": "zaiacrusher:auto_sieve"}}

@@ -12,5 +12,7 @@ public final class ClientSetup {
     public static void onClient(FMLClientSetupEvent e) {
         e.enqueueWork(() -> MenuScreens.register(ZaiaCrusher.CRUSHER_MENU.get(), ZCrusherScreen::new));
         e.enqueueWork(() -> MenuScreens.register(ZaiaCrusher.FHOPPER_MENU.get(), ZHopperScreen::new));
+        e.enqueueWork(() -> MenuScreens.register(ZaiaCrusher.HAMMER_MENU.get(), ZAutoScreen::new));
+        e.enqueueWork(() -> MenuScreens.register(ZaiaCrusher.SIEVE_MENU.get(), ZAutoScreen::new));
     }
 }

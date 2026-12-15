@@ -1,4 +1,6 @@
 {
  "block.zaiacrusher.ore_crusher": "ZAIA เครื่องบดแร่",
- "block.zaiacrusher.filter_hopper": "ZAIA Filter Hopper (ฮอปเปอร์กรองไอเท็ม)"
+ "block.zaiacrusher.filter_hopper": "ZAIA Filter Hopper (ฮอปเปอร์กรองไอเท็ม)",
+ "block.zaiacrusher.auto_hammer": "ค้อนอัตโนมัติ ZAIA",
+ "block.zaiacrusher.auto_sieve": "ตะแกรงอัตโนมัติ ZAIA"
 }

@@ -1,0 +1,27 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "zaiacrusher:block/auto_hammer"
+  },
+  "facing=west": {
+   "model": "zaiacrusher:block/auto_hammer",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "zaiacrusher:block/auto_hammer",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "zaiacrusher:block/auto_hammer",
+   "y": 270
+  },
+  "facing=up": {
+   "model": "zaiacrusher:block/auto_hammer",
+   "x": 90
+  },
+  "facing=down": {
+   "model": "zaiacrusher:block/auto_hammer",
+   "x": 270
+  }
+ }
+}

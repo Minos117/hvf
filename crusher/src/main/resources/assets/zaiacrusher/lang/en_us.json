@@ -1,4 +1,6 @@
 {
  "block.zaiacrusher.ore_crusher": "ZAIA Ore Crusher",
- "block.zaiacrusher.filter_hopper": "ZAIA Filter Hopper"
+ "block.zaiacrusher.filter_hopper": "ZAIA Filter Hopper",
+ "block.zaiacrusher.auto_hammer": "ZAIA Auto Hammer",
+ "block.zaiacrusher.auto_sieve": "ZAIA Auto Sieve"
 }
