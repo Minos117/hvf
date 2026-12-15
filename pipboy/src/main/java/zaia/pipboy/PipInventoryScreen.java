@@ -227,8 +227,6 @@ public class PipInventoryScreen extends Screen {
         g.renderOutline(x, y, w, bh, Ui.LINE);
         g.pose().pushPose();
         g.pose().translate(x + w / 2f, y + bh / 2f, 0);
-        float sway = (float) Math.sin(System.currentTimeMillis() / 700.0) * 35f;
-        g.pose().mulPose(Axis.YP.rotationDegrees(sway));
         float sc = Math.min(w, bh) / 16f * 0.8f;
         g.pose().scale(sc, sc, sc);
         g.pose().translate(0, 0, -100);        // renderItem adds its own +150 in z: cancel most of it so the turn pivots on the box centre
