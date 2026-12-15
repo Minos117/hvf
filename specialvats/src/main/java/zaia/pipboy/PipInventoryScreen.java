@@ -42,7 +42,7 @@ public class PipInventoryScreen extends Screen {
         pw = Math.min(width - 12, 390); ph = Math.min(height - 12, 250);
         px = (width - pw) / 2; py = (height - ph) / 2;
         lw = (int) (pw * 0.56);
-        rows = Math.max(3, (ph - 40 - 26) / Ui.ROW);
+        rows = Math.max(3, (ph - 40 - 38) / Ui.ROW);
         rebuild();
     }
 
@@ -212,14 +212,14 @@ public class PipInventoryScreen extends Screen {
         int rx = lx + lw + 10, rw = px + pw - 8 - rx;
         if (!list.isEmpty()) detail(g, list.get(sel).st, rx, ly, rw);
 
-        int fy = py + ph - 16;
-        Ui.line(g, px + 4, fy - 3, px + pw - 4);
+        int fy = py + ph - 15;
+        Ui.line(g, px + 4, fy - 14, px + pw - 4);
         double cur = Weights.total(player.getInventory()), max = Ui.maxWeight();
-        g.drawString(font, Ui.weight(cur, max), px + 8, fy, cur > max ? Ui.RED : Ui.G, false);
+        g.drawString(font, Ui.weight(cur, max), px + 8, fy - 10, cur > max ? Ui.RED : Ui.G, false);
         String hp = "HP " + (int) Math.ceil(player.getHealth()) + " / " + (int) player.getMaxHealth();
-        g.drawString(font, hp, px + pw / 2 - font.width(hp) / 2 - 20, fy, Ui.G, false);
+        g.drawString(font, hp, px + pw - font.width(hp) - 8, fy - 10, Ui.G, false);
         String hint = "Enter equip  X drop  F favorite  C next page  Tab close";
-        g.drawString(font, hint, px + pw - font.width(hint) - 8, fy, Ui.DIM, false);
+        g.drawString(font, hint, px + 8, fy + 1, Ui.DIM, false);
 
         super.render(g, mx, my, pt);
         int rowIdx = scroll + (my - ly) / Ui.ROW;
@@ -258,7 +258,7 @@ public class PipInventoryScreen extends Screen {
         st.add(new String[]{"WG", Ui.num(Weights.unit(s))});
         if (s.getCount() > 1) st.add(new String[]{"TOTAL WG", Ui.num(Weights.of(s))});
         for (String[] r : st) {
-            if (yy > py + ph - 24) break;
+            if (yy > py + ph - 36) break;
             Ui.line(g, x, yy - 2, x + w);
             g.drawString(font, r[0], x + 2, yy, Ui.DIM, false);
             g.drawString(font, r[1], x + w - font.width(r[1]) - 2, yy, Ui.G, false);
