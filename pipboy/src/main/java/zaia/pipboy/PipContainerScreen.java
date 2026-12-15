@@ -15,6 +15,8 @@ import java.util.List;
 
 /** Chest / barrel as two columns: what is inside, and what you carry. Enter or a click moves the row to the other side. */
 public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
+    @Override public boolean isPauseScreen() { return PipConfig.PAUSE.get() && ClientEvents.solo(); }
+
     private final Inventory inv;
     private final int chestSlots;
     private int side, px, py, pw, ph, rows, cw;

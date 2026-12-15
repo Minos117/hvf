@@ -35,7 +35,7 @@ public class PipInventoryScreen extends Screen {
         player = Minecraft.getInstance().player;
     }
 
-    @Override public boolean isPauseScreen() { return false; }
+    @Override public boolean isPauseScreen() { return PipConfig.PAUSE.get() && ClientEvents.solo(); }
 
     @Override
     protected void init() {

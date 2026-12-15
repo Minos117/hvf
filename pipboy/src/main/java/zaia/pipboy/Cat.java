@@ -15,7 +15,18 @@ enum Cat {
 
     private static boolean weapon(ItemStack s) {
         Item i = s.getItem();
-        return i instanceof SwordItem || i instanceof DiggerItem || i instanceof HoeItem || i instanceof ShearsItem || i instanceof FlintAndSteelItem || i instanceof FishingRodItem || i instanceof BowItem || i instanceof CrossbowItem || i instanceof TridentItem || tacz(s, "kinetic_gun");
+        return i instanceof SwordItem || i instanceof TieredItem || toolish(s) || i instanceof DiggerItem || i instanceof HoeItem || i instanceof ShearsItem || i instanceof FlintAndSteelItem || i instanceof FishingRodItem || i instanceof BowItem || i instanceof CrossbowItem || i instanceof TridentItem || tacz(s, "kinetic_gun");
+    }
+
+    /** modded tools: forge tools tag, or a tool-like id (hammer, wrench, paxel, ...) */
+    private static boolean toolish(ItemStack s) {
+        if (s.is(net.minecraft.tags.ItemTags.TOOLS)) return true;
+        if (s.is(net.minecraft.tags.ItemTags.create(new ResourceLocation("forge", "tools")))) return true;
+        ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem());
+        if (k == null) return false;
+        String p = k.getPath();
+        for (String w : new String[]{"pickaxe", "axe", "shovel", "hoe", "hammer", "wrench", "paxel", "sickle", "crowbar", "saw", "sword", "knife", "dagger", "spear"}) if (p.endsWith(w) || p.contains(w + "_") || p.contains("_" + w)) return true;
+        return false;
     }
 
     private static boolean apparel(ItemStack s) { return s.getItem() instanceof ArmorItem || s.getItem() instanceof ShieldItem; }

@@ -15,6 +15,12 @@ import net.minecraftforge.fml.common.Mod;
 /** Swaps the vanilla inventory and chest screens for the list views, and draws the carry weight. */
 @Mod.EventBusSubscriber(modid = "pipboy", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ClientEvents {
+    /** true only in a private single player world: opening a LAN world or joining a server never pauses */
+    static boolean solo() {
+        var m = net.minecraft.client.Minecraft.getInstance();
+        return m.getSingleplayerServer() != null && !m.getSingleplayerServer().isPublished();
+    }
+
     /** true while the "Slots view" button opens the original screen */
     static boolean bypass;
 
