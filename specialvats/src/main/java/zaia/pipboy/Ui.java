@@ -39,4 +39,27 @@ final class Ui {
     static String weight(double cur, double max) { return "WEIGHT " + Math.round(cur) + " / " + Math.round(max); }
 
     static double maxWeight() { return Net.maxWeight > 0 ? Net.maxWeight : 250; }
+
+    // ---- opening animation: a bright line grows across, then the panel unfolds from the middle, like a screen turning on ----
+    private static long t0, lastRender;
+
+    /** call at the start of render(); returns true while the opening animation is playing (then call end() with the same value) */
+    static boolean begin(GuiGraphics g, int x, int y, int w, int h) {
+        long n = System.nanoTime();
+        if (n - lastRender > 300_000_000L) t0 = n;
+        lastRender = n;
+        float t = Math.min(1f, (n - t0) / 260e6f);
+        if (t >= 1f) return false;
+        int cx = x + w / 2, cy = y + h / 2;
+        int ww, hh;
+        if (t < 0.35f) { ww = (int) (w * (t / 0.35f)); hh = 1; }
+        else { ww = w; float k = (t - 0.35f) / 0.65f; hh = Math.max(1, (int) (h / 2 * (1 - (1 - k) * (1 - k)))); }
+        g.enableScissor(cx - ww / 2, cy - hh, cx + ww / 2, cy + hh);
+        return true;
+    }
+
+    static void end(GuiGraphics g, boolean on, int x, int y, int w, int h) {
+        if (!on) return;
+        g.disableScissor();
+    }
 }

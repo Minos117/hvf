@@ -107,6 +107,16 @@ public final class Hud {
                 g.fill(px - 1, cy + 14, px + 2, cy + 17, 0xFFFF5A4A);
             }
         }
+        var nav = zaia.pipboy.Marks.active();
+        if (nav != null) {          // navigation target: yellow diamond on the compass (at the edge when it is behind), name and distance below
+            double dx = nav.x + 0.5 - pl.getX(), dz = nav.z + 0.5 - pl.getZ();
+            float rel = net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz)) - yaw);
+            int dpx = (int) (w / 2 + Math.max(-90, Math.min(90, rel)) * (cw / 180f));
+            g.fill(dpx - 1, cy + 14, dpx + 2, cy + 20, 0xFFFFD84A);
+            g.fill(dpx - 2, cy + 16, dpx + 3, cy + 18, 0xFFFFD84A);
+            g.drawCenteredString(font, nav.name + "  " + (int) Math.hypot(dx, dz) + " m", w / 2, cy + 24, 0xFFFFD84A);
+        }
+        zaia.pipboy.MapHud.draw(g, font, mc, w, h);
     }
 
     public static void render(ForgeGui gui, GuiGraphics g, float pt, int w, int h) {

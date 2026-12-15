@@ -167,6 +167,12 @@ public class PipInventoryScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
+        boolean a = Ui.begin(g, px, py, pw, ph);
+        renderInner(g, mx, my, pt);
+        Ui.end(g, a, px, py, pw, ph);
+    }
+
+    private void renderInner(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
         Ui.panel(g, px, py, pw, ph);
         int ty = py + 6, tx = px + 8;
@@ -211,7 +217,7 @@ public class PipInventoryScreen extends Screen {
         g.drawString(font, Ui.weight(cur, max), px + 8, fy, cur > max ? Ui.RED : Ui.G, false);
         String hp = "HP " + (int) Math.ceil(player.getHealth()) + " / " + (int) player.getMaxHealth();
         g.drawString(font, hp, px + pw / 2 - font.width(hp) / 2 - 20, fy, Ui.G, false);
-        String hint = "Enter equip  X drop  F favorite  C STAT  Tab close";
+        String hint = "Enter equip  X drop  F favorite  C next page  Tab close";
         g.drawString(font, hint, px + pw - font.width(hint) - 8, fy, Ui.DIM, false);
 
         super.render(g, mx, my, pt);

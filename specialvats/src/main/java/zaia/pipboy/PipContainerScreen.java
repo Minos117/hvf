@@ -138,6 +138,12 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
+        boolean a = Ui.begin(g, px, py, pw, ph);
+        renderInner(g, mx, my, pt);
+        Ui.end(g, a, px, py, pw, ph);
+    }
+
+    private void renderInner(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
         Ui.panel(g, px, py, pw, ph);
         int ty = py + 6;

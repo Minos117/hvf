@@ -4,7 +4,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class PipConfig {
     public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.BooleanValue LIST_INVENTORY, LIST_CONTAINERS, PAUSE, HIDE_HOTBAR, FO4_KEYS;
+    public static final ForgeConfigSpec.BooleanValue LIST_INVENTORY, LIST_CONTAINERS, PAUSE, HIDE_HOTBAR, FO4_KEYS, MINIMAP;
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         LIST_INVENTORY = b.comment("Show the inventory (E) as a Pip-Boy list").define("listInventory", true);
@@ -12,6 +12,7 @@ public final class PipConfig {
         PAUSE = b.comment("Pause the game while the Pip-Boy screens are open (single player only, never on a server)").define("pauseInSingleplayer", true);
         HIDE_HOTBAR = b.comment("Hide the vanilla 9 slot hotbar").define("hideHotbar", true);
         FO4_KEYS = b.comment("Fallout 4 keys: Tab = Pip-Boy, E = activate, Shift = sprint, Ctrl = sneak. Nothing is saved to options.txt").define("fallout4Keys", true);
+        MINIMAP = b.comment("Small map with your marks in the top right corner of the HUD").define("minimap", true);
         SPEC = b.build();
     }
 }
