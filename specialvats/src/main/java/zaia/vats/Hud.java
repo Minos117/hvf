@@ -71,6 +71,8 @@ public final class Hud {
             int x = 12 + bw + 14, y = h - 30;
             g.drawString(font, "AP " + (int) d.ap + " / " + (int) apMax, x, y - 10, PIP, true);
             fbar(g, x, y, bw, 8, d.ap / apMax, PIP);
+            int spend = ClientHooks.vats ? (int) (bw * Math.min(1f, ClientHooks.queuedCost() / apMax)) : 0, full = (int) (bw * Math.min(1f, d.ap / apMax));
+            if (spend > 0) g.fill(Math.max(x, x + full - spend), y, x + full, y + 8, 0xFFE0A030);
             g.drawString(font, "LV " + d.level, x + bw - font.width("LV " + d.level), y - 10, PIPD, true);
             if (d.level < SpecialData.MAX_LEVEL) fbar(g, x, y + 13, bw, 3, (float) d.xp / Math.max(1, d.xpNeed()), PIPD);
         }
@@ -119,19 +121,7 @@ public final class Hud {
         }
         if (ClientHooks.firing) { g.fill(0, 0, w, h / 12, 0xCC000000); g.fill(0, h - h / 12, w, h, 0xCC000000); }
 
-        // AP bar bottom left with the cost of the queue shown as a dark section
-        int apx = 14, apy = h - 28, apw = 150;
-        float apMax2 = Math.max(1f, d.maxAp());
-        g.drawString(font, "AP", apx, apy - 11, 0x9FE8F0, true);
-        g.fill(apx - 1, apy - 1, apx + apw + 1, apy + 9, 0xFF0A2428);
-        g.fill(apx, apy, apx + apw, apy + 8, 0xFF16383E);
-        int full = (int) (apw * Math.min(1f, d.ap / apMax2)), spend = (int) (apw * Math.min(1f, ClientHooks.queuedCost() / apMax2));
-        g.fill(apx, apy, apx + full, apy + 8, 0xFF7FE6F2);
-        if (spend > 0) g.fill(Math.max(apx, apx + full - spend), apy, apx + full, apy + 8, 0xFFE0A030);
-        g.drawString(font, (int) d.ap + " / " + (int) apMax2, apx + apw + 6, apy, 0x9FE8F0, true);
-
-        g.fill(w / 2 - 50, 2, w / 2 + 50, 13, 0xAA000000);
-        g.drawCenteredString(font, "V.A.T.S.", w / 2, 4, 0x9FE8F0);
+        g.drawCenteredString(font, "V.A.T.S.", w / 2, 30, 0x9FE8F0);
         // queue on the left
         int qx = 8, qy = h / 2 - 40;
         g.drawString(font, Component.translatable("specialvats.hud.queue", ClientHooks.queue.size(), ClientHooks.queuedCost(), (int) d.ap), qx, qy - 12, 0xFFD35A, true);
@@ -148,18 +138,19 @@ public final class Hud {
         if (ClientHooks.firing) { g.drawCenteredString(font, Component.translatable("specialvats.hud.firing"), w / 2, h / 12 + 6, 0x55FF55); return; }
 
         if (ClientHooks.lockTarget < 0 || mc.level == null) {
-            g.drawCenteredString(font, Component.translatable("specialvats.hud.help"), w / 2, h - 100, 0x9AA0A6);
+            int hy0 = h - 84;
+            for (var line : font.split(Component.translatable("specialvats.hud.help"), Math.max(120, w - 300))) { g.drawCenteredString(font, line, w / 2, hy0, 0x9AA0A6); hy0 += 10; }
             return;
         }
         if (!(mc.level.getEntity(ClientHooks.lockTarget) instanceof LivingEntity le)) return;
         double dist = mc.player.distanceTo(le);
         // target name and health bar at the top
-        g.drawCenteredString(font, le.getDisplayName(), w / 2, 18, 0xFFFFFF);
+        g.drawCenteredString(font, le.getDisplayName(), w / 2, 42, 0xFFFFFF);
         int bw = 130, bx2 = w / 2 - bw / 2;
-        g.fill(bx2 - 1, 29, bx2 + bw + 1, 40, 0xFF0A2428);
-        g.fill(bx2, 30, bx2 + bw, 39, 0xFF3A1E1E);
-        g.fill(bx2, 30, bx2 + (int) (bw * Math.min(1f, le.getHealth() / Math.max(1f, le.getMaxHealth()))), 39, 0xFFE0E8E8);
-        g.drawCenteredString(font, String.format("%.0f / %.0f   %.0fm", le.getHealth(), le.getMaxHealth(), dist), w / 2, 41, 0x9FE8F0);
+        g.fill(bx2 - 1, 53, bx2 + bw + 1, 64, 0xFF0A2428);
+        g.fill(bx2, 54, bx2 + bw, 63, 0xFF3A1E1E);
+        g.fill(bx2, 54, bx2 + (int) (bw * Math.min(1f, le.getHealth() / Math.max(1f, le.getMaxHealth()))), 63, 0xFFE0E8E8);
+        g.drawCenteredString(font, String.format("%.0f / %.0f   %.0fm", le.getHealth(), le.getMaxHealth(), dist), w / 2, 65, 0x9FE8F0);
         // virtual cursor: move the mouse over a body part to select it, click to queue the shot
         var win = mc.getWindow();
         double mx = mc.mouseHandler.xpos(), my = mc.mouseHandler.ypos();
@@ -196,7 +187,8 @@ public final class Hud {
         }
         int cx = (int) ClientHooks.curX, cy = (int) ClientHooks.curY;
         g.fill(cx - 5, cy, cx + 6, cy + 1, 0xFFFFFFFF); g.fill(cx, cy - 5, cx + 1, cy + 6, 0xFFFFFFFF);
-        g.drawCenteredString(font, Component.translatable("specialvats.cost.hud", d.vatsCost(ClientHooks.lockPart), Math.round(d.vatsDmg(ClientHooks.lockPart) * 100)), w / 2, h - 60, 0xFFE8C14A);
-        g.drawCenteredString(font, Component.translatable("specialvats.hud.help"), w / 2, h - 48, 0x9AB8BC);
+        g.drawCenteredString(font, Component.translatable("specialvats.cost.hud", d.vatsCost(ClientHooks.lockPart), Math.round(d.vatsDmg(ClientHooks.lockPart) * 100)), w / 2, h - 84, 0xFFE8C14A);
+        int hy = h - 70;
+        for (var line : font.split(Component.translatable("specialvats.hud.help"), Math.max(120, w - 300))) { g.drawCenteredString(font, line, w / 2, hy, 0x9AB8BC); hy += 10; }
     }
 }
