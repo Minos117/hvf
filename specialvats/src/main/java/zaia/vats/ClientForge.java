@@ -45,26 +45,10 @@ public final class ClientForge {
             if (dn) { ClientHooks.lockPart = VatsPart.of(ClientHooks.lockPart.ordinal() + 1); ClientHooks.sound(Snd.LOCK.get(), 1.4f); }
             if (jump) confirm(p);
         }
-        bulletCam(mc, p);
         // forget dead targets
         ClientHooks.queue.removeIf(q -> !(mc.level.getEntity(q[0]) instanceof LivingEntity le) || !le.isAlive());
         if (ClientHooks.lockTarget >= 0 && !(mc.level.getEntity(ClientHooks.lockTarget) instanceof LivingEntity t && t.isAlive())) ClientHooks.lockTarget = -1;
         if (ClientHooks.lockTarget < 0 && !ClientHooks.firing) pickNext(mc, p, ClientHooks.data, false, 1);
-    }
-
-    /** kill-cam: while the queue fires, the view rides the bullet for a moment, then returns to the player */
-    private static void bulletCam(Minecraft mc, LocalPlayer p) {
-        Entity cam = mc.getCameraEntity();
-        if (cam != null && cam != p) {
-            if (!cam.isAlive() || cam.isRemoved() || cam.tickCount > 30 || !ClientHooks.firing) mc.setCameraEntity(p);
-            return;
-        }
-        if (!ClientHooks.firing) return;
-        net.minecraft.world.entity.projectile.Projectile best = null;
-        for (var pr : mc.level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, p.getBoundingBox().inflate(6),
-                x -> x.getOwner() == p && x.tickCount <= 3 && x.isAlive()))
-            if (best == null || pr.getId() > best.getId()) best = pr;
-        if (best != null) mc.setCameraEntity(best);
     }
 
     /** camera swings to the target every rendered frame (smoothly) so it neither shakes nor snaps */
@@ -87,9 +71,24 @@ public final class ClientForge {
         p.yRotO = ny; p.xRotO = np;
     }
 
+    private static double zoomFov = -1;
+
+    /** VATS zooms in until the locked target fills about half the screen height, so its body parts are far apart and easy to pick */
     @SubscribeEvent
     public static void fov(net.minecraftforge.client.event.ViewportEvent.ComputeFov e) {
-        if (ClientHooks.vats) e.setFOV(e.getFOV() * (ClientHooks.firing ? 0.7 : 0.88));
+        if (!e.usedConfiguredFov()) return;
+        double base = e.getFOV();
+        Minecraft mc = Minecraft.getInstance();
+        if (!ClientHooks.vats || mc.player == null || mc.level == null) { zoomFov = -1; return; }
+        double want = base;
+        if (ClientHooks.lockTarget >= 0 && mc.level.getEntity(ClientHooks.lockTarget) instanceof LivingEntity le && le.isAlive()) {
+            double d = Math.max(1.5, mc.player.getEyePosition().distanceTo(le.position().add(0, le.getBbHeight() / 2, 0)));
+            double h = Math.max(0.9, le.getBbHeight());
+            want = Math.toDegrees(2 * Math.atan((h / 0.5) / (2 * d)));
+            want = Math.max(6, Math.min(base, want));
+        }
+        zoomFov = zoomFov < 0 ? base : zoomFov + (want - zoomFov) * 0.12;
+        e.setFOV(Math.min(base, zoomFov));
     }
 
     /** in VATS the mouse never reaches the game or TACZ: left click = add shot to queue, right click = remove last */
