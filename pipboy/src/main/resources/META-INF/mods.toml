@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All-Rights-Reserved"
+[[mods]]
+modId="pipboy"
+version="0.1.0"
+displayName="PipBoy"
+description='''Fallout 4 style Pip-Boy: carry weight, list inventory, container list view and a STAT page.'''
+[[dependencies.pipboy]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.pipboy]]
+modId="specialvats"
+mandatory=false
+versionRange="[0.5,)"
+ordering="AFTER"
+side="BOTH"

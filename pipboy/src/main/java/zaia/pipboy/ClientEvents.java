@@ -1,0 +1,48 @@
+package zaia.pipboy;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** Swaps the vanilla inventory and chest screens for the list views, and draws the carry weight. */
+@Mod.EventBusSubscriber(modid = "pipboy", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public final class ClientEvents {
+    /** true while the "Slots view" button opens the original screen */
+    static boolean bypass;
+
+    @SubscribeEvent
+    public static void open(ScreenEvent.Opening e) {
+        Minecraft mc = Minecraft.getInstance();
+        Screen s = e.getNewScreen();
+        if (bypass || s == null || mc.player == null) return;
+        if (s.getClass() == InventoryScreen.class && PipConfig.LIST_INVENTORY.get()) e.setNewScreen(new PipInventoryScreen());
+        else if (s.getClass() == ContainerScreen.class && PipConfig.LIST_CONTAINERS.get()) {
+            ContainerScreen c = (ContainerScreen) s;
+            e.setNewScreen(new PipContainerScreen(c.getMenu(), mc.player.getInventory(), c.getTitle()));
+        }
+    }
+
+    static void original(Runnable open) {
+        bypass = true;
+        try { open.run(); } finally { bypass = false; }
+    }
+
+    @SubscribeEvent
+    public static void hud(RenderGuiOverlayEvent.Post e) {
+        if (e.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui || mc.player.isCreative() || mc.player.isSpectator()) return;
+        GuiGraphics g = e.getGuiGraphics();
+        double cur = Weights.total(mc.player.getInventory()), max = Ui.maxWeight();
+        String t = "WG " + Math.round(cur) + "/" + Math.round(max);
+        g.drawString(mc.font, t, 6, g.guiHeight() - 12, cur > max ? Ui.RED : Ui.G, true);
+    }
+}

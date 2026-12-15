@@ -1,0 +1,47 @@
+package zaia.pipboy;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+@Mod("pipboy")
+public class PipBoy {
+    private static final Map<UUID, float[]> SENT = new ConcurrentHashMap<>();
+
+    public PipBoy() {
+        Weights.load();
+        Net.init();
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, PipConfig.SPEC);
+        MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    /** once a second: tell the player how much they carry; too heavy means slow */
+    @SubscribeEvent
+    public void tick(TickEvent.PlayerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 20 != 0) return;
+        float cur = (float) Weights.total(p.getInventory()), max = (float) Weights.capacity(p);
+        float[] last = SENT.get(p.getUUID());
+        if (last == null || last[0] != cur || last[1] != max) {
+            SENT.put(p.getUUID(), new float[]{cur, max});
+            Net.send(p, cur, max);
+        }
+        if (cur > max && !p.isCreative() && !p.isSpectator()) {
+            int amp = cur > max * 1.3f ? 2 : cur > max * 1.1f ? 1 : 0;
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, amp, false, false, false));
+        }
+    }
+
+    @SubscribeEvent
+    public void out(PlayerEvent.PlayerLoggedOutEvent e) { SENT.remove(e.getEntity().getUUID()); }
+}
