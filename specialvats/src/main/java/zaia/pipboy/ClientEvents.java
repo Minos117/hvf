@@ -19,6 +19,11 @@ public final class ClientEvents {
     private static boolean eWas, tabWas, hWas;
 
     /** a key pressed inside a Pip-Boy screen must not also trigger the in-game action once the screen has closed */
+    static void openPip() {
+        var mc = Minecraft.getInstance();
+        if (mc.player != null) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+    }
+
     static void swallow() { eWas = true; tabWas = true; hWas = true; }
 
     @SubscribeEvent
