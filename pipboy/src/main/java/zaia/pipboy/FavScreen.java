@@ -24,7 +24,7 @@ public class FavScreen extends Screen {
 
     /** top-left corner of box i */
     private int[] pos(int i) {
-        int g = i / 3, k = i % 3, cx = width / 2, cy = height / 2, step = B + GAP, off = B / 2 + 22;
+        int g = i / 3, k = i % 3, cx = width / 2, cy = height / 2, step = B + GAP, off = B + B / 2 + 8;
         return switch (g) {
             case 0 -> new int[]{cx + (k - 1) * step - B / 2, cy - off - B};
             case 1 -> new int[]{cx + off, cy + (k - 1) * step - B / 2};
@@ -45,6 +45,7 @@ public class FavScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        ClientEvents.swallow();
         switch (key) {
             case 265, 87 -> side(0);
             case 262, 68 -> side(1);
@@ -53,7 +54,7 @@ public class FavScreen extends Screen {
             case 49, 50, 51 -> sel = sel / 3 * 3 + (key - 49);
             case 257, 335, 32 -> pick();
             case 88, 261 -> { if (assign.isEmpty()) Fav.clear(sel); }
-            case 70 -> onClose();
+            case 70, 258 -> onClose();
             default -> { return super.keyPressed(key, scan, mods); }
         }
         return true;

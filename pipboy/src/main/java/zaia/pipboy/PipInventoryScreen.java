@@ -113,6 +113,7 @@ public class PipInventoryScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        ClientEvents.swallow();
         var mc = Minecraft.getInstance();
         if (mc.options.keyInventory.matches(key, scan)) { onClose(); return true; }
         switch (key) {
@@ -123,7 +124,8 @@ public class PipInventoryScreen extends Screen {
             case 257, 335, 32 -> equip();
             case 88 -> drop();
             case 70 -> { if (!list.isEmpty()) mc.setScreen(new FavScreen(list.get(sel).st, this)); }
-            case 258 -> mc.setScreen(new PipStatScreen());
+            case 258 -> onClose();
+            case 67 -> mc.setScreen(new PipStatScreen());
             default -> { return super.keyPressed(key, scan, mods); }
         }
         return true;
@@ -209,7 +211,7 @@ public class PipInventoryScreen extends Screen {
         g.drawString(font, Ui.weight(cur, max), px + 8, fy, cur > max ? Ui.RED : Ui.G, false);
         String hp = "HP " + (int) Math.ceil(player.getHealth()) + " / " + (int) player.getMaxHealth();
         g.drawString(font, hp, px + pw / 2 - font.width(hp) / 2 - 20, fy, Ui.G, false);
-        String hint = "Enter equip  X drop  Tab STAT";
+        String hint = "Enter equip  X drop  F favorite  C STAT  Tab close";
         g.drawString(font, hint, px + pw - font.width(hint) - 8, fy, Ui.DIM, false);
 
         super.render(g, mx, my, pt);

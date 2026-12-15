@@ -75,12 +75,14 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        ClientEvents.swallow();
         switch (key) {
             case 265, 87 -> move(-1);
             case 264, 83 -> move(1);
             case 263, 65 -> side = 0;
             case 262, 68 -> side = 1;
             case 257, 335, 32 -> enter();
+            case 258 -> onClose();
             case 81 -> setCat(-1);
             case 69 -> setCat(1);
             case 82 -> takeAll();

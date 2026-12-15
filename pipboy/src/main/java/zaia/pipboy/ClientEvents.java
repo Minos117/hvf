@@ -18,6 +18,9 @@ public final class ClientEvents {
     // ---- Fallout 4 key layout: read from the raw keyboard each tick, nothing is written to options.txt (remove the mod and the keys are the old ones) ----
     private static boolean eWas, tabWas, hWas;
 
+    /** a key pressed inside a Pip-Boy screen must not also trigger the in-game action once the screen has closed */
+    static void swallow() { eWas = true; tabWas = true; hWas = true; }
+
     @SubscribeEvent
     public static void fo4Keys(net.minecraftforge.event.TickEvent.ClientTickEvent ev) {
         if (ev.phase != net.minecraftforge.event.TickEvent.Phase.START) return;

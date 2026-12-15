@@ -52,6 +52,7 @@ public class PipStatScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        ClientEvents.swallow();
         var mc = Minecraft.getInstance();
         if (mc.options.keyInventory.matches(key, scan)) { onClose(); return true; }
         switch (key) {
@@ -59,7 +60,8 @@ public class PipStatScreen extends Screen {
             case 264, 83 -> sel++;
             case 263, 65 -> { sub = Math.floorMod(sub - 1, SUB.length); sel = 0; }
             case 262, 68 -> { sub = Math.floorMod(sub + 1, SUB.length); sel = 0; }
-            case 258 -> mc.setScreen(new PipInventoryScreen());
+            case 258 -> onClose();
+            case 67 -> mc.setScreen(new PipInventoryScreen());
             default -> { return super.keyPressed(key, scan, mods); }
         }
         return true;
@@ -144,7 +146,7 @@ public class PipStatScreen extends Screen {
         Ui.line(g, px + 4, fy - 3, px + pw - 4);
         double cur = Weights.total(player.getInventory()), max = Ui.maxWeight();
         g.drawString(font, Ui.weight(cur, max), px + 8, fy, cur > max ? Ui.RED : Ui.G, false);
-        String hint = "A/D page  W/S select  Tab INV";
+        String hint = "A/D page  W/S select  C INV  Tab close";
         g.drawString(font, hint, px + pw - font.width(hint) - 8, fy, Ui.DIM, false);
         super.render(g, mx, my, pt);
     }
