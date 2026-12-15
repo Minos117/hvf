@@ -17,6 +17,20 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Mod("pipboy")
 public class PipBoy {
+    /** keepInventory is always on: set when a world starts and re-checked every 10 s in case something turns it off */
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public void keepOnStart(net.minecraftforge.event.server.ServerStartedEvent e) { keep(e.getServer()); }
+
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public void keepTick(net.minecraftforge.event.TickEvent.ServerTickEvent e) {
+        if (e.phase == net.minecraftforge.event.TickEvent.Phase.END && e.getServer().getTickCount() % 200 == 0) keep(e.getServer());
+    }
+
+    private static void keep(net.minecraft.server.MinecraftServer srv) {
+        var rule = srv.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY);
+        if (!rule.get()) rule.set(true, srv);
+    }
+
     private static final Map<UUID, float[]> SENT = new ConcurrentHashMap<>();
 
     public PipBoy() {
