@@ -162,7 +162,12 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
                 if (idx >= l.size()) break;
                 ItemStack st = menu.slots.get(l.get(idx)).getItem();
                 String name = st.getHoverName().getString() + (st.getCount() > 1 ? " (" + st.getCount() + ")" : "");
-                Ui.row(g, font, lx, ly + r * Ui.ROW, cw, name, Ui.num(Weights.of(st)), side == s && idx == sel[s], side != s);
+                Ui.row(g, font, lx + 11, ly + r * Ui.ROW, cw - 11, name, Ui.num(Weights.of(st)), side == s && idx == sel[s], side != s);
+                g.pose().pushPose();
+                g.pose().translate(lx + 1, ly + r * Ui.ROW + 0.5f, 0);
+                g.pose().scale(0.62f, 0.62f, 0.62f);
+                g.renderItem(st, 0, 0);
+                g.pose().popPose();
                 if (mx >= lx && mx < lx + cw && my >= ly + r * Ui.ROW && my < ly + (r + 1) * Ui.ROW) hover = st;
             }
             if (l.isEmpty()) g.drawString(font, "(empty)", lx + 3, ly, Ui.DIM, false);
