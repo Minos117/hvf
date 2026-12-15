@@ -22,7 +22,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Item pipe: connects to neighbouring pipes and inventories. Sides are set with the Pipe Wrench. */
-public class ZPipeBlock extends Block {
+public class ZPipeBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
     public static final EnumProperty<ZPipeMode>[] SIDE = sides();
     private static final VoxelShape CORE = Block.box(5, 5, 5, 11, 11, 11);
     private static final VoxelShape[] ARM = new VoxelShape[6];
@@ -105,11 +105,26 @@ public class ZPipeBlock extends Block {
         });
     }
 
-    /** Wrench click: cycle one side. Returns the new state. */
+    /** Wrench click: cycle one side. Next to an inventory: deliver -> pull -> off. */
     public BlockState cycle(BlockState s, LevelAccessor l, BlockPos pos, Direction dir) {
         EnumProperty<ZPipeMode> p = SIDE[dir.get3DDataValue()];
-        if (s.getValue(p) == ZPipeMode.OFF) return s.setValue(p, computeSide(l, pos, dir, ZPipeMode.NONE));
+        ZPipeMode cur = s.getValue(p);
+        if (cur == ZPipeMode.OFF) return s.setValue(p, computeSide(l, pos, dir, ZPipeMode.NONE));
+        if (cur == ZPipeMode.PUSH) return s.setValue(p, ZPipeMode.PULL);
         return s.setValue(p, ZPipeMode.OFF);
+    }
+
+    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState s) { return new ZExtractorBE(pos, s); }
+
+    @Override
+    public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(net.minecraft.world.level.Level l, BlockState s, net.minecraft.world.level.block.entity.BlockEntityType<T> t) {
+        return l.isClientSide || t != ZaiaCrusher.EXTRACTOR_BE.get() ? null : (lv, p, st, be) -> ZExtractorBE.tick(lv, p, st, (ZExtractorBE) be);
+    }
+
+    @Override
+    public void onRemove(BlockState s, net.minecraft.world.level.Level l, BlockPos p, BlockState n, boolean moved) {
+        if (!s.is(n.getBlock()) && l.getBlockEntity(p) instanceof ZExtractorBE be) be.dropFlights();
+        super.onRemove(s, l, p, n, moved);
     }
 
     /** extractor: pull -> deliver -> off -> pull */
@@ -125,24 +140,11 @@ public class ZPipeBlock extends Block {
             return s.setValue(p, switch (cur) { case PULL -> ZPipeMode.PUSH; case PUSH -> ZPipeMode.OFF; default -> ZPipeMode.PULL; });
         }
 
-        @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState s) { return new ZExtractorBE(pos, s); }
-
-        @Override
-        public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(net.minecraft.world.level.Level l, BlockState s, net.minecraft.world.level.block.entity.BlockEntityType<T> t) {
-            return l.isClientSide || t != ZaiaCrusher.EXTRACTOR_BE.get() ? null : (lv, p, st, be) -> ZExtractorBE.tick(lv, p, st, (ZExtractorBE) be);
-        }
-
         @Override
         public net.minecraft.world.InteractionResult use(BlockState s, net.minecraft.world.level.Level l, BlockPos p, net.minecraft.world.entity.player.Player pl, net.minecraft.world.InteractionHand h, net.minecraft.world.phys.BlockHitResult r) {
             if (l.isClientSide) return net.minecraft.world.InteractionResult.SUCCESS;
             if (l.getBlockEntity(p) instanceof ZExtractorBE be) pl.openMenu(be);
             return net.minecraft.world.InteractionResult.CONSUME;
-        }
-
-        @Override
-        public void onRemove(BlockState s, net.minecraft.world.level.Level l, BlockPos p, BlockState n, boolean moved) {
-            if (!s.is(n.getBlock()) && l.getBlockEntity(p) instanceof ZExtractorBE be) be.dropFlights();
-            super.onRemove(s, l, p, n, moved);
         }
     }
 }

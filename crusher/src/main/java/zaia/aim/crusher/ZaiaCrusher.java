@@ -51,7 +51,7 @@ public class ZaiaCrusher {
     public static final RegistryObject<Block> EXTRACTOR = BLOCKS.register("pipe_extractor", ZPipeBlock.Extractor::new);
     public static final RegistryObject<Item> EXTRACTOR_ITEM = ITEMS.register("pipe_extractor", () -> new BlockItem(EXTRACTOR.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<ZExtractorBE>> EXTRACTOR_BE = BLOCK_ENTITIES.register("pipe_extractor",
-            () -> BlockEntityType.Builder.of(ZExtractorBE::new, EXTRACTOR.get()).build(null));
+            () -> BlockEntityType.Builder.of(ZExtractorBE::new, EXTRACTOR.get(), PIPE.get()).build(null));
     public static final RegistryObject<MenuType<ZPipeMenu>> PIPE_MENU = MENUS.register("pipe_filter", () -> new MenuType<>((id, inv) -> ZPipeMenu.client(ZaiaCrusher.PIPE_MENU.get(), id, inv), FeatureFlags.DEFAULT_FLAGS));
     public static final RegistryObject<Item> WRENCH = ITEMS.register("pipe_wrench", ZWrenchItem::new);
 
