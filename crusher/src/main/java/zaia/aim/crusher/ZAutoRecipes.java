@@ -141,6 +141,15 @@ public final class ZAutoRecipes {
                 roll(l, r, out, c, fortune, false);
             }
         }
+        // "No Pebble" enchantment (nopebble mod, looked up by id): 20% per level to drop pebbles, level 5 always
+        var ench = net.minecraftforge.registries.ForgeRegistries.ENCHANTMENTS.getValue(new net.minecraft.resources.ResourceLocation("nopebble", "no_pebble"));
+        int np = ench == null ? 0 : mesh.getEnchantmentLevel(ench);
+        if (np > 0 && (np >= 5 || Math.random() < np * 0.2)) {
+            out.removeIf(st -> {
+                var k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(st.getItem());
+                return k != null && k.getNamespace().equals("exdeorum") && k.getPath().endsWith("_pebble");
+            });
+        }
         return out;
     }
 }
