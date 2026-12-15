@@ -108,17 +108,13 @@ public class ZPipeBlock extends Block {
     /** Wrench click: cycle one side. Returns the new state. */
     public BlockState cycle(BlockState s, LevelAccessor l, BlockPos pos, Direction dir) {
         EnumProperty<ZPipeMode> p = SIDE[dir.get3DDataValue()];
-        ZPipeMode cur = s.getValue(p);
-        ZPipeMode next = cur == ZPipeMode.OFF ? computeSide(l, pos, dir, ZPipeMode.NONE) : ZPipeMode.OFF;
-        return s.setValue(p, next);
+        if (s.getValue(p) == ZPipeMode.OFF) return s.setValue(p, computeSide(l, pos, dir, ZPipeMode.NONE));
+        return s.setValue(p, ZPipeMode.OFF);
     }
-
-    protected boolean canPull() { return false; }
 
     /** extractor: pull -> deliver -> off -> pull */
     public static class Extractor extends ZPipeBlock implements net.minecraft.world.level.block.EntityBlock {
         @Override protected ZPipeMode inventoryDefault() { return ZPipeMode.PULL; }
-        @Override protected boolean canPull() { return true; }
 
         @Override
         public BlockState cycle(BlockState s, LevelAccessor l, BlockPos pos, Direction dir) {

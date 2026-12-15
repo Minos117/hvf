@@ -5,14 +5,14 @@
   "pull": "zaiacrusher:block/pipe_pull",
   "push": "zaiacrusher:block/pipe_push",
   "off": "zaiacrusher:block/pipe_off",
-  "particle": "zaiacrusher:block/pipe"
+  "particle": "#pipe"
  },
  "elements": [
   {
    "from": [
     6,
     6,
-    5
+    4
    ],
    "to": [
     10,

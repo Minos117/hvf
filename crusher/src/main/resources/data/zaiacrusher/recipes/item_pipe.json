@@ -1,1 +1,1 @@
-{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["III"], "key": {"I": {"item": "minecraft:iron_ingot"}}, "result": {"item": "zaiacrusher:item_pipe", "count": 6}}
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["SSS"], "key": {"S": {"item": "minecraft:stone"}}, "result": {"item": "zaiacrusher:item_pipe", "count": 6}}
