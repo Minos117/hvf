@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="specialvats"
-version="0.7.2"
+version="0.7.3"
 displayName="SpecialVats"
 description='''Fallout-style SPECIAL stats, perks and VATS targeting (WIP). Phase 1: SPECIAL setup screen.'''
 [[dependencies.specialvats]]
@@ -21,7 +21,7 @@ side="BOTH"
 
 [[mods]]
 modId="pipboy"
-version="0.7.2"
+version="0.7.3"
 displayName="PipBoy"
 description='''Fallout 4 style Pip-Boy: carry weight, list inventory, container list view, favorites and a STAT page. Ships inside the SpecialVats jar.'''
 [[dependencies.pipboy]]

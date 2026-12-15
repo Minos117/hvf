@@ -56,6 +56,14 @@ final class Fav {
         save();
     }
 
+    /** true when the stack is one of the 12 favourites */
+    static boolean is(ItemStack s) {
+        load();
+        if (s.isEmpty()) return false;
+        for (ItemStack f : SLOT) if (!f.isEmpty() && ItemStack.isSameItemSameTags(f, s)) return true;
+        return false;
+    }
+
     static void clear(int i) { SLOT[i] = ItemStack.EMPTY; save(); }
 
     /** inventory index (0-35 main, 36-39 armor, 40 offhand) of the first stack matching the favourite, or -1 */

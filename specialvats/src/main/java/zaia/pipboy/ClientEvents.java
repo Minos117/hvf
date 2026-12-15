@@ -41,11 +41,11 @@ public final class ClientEvents {
             if (tab && !tabWas && !mc.player.isSpectator()) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
         }
         if (o.keyPlayerList.isDefault()) { while (o.keyPlayerList.consumeClick()) { } o.keyPlayerList.setDown(false); }
-        // E = activate / use (right click no longer uses)
+        // E = activate / use as well; the right mouse button keeps working like in Minecraft
         if (o.keyUse.isDefault()) {
-            while (o.keyUse.consumeClick()) { }
-            o.keyUse.setDown(e);
-            if (e && !eWas) net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(1));
+            boolean mouse = org.lwjgl.glfw.GLFW.glfwGetMouseButton(w, 1) == 1;
+            if (e) { if (!eWas) net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(1)); o.keyUse.setDown(true); }
+            else if (eWas) o.keyUse.setDown(mouse);
         }
         // Shift = sprint, Ctrl = sneak
         if (o.keySprint.isDefault() && o.keyShift.isDefault()) {

@@ -62,4 +62,10 @@ final class Ui {
         if (!on) return;
         g.disableScissor();
     }
+
+    /** 5x5 pixel star, drawn left of the weight column to mark favourite items */
+    static void star(GuiGraphics g, int x, int y, int col) {
+        String[] p = {"  #  ", " ### ", "#####", " ### ", " # # "};
+        for (int r = 0; r < 5; r++) for (int c = 0; c < 5; c++) if (p[r].charAt(c) == '#') g.fill(x + c, y + r, x + c + 1, y + r + 1, col);
+    }
 }
