@@ -122,6 +122,7 @@ public class PipInventoryScreen extends Screen {
             case 262, 68 -> setCat(1);
             case 257, 335, 32 -> equip();
             case 88 -> drop();
+            case 70 -> { if (!list.isEmpty()) mc.setScreen(new FavScreen(list.get(sel).st, this)); }
             case 258 -> mc.setScreen(new PipStatScreen());
             default -> { return super.keyPressed(key, scan, mods); }
         }

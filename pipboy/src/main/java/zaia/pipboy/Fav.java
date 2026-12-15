@@ -1,0 +1,94 @@
+package zaia.pipboy;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fml.loading.FMLPaths;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/** 12 favourite items: 3 each on top, right, bottom and left of the quick menu (F). Saved per player machine in config/pipboy-favorites.txt. */
+final class Fav {
+    static final ItemStack[] SLOT = new ItemStack[12];
+    private static boolean loaded;
+
+    private Fav() { }
+
+    private static Path file() { return FMLPaths.CONFIGDIR.get().resolve("pipboy-favorites.txt"); }
+
+    static void load() {
+        if (loaded) return;
+        loaded = true;
+        java.util.Arrays.fill(SLOT, ItemStack.EMPTY);
+        try {
+            List<String> l = Files.exists(file()) ? Files.readAllLines(file()) : List.of();
+            for (int i = 0; i < 12 && i < l.size(); i++) {
+                String s = l.get(i).trim();
+                if (!s.isEmpty()) SLOT[i] = ItemStack.of(TagParser.parseTag(s));
+            }
+        } catch (Exception ignored) { }
+    }
+
+    static void save() {
+        try {
+            List<String> l = new ArrayList<>();
+            for (ItemStack s : SLOT) {
+                if (s.isEmpty()) { l.add(""); continue; }
+                ItemStack one = s.copy(); one.setCount(1);
+                l.add(one.save(new CompoundTag()).toString());
+            }
+            Files.write(file(), l);
+        } catch (Exception ignored) { }
+    }
+
+    static void set(int i, ItemStack s) {
+        ItemStack one = s.copy(); one.setCount(1);
+        for (int k = 0; k < 12; k++) if (k != i && ItemStack.isSameItemSameTags(SLOT[k], one)) SLOT[k] = ItemStack.EMPTY;     // one place per item
+        SLOT[i] = one;
+        save();
+    }
+
+    static void clear(int i) { SLOT[i] = ItemStack.EMPTY; save(); }
+
+    /** inventory index (0-35 main, 36-39 armor, 40 offhand) of the first stack matching the favourite, or -1 */
+    static int find(Inventory inv, ItemStack fav) {
+        if (fav.isEmpty()) return -1;
+        for (int i = 0; i < 41; i++) {
+            ItemStack s = i < 36 ? inv.items.get(i) : i < 40 ? inv.armor.get(i - 36) : inv.offhand.get(0);
+            if (!s.isEmpty() && ItemStack.isSameItemSameTags(s, fav)) return i;
+        }
+        return -1;
+    }
+
+    static int count(Inventory inv, ItemStack fav) {
+        int n = 0;
+        for (ItemStack s : inv.items) if (ItemStack.isSameItemSameTags(s, fav)) n += s.getCount();
+        return n;
+    }
+
+    private static int menuSlot(int i) { return i < 9 ? 36 + i : i < 36 ? i : i < 40 ? 8 - (i - 36) : 45; }
+
+    /** hold the favourite in hand (or wear it, for armor); false when the player does not have it */
+    static boolean use(int slot) {
+        var mc = Minecraft.getInstance();
+        var p = mc.player;
+        if (p == null || mc.gameMode == null) return false;
+        int i = find(p.getInventory(), SLOT[slot]);
+        if (i < 0) return false;
+        if (i >= 36) return true;
+        if (SLOT[slot].getItem() instanceof ArmorItem) mc.gameMode.handleInventoryMouseClick(0, menuSlot(i), 0, ClickType.QUICK_MOVE, p);
+        else if (i < 9) {
+            p.getInventory().selected = i;
+            mc.getConnection().send(new ServerboundSetCarriedItemPacket(i));
+        } else mc.gameMode.handleInventoryMouseClick(0, menuSlot(i), p.getInventory().selected, ClickType.SWAP, p);
+        return true;
+    }
+}

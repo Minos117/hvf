@@ -35,6 +35,13 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void favKey(net.minecraftforge.client.event.InputEvent.Key e) {
+        var mc = Minecraft.getInstance();
+        if (e.getKey() == com.mojang.blaze3d.platform.InputConstants.KEY_F && e.getAction() == 1 && mc.screen == null && mc.player != null && PipConfig.FO4_KEYS.get()
+                && mc.options.keySwapOffhand.isDefault() && !mc.player.isSpectator()) mc.setScreen(new FavScreen(null, null));
+    }
+
+    @SubscribeEvent
     public static void fo4Keys(net.minecraftforge.event.TickEvent.ClientTickEvent e) {
         if (e.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
         var mc = Minecraft.getInstance();
@@ -47,7 +54,8 @@ public final class ClientEvents {
             {o.keyInventory, com.mojang.blaze3d.platform.InputConstants.KEY_TAB},
             {o.keyUse, com.mojang.blaze3d.platform.InputConstants.KEY_E},
             {o.keySprint, com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT},
-            {o.keyShift, com.mojang.blaze3d.platform.InputConstants.KEY_LCONTROL}};
+            {o.keyShift, com.mojang.blaze3d.platform.InputConstants.KEY_LCONTROL},
+            {o.keySwapOffhand, com.mojang.blaze3d.platform.InputConstants.KEY_H}};      // F now opens the favourites menu
         for (Object[] m : map) {
             var km = (net.minecraft.client.KeyMapping) m[0];
             var to = com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate((Integer) m[1]);
