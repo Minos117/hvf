@@ -41,7 +41,7 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
     protected int progress, burn, burnMax = 1600;
     protected final List<ItemStack> pending = new ArrayList<>();
     final ContainerData data = new ContainerData() {
-        @Override public int get(int i) { return switch (i) { case 0 -> progress; case 1 -> total(); case 2 -> burn; default -> burnMax; }; }
+        @Override public int get(int i) { return switch (i) { case 0 -> progress * 1000 / Math.max(1, total() * 100); case 1 -> 1000; case 2 -> burn; default -> burnMax; }; }
         @Override public void set(int i, int v) { }
         @Override public int getCount() { return 4; }
     };
@@ -53,6 +53,8 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
     }
 
     protected abstract int total();
+    /** progress points per tick (100 = normal speed), from the Efficiency enchantment */
+    protected abstract int speed();
     /** cheap check that there is something to do this tick */
     protected abstract boolean canWork(ServerLevel l);
     /** progress finished: produce results into pending */
@@ -92,14 +94,14 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
             sync = true;
         }
         if (can && be.burn > 0) {
-            be.progress++;
-            if (be.progress >= be.total()) {
+            be.progress += be.speed();
+            if (be.progress >= be.total() * 100) {
                 be.progress = 0;
                 be.finish(sl);
                 be.flush();
             }
             sync = true;
-        } else if (be.progress > 0) { be.progress = Math.max(0, be.progress - 2); sync = true; }
+        } else if (be.progress > 0) { be.progress = Math.max(0, be.progress - 200); sync = true; }
         if (sync) be.setChanged();
     }
 
@@ -165,6 +167,7 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
         public Hammer(BlockPos p, BlockState s) { super(ZaiaCrusher.HAMMER_BE.get(), p, s, 4); }
         @Override protected boolean sieve() { return false; }
         @Override protected int total() { return ZConfig.hammerTicks(); }
+        @Override protected int speed() { return Math.round(100 * (1f + 0.165f * items.get(1).getEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.BLOCK_EFFICIENCY))); }
         @Override protected Component getDefaultName() { return Component.translatable("block.zaiacrusher.auto_hammer"); }
 
         private Direction facing() { return getBlockState().getValue(ZAutoBlock.AutoHammer.FACING); }
@@ -196,13 +199,14 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
             boolean comp = ZAutoRecipes.isCompressedHammer(tool);
             ItemStack in = items.get(0);
             List<ItemStack> res;
+            int fort = tool.getEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.BLOCK_FORTUNE);
             if (!in.isEmpty() && ZAutoRecipes.hammerable(l, in, comp)) {
-                res = ZAutoRecipes.hammer(l, in, comp);
+                res = ZAutoRecipes.hammer(l, in, comp, fort);
                 in.shrink(1);
             } else {
                 BlockPos t = target(l);
                 if (t == null) return;
-                res = ZAutoRecipes.hammer(l, new ItemStack(l.getBlockState(t).getBlock()), comp);
+                res = ZAutoRecipes.hammer(l, new ItemStack(l.getBlockState(t).getBlock()), comp, fort);
                 l.destroyBlock(t, false);
             }
             pending.addAll(res);
@@ -226,6 +230,7 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
         public Sieve(BlockPos p, BlockState s) { super(ZaiaCrusher.SIEVE_BE.get(), p, s, 23); }
         @Override protected boolean sieve() { return true; }
         @Override protected int total() { return ZConfig.sieveTicks(); }
+        @Override protected int speed() { return Math.round(100 * (1f + 0.17f * items.get(1).getEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.BLOCK_EFFICIENCY))); }
         @Override protected Component getDefaultName() { return Component.translatable("block.zaiacrusher.auto_sieve"); }
 
         @Override

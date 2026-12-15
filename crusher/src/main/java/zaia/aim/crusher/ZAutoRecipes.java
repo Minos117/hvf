@@ -96,10 +96,15 @@ public final class ZAutoRecipes {
         return new LootContext.Builder(new LootParams.Builder(l).create(LootContextParamSets.EMPTY)).create(null);
     }
 
-    private static void roll(ServerLevel l, Recipe<?> r, List<ItemStack> out, LootContext c) {
+    private static void roll(ServerLevel l, Recipe<?> r, List<ItemStack> out, LootContext c, int fortune, boolean hammer) {
         Object res = field(r, "result"), amt = field(r, "resultAmount");
         if (!(res instanceof Item item) || !(amt instanceof NumberProvider np)) return;
         int n = np.getInt(c);
+        // Fortune, same rules as Ex Deorum: hammer = +1 item with 6%/3% per level, sieve = 30% per level to roll again
+        if (fortune > 0) {
+            if (hammer) { if (l.random.nextFloat() < (n == 0 ? 0.06f : 0.03f) * fortune) n++; }
+            else for (int i = 0; i < fortune; i++) if (l.random.nextFloat() < 0.3f) n += np.getInt(c);
+        }
         if (n <= 0) return;
         CompoundTag tag = null;
         Object t = field(r, "resultNbt");
@@ -114,16 +119,17 @@ public final class ZAutoRecipes {
     }
 
     /** what hammering one item gives (first matching recipe only, like Ex Deorum) */
-    public static List<ItemStack> hammer(ServerLevel l, ItemStack in, boolean compressed) {
+    public static List<ItemStack> hammer(ServerLevel l, ItemStack in, boolean compressed, int fortune) {
         List<ItemStack> out = new ArrayList<>();
         for (Recipe<?> r : all(l, hammerType(compressed))) {
-            if (matches(r, in)) { roll(l, r, out, ctx(l)); break; }
+            if (matches(r, in)) { roll(l, r, out, ctx(l), fortune, true); break; }
         }
         return out;
     }
 
     /** one sift: every sieve recipe for this input and mesh rolls separately */
     public static List<ItemStack> sift(ServerLevel l, ItemStack in, ItemStack mesh) {
+        int fortune = mesh.getEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.BLOCK_FORTUNE);
         List<ItemStack> out = new ArrayList<>();
         LootContext c = ctx(l);
         for (String t : new String[]{"sieve", "compressed_sieve"}) {
@@ -132,7 +138,7 @@ public final class ZAutoRecipes {
                 Object m = field(r, "mesh");
                 if (!(m instanceof Item mi) || !mesh.is(mi)) continue;
                 if (Boolean.TRUE.equals(field(r, "byHandOnly"))) continue;
-                roll(l, r, out, c);
+                roll(l, r, out, c, fortune, false);
             }
         }
         return out;

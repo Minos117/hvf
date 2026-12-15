@@ -17,8 +17,8 @@ public final class ZConfig {
                 .defineListAllowEmpty("blacklist", List.of(), o -> o instanceof String);
         FUELS = b.comment("Extra fuel items besides coal and charcoal (item ids). Each gives 8 crushes.")
                 .defineListAllowEmpty("extra_fuels", List.of(), o -> o instanceof String);
-        HAMMER_TICKS = b.comment("Auto Hammer: ticks per hit (Ex Deorum's electric hammer needs 200, this is 30% slower)").defineInRange("auto_hammer_ticks", 260, 20, 100000);
-        SIEVE_TICKS = b.comment("Auto Sieve: ticks per sift (Ex Deorum's electric sieve needs 100, this is 30% slower)").defineInRange("auto_sieve_ticks", 130, 20, 100000);
+        HAMMER_TICKS = b.comment("Auto Hammer: ticks per hit (Ex Deorum's electric hammer needs 100, this is 30% slower); Efficiency speeds it up").defineInRange("hammer_ticks", 130, 20, 100000);
+        SIEVE_TICKS = b.comment("Auto Sieve: ticks per sift (Ex Deorum's electric sieve needs 100, this is 30% slower); Efficiency speeds it up").defineInRange("sieve_ticks", 130, 20, 100000);
         COAL_TICKS = b.comment("Burn time of one coal or charcoal in the Auto Hammer / Auto Sieve").defineInRange("auto_coal_ticks", 1600, 20, 100000);
         SPEC = b.build();
     }

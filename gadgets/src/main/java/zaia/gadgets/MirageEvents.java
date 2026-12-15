@@ -9,12 +9,12 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/** Server side auto-fire: while held, swords shoot the nearest hostile mob within 10 blocks. */
+/** Offhand (shield slot) only: swords orbit the player and shoot the nearest hostile mob within 10 blocks. Main hand = melee + manual shot. */
 public final class MirageEvents {
     public static final int ORBIT = 6;
 
     public static boolean holding(Player p) {
-        return p.getMainHandItem().is(Reg.MIRAGE.get()) || p.getOffhandItem().is(Reg.MIRAGE.get());
+        return p.getOffhandItem().is(Reg.MIRAGE.get());
     }
 
     /** Orbit slot position relative to the player's feet (same formula the client uses to draw them). */
@@ -36,7 +36,7 @@ public final class MirageEvents {
             if (d < bd) { bd = d; best = t; }
         }
         if (best == null) return;
-        ItemStack st = p.getMainHandItem().is(Reg.MIRAGE.get()) ? p.getMainHandItem() : p.getOffhandItem();
+        ItemStack st = p.getOffhandItem();
         int slot = (p.tickCount / 8) % ORBIT;
         Vec3 from = p.position().add(MirageEvents.orbitPos(p.tickCount, slot));
         Vec3 dir = best.getBoundingBox().getCenter().subtract(from).normalize();
