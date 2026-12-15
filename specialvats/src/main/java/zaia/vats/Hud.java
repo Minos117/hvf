@@ -26,7 +26,7 @@ public final class Hud {
         Minecraft mc = Minecraft.getInstance();
         if (!survival(mc)) return;
         var id = e.getOverlay();
-        if (id == VanillaGuiOverlay.PLAYER_HEALTH.type()) e.setCanceled(true);
+        if (id == VanillaGuiOverlay.PLAYER_HEALTH.type() || id == VanillaGuiOverlay.EXPERIENCE_BAR.type() || id == VanillaGuiOverlay.EXPERIENCE_LEVEL.type()) e.setCanceled(true);
         else if (id == VanillaGuiOverlay.FOOD_LEVEL.type() && !(mc.player.getVehicle() instanceof LivingEntity)) e.setCanceled(true);
     }
 
@@ -54,24 +54,25 @@ public final class Hud {
     /** Fallout 4 style HUD: health and AP bottom left, compass with enemy dots on top. TACZ's own ammo HUD (bottom right) is left alone. */
     private static void fo4(GuiGraphics g, net.minecraft.client.gui.Font font, Minecraft mc, SpecialData d, int w, int h) {
         var pl = mc.player;
+        int bw = Math.max(40, Math.min(120, (w / 2 - 91 - 12 - 8 - 14) / 2));      // both bars must end left of the hotbar
         if (survival(mc)) {
             float hp = pl.getHealth(), max = Math.max(1f, pl.getMaxHealth()), abs = pl.getAbsorptionAmount();
             int x = 12, y = h - 30;
             int col = pl.hasEffect(MobEffects.WITHER) ? 0xFF8A7A7A : pl.hasEffect(MobEffects.POISON) ? 0xFF9AC02B : hp / max < 0.25f ? 0xFFFF5A4A : PIP;
             g.drawString(font, "HP " + (int) Math.ceil(hp) + " / " + (int) max + (abs > 0 ? " +" + (int) Math.ceil(abs) : ""), x, y - 10, col, true);
-            fbar(g, x, y, 120, 8, hp / max, col);
+            fbar(g, x, y, bw, 8, hp / max, col);
             if (!(pl.getVehicle() instanceof LivingEntity)) {
                 var fd = pl.getFoodData();
-                fbar(g, x, y + 13, 120, 3, fd.getFoodLevel() / 20f, pl.hasEffect(MobEffects.HUNGER) ? 0xFF9AC02B : PIPD);
+                fbar(g, x, y + 13, bw, 3, fd.getFoodLevel() / 20f, pl.hasEffect(MobEffects.HUNGER) ? 0xFF9AC02B : PIPD);
             }
         }
         if (d.locked) {
             float apMax = Math.max(1f, d.maxAp());
-            int x = 12 + 120 + 14, y = h - 30;
+            int x = 12 + bw + 14, y = h - 30;
             g.drawString(font, "AP " + (int) d.ap + " / " + (int) apMax, x, y - 10, PIP, true);
-            fbar(g, x, y, 100, 8, d.ap / apMax, PIP);
-            g.drawString(font, "LV " + d.level, x + 104, y - 10, PIPD, true);
-            if (d.level < SpecialData.MAX_LEVEL) fbar(g, x, y + 13, 100, 3, (float) d.xp / Math.max(1, d.xpNeed()), PIPD);
+            fbar(g, x, y, bw, 8, d.ap / apMax, PIP);
+            g.drawString(font, "LV " + d.level, x + bw - font.width("LV " + d.level), y - 10, PIPD, true);
+            if (d.level < SpecialData.MAX_LEVEL) fbar(g, x, y + 13, bw, 3, (float) d.xp / Math.max(1, d.xpNeed()), PIPD);
         }
         // compass: heading strip with the nearest hostile mobs as red marks
         int cw = 220, cx = w / 2 - cw / 2, cy = 8;
