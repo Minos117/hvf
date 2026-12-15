@@ -111,6 +111,28 @@ public final class Hud {
         g.fill(bx2, 30, bx2 + bw, 39, 0xFF3A1E1E);
         g.fill(bx2, 30, bx2 + (int) (bw * Math.min(1f, le.getHealth() / Math.max(1f, le.getMaxHealth()))), 39, 0xFFE0E8E8);
         g.drawCenteredString(font, String.format("%.0f / %.0f   %.0fm", le.getHealth(), le.getMaxHealth(), dist), w / 2, 41, 0x9FE8F0);
+        // virtual cursor: move the mouse over a body part to select it, click to queue the shot
+        var win = mc.getWindow();
+        double mx = mc.mouseHandler.xpos(), my = mc.mouseHandler.ypos();
+        if (Double.isNaN(ClientHooks.lastMx) || ClientHooks.curX < 0) { ClientHooks.curX = w / 2.0; ClientHooks.curY = h / 2.0; }
+        else {
+            double k = (double) w / win.getScreenWidth();
+            double dx = (mx - ClientHooks.lastMx) * k, dy = (my - ClientHooks.lastMy) * k;
+            ClientHooks.curMoved = Math.abs(dx) + Math.abs(dy) > 0.5;
+            ClientHooks.curX = Math.max(0, Math.min(w, ClientHooks.curX + dx));
+            ClientHooks.curY = Math.max(0, Math.min(h, ClientHooks.curY + dy));
+        }
+        ClientHooks.lastMx = mx; ClientHooks.lastMy = my;
+        if (ClientHooks.curMoved && !ClientHooks.firing) {
+            VatsPart near = null; double bd = 34 * 34;
+            for (VatsPart vp : VatsPart.values()) {
+                int[] sp = VatsRender.project(vp.point(le, mc.getFrameTime()), w, h);
+                if (sp == null) continue;
+                double dd = (sp[0] - ClientHooks.curX) * (sp[0] - ClientHooks.curX) + (sp[1] - ClientHooks.curY) * (sp[1] - ClientHooks.curY);
+                if (dd < bd) { bd = dd; near = vp; }
+            }
+            if (near != null && near != ClientHooks.lockPart) { ClientHooks.lockPart = near; ClientHooks.sound(Snd.LOCK.get(), 1.4f); }
+        }
         // hit chance floats on every body part
         for (VatsPart vp : VatsPart.values()) {
             int[] sp = VatsRender.project(vp.point(le, mc.getFrameTime()), w, h);
@@ -123,6 +145,8 @@ public final class Hud {
             g.drawCenteredString(font, t, sp[0], y + 2, on ? 0x000000 : 0xBFF4FA);
             if (on) g.drawCenteredString(font, Component.translatable(vp.key()), sp[0], y - 11, 0xFFE8C14A);
         }
+        int cx = (int) ClientHooks.curX, cy = (int) ClientHooks.curY;
+        g.fill(cx - 5, cy, cx + 6, cy + 1, 0xFFFFFFFF); g.fill(cx, cy - 5, cx + 1, cy + 6, 0xFFFFFFFF);
         g.drawCenteredString(font, Component.translatable("specialvats.cost.hud", d.vatsCost(ClientHooks.lockPart), Math.round(d.vatsDmg(ClientHooks.lockPart) * 100)), w / 2, h - 60, 0xFFE8C14A);
         g.drawCenteredString(font, Component.translatable("specialvats.hud.help"), w / 2, h - 48, 0x9AB8BC);
     }

@@ -74,6 +74,7 @@ public class Vats {
         boolean was = ACTIVE.remove(p.getUUID());
         was |= SEQ.remove(p.getUUID()) != null;
         SINCE.remove(p.getUUID());
+        if (was && TACZ && TaczHooks.holdsGun(p)) TaczHooks.unaim(p);
         if (was) Net.vatsEnd(p);
     }
 

@@ -13,6 +13,9 @@ public final class ClientHooks {
     public static final SpecialData data = new SpecialData();
     public static int lockTarget = -1;
     public static VatsPart lockPart = VatsPart.TORSO;
+    /** virtual mouse cursor in gui pixels (the real one stays captured by the game) */
+    public static double curX = -1, curY = -1, lastMx = Double.NaN, lastMy = Double.NaN;
+    public static boolean curMoved;
     /** in VATS selection (mobs slowed by the server) */
     public static boolean vats;
     /** the server is firing the queue */
@@ -47,6 +50,7 @@ public final class ClientHooks {
     public static void reset() {
         var mc = Minecraft.getInstance();
         if (mc.player != null && mc.getCameraEntity() != mc.player) mc.setCameraEntity(mc.player);
+        curX = -1; lastMx = Double.NaN;
         vats = false; firing = false; lockTarget = -1; queue.clear(); stepIdx = 0; stepTotal = 0;
     }
 

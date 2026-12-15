@@ -19,11 +19,14 @@ public class TaczHooks {
     /** fires the held gun through TACZ's own API (same call TACZ uses for player shots); returns the ShootResult name */
     public static String fire(ServerPlayer p, float pitch, float yaw) {
         IGunOperator op = IGunOperator.fromLivingEntity(p);
+        op.aim(true);            // scoped guns (snipers) shoot through their aiming system, so keep them aimed down sights
         String n = op.shoot(() -> pitch, () -> yaw).name();
         if (n.equals("NEED_BOLT")) op.bolt();
         else if (n.equals("NOT_DRAW")) op.draw(p::getMainHandItem);
         return n;
     }
+
+    public static void unaim(ServerPlayer p) { IGunOperator.fromLivingEntity(p).aim(false); }
 
     public static void reload(ServerPlayer p) { IGunOperator.fromLivingEntity(p).reload(); }
 
