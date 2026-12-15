@@ -61,11 +61,28 @@ public final class Hud {
         g.drawString(font, "Lv " + d.level, bx, by - 10, 0xFFFFFF, true);
 
         if (!ClientHooks.vats) return;
-        g.fill(0, 0, w, h, 0x2400C060);                       // green tint
+        // Fallout 4 look: cold blue-green tint with a dark vignette
+        g.fill(0, 0, w, h, 0x38306F78);
+        for (int i = 0; i < 28; i++) {
+            int a = (int) (0xA0 * (1 - i / 28f) * (1 - i / 28f)) << 24;
+            g.fill(i * 3, 0, i * 3 + 3, h, a); g.fill(w - i * 3 - 3, 0, w - i * 3, h, a);
+            g.fill(0, i * 3, w, i * 3 + 3, a); g.fill(0, h - i * 3 - 3, w, h - i * 3, a);
+        }
         if (ClientHooks.firing) { g.fill(0, 0, w, h / 12, 0xCC000000); g.fill(0, h - h / 12, w, h, 0xCC000000); }
 
+        // AP bar bottom left with the cost of the queue shown as a dark section
+        int apx = 14, apy = h - 28, apw = 150;
+        float apMax2 = Math.max(1f, d.maxAp());
+        g.drawString(font, "AP", apx, apy - 11, 0x9FE8F0, true);
+        g.fill(apx - 1, apy - 1, apx + apw + 1, apy + 9, 0xFF0A2428);
+        g.fill(apx, apy, apx + apw, apy + 8, 0xFF16383E);
+        int full = (int) (apw * Math.min(1f, d.ap / apMax2)), spend = (int) (apw * Math.min(1f, ClientHooks.queuedCost() / apMax2));
+        g.fill(apx, apy, apx + full, apy + 8, 0xFF7FE6F2);
+        if (spend > 0) g.fill(Math.max(apx, apx + full - spend), apy, apx + full, apy + 8, 0xFFE0A030);
+        g.drawString(font, (int) d.ap + " / " + (int) apMax2, apx + apw + 6, apy, 0x9FE8F0, true);
+
         g.fill(w / 2 - 50, 2, w / 2 + 50, 13, 0xAA000000);
-        g.drawCenteredString(font, "V.A.T.S.", w / 2, 4, 0x55FF55);
+        g.drawCenteredString(font, "V.A.T.S.", w / 2, 4, 0x9FE8F0);
         // queue on the left
         int qx = 8, qy = h / 2 - 40;
         g.drawString(font, Component.translatable("specialvats.hud.queue", ClientHooks.queue.size(), ClientHooks.queuedCost(), (int) d.ap), qx, qy - 12, 0xFFD35A, true);
@@ -87,20 +104,26 @@ public final class Hud {
         }
         if (!(mc.level.getEntity(ClientHooks.lockTarget) instanceof LivingEntity le)) return;
         double dist = mc.player.distanceTo(le);
+        // target name and health bar at the top
         g.drawCenteredString(font, le.getDisplayName(), w / 2, 18, 0xFFFFFF);
-        g.drawCenteredString(font, String.format("%.0f / %.0f   %.0fm", le.getHealth(), le.getMaxHealth(), dist), w / 2, 29, 0xFF6060);
-        VatsPart[] parts = VatsPart.values();
-        int cw = 58, x0 = w / 2 - cw * 2, y0 = h - 100;
-        for (int i = 0; i < parts.length; i++) {
-            VatsPart p = parts[i];
-            boolean on = p == ClientHooks.lockPart;
-            int x = x0 + i * cw;
-            g.fill(x, y0, x + cw - 4, y0 + 30, on ? 0xCC2B6B2B : 0x99000000);
-            if (on) g.renderOutline(x, y0, cw - 4, 30, 0xFF55FF55);
-            g.drawCenteredString(font, Component.translatable(p.key()), x + (cw - 4) / 2, y0 + 5, on ? 0xFFFFFF : 0xBBBBBB);
-            g.drawCenteredString(font, Math.round(d.vatsHit(p, dist) * 100) + "%", x + (cw - 4) / 2, y0 + 17, on ? 0x55FF55 : 0xAAAAAA);
+        int bw = 130, bx2 = w / 2 - bw / 2;
+        g.fill(bx2 - 1, 29, bx2 + bw + 1, 40, 0xFF0A2428);
+        g.fill(bx2, 30, bx2 + bw, 39, 0xFF3A1E1E);
+        g.fill(bx2, 30, bx2 + (int) (bw * Math.min(1f, le.getHealth() / Math.max(1f, le.getMaxHealth()))), 39, 0xFFE0E8E8);
+        g.drawCenteredString(font, String.format("%.0f / %.0f   %.0fm", le.getHealth(), le.getMaxHealth(), dist), w / 2, 41, 0x9FE8F0);
+        // hit chance floats on every body part
+        for (VatsPart vp : VatsPart.values()) {
+            int[] sp = VatsRender.project(vp.point(le, mc.getFrameTime()), w, h);
+            if (sp == null) continue;
+            boolean on = vp == ClientHooks.lockPart;
+            String t = Math.round(d.vatsHit(vp, dist) * 100) + "%";
+            int tw = font.width(t) + 8, x = sp[0] - tw / 2, y = sp[1] - 6;
+            g.fill(x - 1, y - 1, x + tw + 1, y + 12, on ? 0xFFFFFFFF : 0xFF0A2428);
+            g.fill(x, y, x + tw, y + 11, on ? 0xFFE8C14A : 0xCC12484F);
+            g.drawCenteredString(font, t, sp[0], y + 2, on ? 0x000000 : 0xBFF4FA);
+            if (on) g.drawCenteredString(font, Component.translatable(vp.key()), sp[0], y - 11, 0xFFE8C14A);
         }
-        g.drawCenteredString(font, Component.translatable("specialvats.cost.hud", d.vatsCost(ClientHooks.lockPart), Math.round(d.vatsDmg(ClientHooks.lockPart) * 100)), w / 2, y0 + 34, 0xFFD35A);
-        g.drawCenteredString(font, Component.translatable("specialvats.hud.help"), w / 2, y0 + 46, 0x9AA0A6);
+        g.drawCenteredString(font, Component.translatable("specialvats.cost.hud", d.vatsCost(ClientHooks.lockPart), Math.round(d.vatsDmg(ClientHooks.lockPart) * 100)), w / 2, h - 60, 0xFFE8C14A);
+        g.drawCenteredString(font, Component.translatable("specialvats.hud.help"), w / 2, h - 48, 0x9AB8BC);
     }
 }

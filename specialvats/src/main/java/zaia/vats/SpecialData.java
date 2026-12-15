@@ -90,9 +90,11 @@ public class SpecialData {
     public double vatsRange() { return 40 + 3.0 * (eff(Special.PERCEPTION) - 1) + 4.0 * rank(Perk.STEADY_AIM); }
 
     public float vatsHit(VatsPart part, double dist) {
-        float base = 0.75f + 0.04f * (eff(Special.PERCEPTION) - 1) + 0.05f * rank(Perk.SHARPSHOOTER);
-        float mod = switch (part) { case HEAD -> -0.20f; case TORSO -> 0.15f; case ARMS -> -0.05f; case LEGS -> 0f; };
-        return Mth.clamp(base + mod - 0.008f * (float) dist, 0.10f, 0.95f);
+        // like Fallout 4: point blank is nearly certain, the chance falls steadily with distance, the head is the hardest, the torso the easiest
+        float base = 0.88f + 0.02f * (eff(Special.PERCEPTION) - 1) + 0.05f * rank(Perk.SHARPSHOOTER);
+        float mod = switch (part) { case HEAD -> -0.22f; case TORSO -> 0.07f; case LARM, RARM -> -0.12f; case LLEG, RLEG -> -0.06f; };
+        float falloff = 0.014f * (float) Math.max(0, dist - 2);
+        return Mth.clamp(base + mod - falloff, 0.03f, 0.95f);
     }
 
     public int vatsCost(VatsPart part) {
@@ -104,8 +106,8 @@ public class SpecialData {
         return switch (part) {
             case HEAD -> 2.0f * (1f + 0.15f * rank(Perk.CRITICAL_EYE));
             case TORSO -> 1.25f;
-            case ARMS -> 0.75f;
-            case LEGS -> 0.6f;
+            case LARM, RARM -> 0.75f;
+            case LLEG, RLEG -> 0.6f;
         };
     }
 }

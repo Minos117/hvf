@@ -92,7 +92,7 @@ public class Vats {
         SEQ.put(p.getUUID(), new Seq(t.clone(), part.clone()));
     }
 
-    private static Vec3 aimPoint(LivingEntity t, VatsPart part) { return t.position().add(0, t.getBbHeight() * part.frac, 0); }
+    private static Vec3 aimPoint(LivingEntity t, VatsPart part) { return part.point(t, 1f); }
 
     private static float[] angles(ServerPlayer p, LivingEntity t, VatsPart part) {
         Vec3 d = aimPoint(t, part).subtract(p.getEyePosition());
@@ -178,8 +178,8 @@ public class Vats {
         VatsPart part = VatsPart.of(tag.getInt("vats_part"));
         e.setAmount(e.getAmount() * d.vatsDmg(part));
         switch (part) {
-            case LEGS -> e.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
-            case ARMS -> e.getEntity().addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0));
+            case LLEG, RLEG -> e.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
+            case LARM, RARM -> e.getEntity().addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0));
             default -> { }
         }
     }

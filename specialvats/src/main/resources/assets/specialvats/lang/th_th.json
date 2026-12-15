@@ -76,7 +76,7 @@
  "specialvats.part.arms": "แขน",
  "specialvats.part.legs": "ขา",
  "specialvats.cost.hud": "ใช้ AP %s ต่อนัด ดาเมจ x%s%%",
- "specialvats.hud.help": "ลูกกลิ้ง: เปลี่ยนส่วน   คลิก: เพิ่มนัด   คลิกขวา: ลบนัดล่าสุด   V: ย้ายเป้า   Enter: ยิง   Shift+V: ยกเลิก",
+ "specialvats.hud.help": "A/D: เปลี่ยนเป้า   W/S หรือลูกกลิ้ง: เปลี่ยนส่วน   คลิก: เพิ่มนัด   คลิกขวา: ลบนัดล่าสุด   Space/Enter: ยิง   Shift+V: ยกเลิก",
  "key.specialvats.perks": "เปิดหน้า perk",
  "key.specialvats.vats": "ล็อคเป้า VATS",
  "key.categories.specialvats": "SpecialVats",
@@ -87,5 +87,9 @@
  "specialvats.hud.queue": "คิว %s   AP %s / %s",
  "specialvats.hud.firing": "กำลังยิง...",
  "key.specialvats.confirm": "VATS ยิงตามคิว",
- "specialvats.reloading": "กำลังรีโหลด..."
+ "specialvats.reloading": "กำลังรีโหลด...",
+ "specialvats.part.larm": "แขนซ้าย",
+ "specialvats.part.rarm": "แขนขวา",
+ "specialvats.part.lleg": "ขาซ้าย",
+ "specialvats.part.rleg": "ขาขวา"
 }

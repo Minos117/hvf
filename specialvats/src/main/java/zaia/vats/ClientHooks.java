@@ -45,6 +45,8 @@ public final class ClientHooks {
     }
 
     public static void reset() {
+        var mc = Minecraft.getInstance();
+        if (mc.player != null && mc.getCameraEntity() != mc.player) mc.setCameraEntity(mc.player);
         vats = false; firing = false; lockTarget = -1; queue.clear(); stepIdx = 0; stepTotal = 0;
     }
 

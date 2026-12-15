@@ -76,7 +76,7 @@
  "specialvats.part.arms": "Arms",
  "specialvats.part.legs": "Legs",
  "specialvats.cost.hud": "AP cost %s per shot, damage x%s%%",
- "specialvats.hud.help": "Scroll: part   Click: add shot   Right-click: remove   V: next target   Enter: fire   Shift+V: cancel",
+ "specialvats.hud.help": "A/D: target   W/S or wheel: body part   Click: add shot   Right-click: remove   Space/Enter: fire   Shift+V: cancel",
  "key.specialvats.perks": "Open perks",
  "key.specialvats.vats": "VATS lock-on",
  "key.categories.specialvats": "SpecialVats",
@@ -87,5 +87,9 @@
  "specialvats.hud.queue": "Queue %s   AP %s / %s",
  "specialvats.hud.firing": "Firing...",
  "key.specialvats.confirm": "VATS fire queue",
- "specialvats.reloading": "Reloading..."
+ "specialvats.reloading": "Reloading...",
+ "specialvats.part.larm": "Left Arm",
+ "specialvats.part.rarm": "Right Arm",
+ "specialvats.part.lleg": "Left Leg",
+ "specialvats.part.rleg": "Right Leg"
 }

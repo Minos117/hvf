@@ -30,10 +30,41 @@ public final class ClientForge {
         if (!ClientHooks.vats) return;
         mc.options.keyAttack.setDown(false);
         mc.options.keyUse.setDown(false);
+        // Fallout 4 style navigation: A/D (or arrows) switch target, W/S (or the wheel) switch body part, Space fires the queue
+        boolean l = false, r = false, u = false, dn = false, jump = false;
+        while (mc.options.keyLeft.consumeClick()) l = true;
+        while (mc.options.keyRight.consumeClick()) r = true;
+        while (mc.options.keyUp.consumeClick()) u = true;
+        while (mc.options.keyDown.consumeClick()) dn = true;
+        while (mc.options.keyJump.consumeClick()) jump = true;
+        for (var k : new net.minecraft.client.KeyMapping[]{mc.options.keyLeft, mc.options.keyRight, mc.options.keyUp, mc.options.keyDown, mc.options.keyJump, mc.options.keyShift, mc.options.keySprint}) k.setDown(false);
+        if (!ClientHooks.firing) {
+            if (l) pickNext(mc, p, ClientHooks.data, true, -1);
+            if (r) pickNext(mc, p, ClientHooks.data, true, 1);
+            if (u) { ClientHooks.lockPart = VatsPart.of(ClientHooks.lockPart.ordinal() - 1); ClientHooks.sound(Snd.LOCK.get(), 1.4f); }
+            if (dn) { ClientHooks.lockPart = VatsPart.of(ClientHooks.lockPart.ordinal() + 1); ClientHooks.sound(Snd.LOCK.get(), 1.4f); }
+            if (jump) confirm(p);
+        }
+        bulletCam(mc, p);
         // forget dead targets
         ClientHooks.queue.removeIf(q -> !(mc.level.getEntity(q[0]) instanceof LivingEntity le) || !le.isAlive());
         if (ClientHooks.lockTarget >= 0 && !(mc.level.getEntity(ClientHooks.lockTarget) instanceof LivingEntity t && t.isAlive())) ClientHooks.lockTarget = -1;
-        if (ClientHooks.lockTarget < 0 && !ClientHooks.firing) pickNext(mc, p, ClientHooks.data, false);
+        if (ClientHooks.lockTarget < 0 && !ClientHooks.firing) pickNext(mc, p, ClientHooks.data, false, 1);
+    }
+
+    /** kill-cam: while the queue fires, the view rides the bullet for a moment, then returns to the player */
+    private static void bulletCam(Minecraft mc, LocalPlayer p) {
+        Entity cam = mc.getCameraEntity();
+        if (cam != null && cam != p) {
+            if (!cam.isAlive() || cam.isRemoved() || cam.tickCount > 30 || !ClientHooks.firing) mc.setCameraEntity(p);
+            return;
+        }
+        if (!ClientHooks.firing) return;
+        net.minecraft.world.entity.projectile.Projectile best = null;
+        for (var pr : mc.level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, p.getBoundingBox().inflate(6),
+                x -> x.getOwner() == p && x.tickCount <= 3 && x.isAlive()))
+            if (best == null || pr.getId() > best.getId()) best = pr;
+        if (best != null) mc.setCameraEntity(best);
     }
 
     /** camera swings to the target every rendered frame (smoothly) so it neither shakes nor snaps */
@@ -45,7 +76,7 @@ public final class ClientForge {
         if (p == null || mc.level == null || mc.screen != null || mc.isPaused()) return;
         if (!(mc.level.getEntity(ClientHooks.lockTarget) instanceof LivingEntity le) || !le.isAlive()) return;
         float pt = e.renderTickTime;
-        Vec3 aim = le.getPosition(pt).add(0, le.getBbHeight() * ClientHooks.lockPart.frac, 0);
+        Vec3 aim = ClientHooks.lockPart.point(le, pt);
         Vec3 d = aim.subtract(p.getEyePosition(pt));
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
@@ -107,7 +138,7 @@ public final class ClientForge {
         if (!d.locked) { p.displayClientMessage(Component.translatable("specialvats.why.locked"), true); return; }
         if (ClientHooks.vats) {
             if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) { Net.CH.sendToServer(new Net.VatsEnter(false)); ClientHooks.onEnd(); }
-            else pickNext(mc, p, d, true);
+            else pickNext(mc, p, d, true, 1);
             return;
         }
         ClientHooks.vats = true;
@@ -115,11 +146,11 @@ public final class ClientForge {
         ClientHooks.lockTarget = -1;
         Net.CH.sendToServer(new Net.VatsEnter(true));
         ClientHooks.sound(Snd.ENTER.get(), 1.0f);
-        pickNext(mc, p, d, false);
+        pickNext(mc, p, d, false, 1);
     }
 
     /** choose the target nearest to the crosshair (first), or the next one by angle (cycle) */
-    private static void pickNext(Minecraft mc, LocalPlayer p, SpecialData d, boolean cycle) {
+    private static void pickNext(Minecraft mc, LocalPlayer p, SpecialData d, boolean cycle, int dir) {
         double range = d.vatsRange();
         Entity cur = cycle ? mc.level.getEntity(ClientHooks.lockTarget) : null;
         double base = cur == null ? p.getYRot() : yawTo(p, cur);
@@ -127,7 +158,7 @@ public final class ClientForge {
         double nextDiff = 1e9, firstDiff = 1e9;
         for (LivingEntity le : mc.level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range), x -> x != p && x != cur && x.isAlive() && !(x instanceof Player))) {
             if (p.distanceTo(le) > range || !p.hasLineOfSight(le)) continue;
-            double diff = net.minecraft.util.Mth.wrapDegrees(yawTo(p, le) - base);
+            double diff = dir * net.minecraft.util.Mth.wrapDegrees(yawTo(p, le) - base);
             if (!cycle) { double a = Math.abs(diff); if (a < firstDiff) { firstDiff = a; first = le; } continue; }
             if (diff > 0 && diff < nextDiff) { nextDiff = diff; next = le; }
             if (diff < firstDiff) { firstDiff = diff; first = le; }

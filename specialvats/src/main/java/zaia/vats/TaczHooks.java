@@ -59,8 +59,8 @@ public class TaczHooks {
         VatsPart part = VatsPart.of(sh[1]);
         e.setBaseAmount(e.getBaseAmount() * d.vatsDmg(part));
         switch (part) {
-            case LEGS -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
-            case ARMS -> t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0));
+            case LLEG, RLEG -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
+            case LARM, RARM -> t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0));
             default -> { }
         }
     }
