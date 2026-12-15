@@ -15,7 +15,7 @@ enum Cat {
 
     private static boolean weapon(ItemStack s) {
         Item i = s.getItem();
-        return i instanceof SwordItem || i instanceof BowItem || i instanceof CrossbowItem || i instanceof TridentItem || tacz(s, "kinetic_gun");
+        return i instanceof SwordItem || i instanceof DiggerItem || i instanceof HoeItem || i instanceof ShearsItem || i instanceof FlintAndSteelItem || i instanceof FishingRodItem || i instanceof BowItem || i instanceof CrossbowItem || i instanceof TridentItem || tacz(s, "kinetic_gun");
     }
 
     private static boolean apparel(ItemStack s) { return s.getItem() instanceof ArmorItem || s.getItem() instanceof ShieldItem; }
