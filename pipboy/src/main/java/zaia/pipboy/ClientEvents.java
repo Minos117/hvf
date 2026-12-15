@@ -15,23 +15,42 @@ import net.minecraftforge.fml.common.Mod;
 /** Swaps the vanilla inventory and chest screens for the list views, and draws the carry weight. */
 @Mod.EventBusSubscriber(modid = "pipboy", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ClientEvents {
-    // ---- Fallout 4 key layout: only changes which key reaches which action while playing, nothing is written to options.txt ----
-    private static net.minecraftforge.client.settings.KeyMappingLookup lookup;
-    private static boolean lookupTried;
+    // ---- Fallout 4 key layout: read from the raw keyboard each tick, nothing is written to options.txt (remove the mod and the keys are the old ones) ----
+    private static boolean eWas, tabWas, hWas;
 
-    private static net.minecraftforge.client.settings.KeyMappingLookup lookup() {
-        if (!lookupTried) {
-            lookupTried = true;
-            try {
-                for (var f : net.minecraft.client.KeyMapping.class.getDeclaredFields()) {
-                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) && f.getType() == net.minecraftforge.client.settings.KeyMappingLookup.class) {
-                        f.setAccessible(true);
-                        lookup = (net.minecraftforge.client.settings.KeyMappingLookup) f.get(null);
-                    }
-                }
-            } catch (Throwable t) { lookup = null; }
+    @SubscribeEvent
+    public static void fo4Keys(net.minecraftforge.event.TickEvent.ClientTickEvent ev) {
+        if (ev.phase != net.minecraftforge.event.TickEvent.Phase.START) return;
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options == null || !PipConfig.FO4_KEYS.get()) return;
+        long w = mc.getWindow().getWindow();
+        boolean e = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 69), tab = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 258), h = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 72);
+        var o = mc.options;
+        if (mc.screen != null) { eWas = e; tabWas = tab; hWas = h; return; }
+        // Tab = Pip-Boy (the old E and the player list are switched off)
+        if (o.keyInventory.isDefault()) {
+            while (o.keyInventory.consumeClick()) { }
+            if (tab && !tabWas && !mc.player.isSpectator()) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
         }
-        return lookup;
+        if (o.keyPlayerList.isDefault()) { while (o.keyPlayerList.consumeClick()) { } o.keyPlayerList.setDown(false); }
+        // E = activate / use (right click no longer uses)
+        if (o.keyUse.isDefault()) {
+            while (o.keyUse.consumeClick()) { }
+            o.keyUse.setDown(e);
+            if (e && !eWas) net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(1));
+        }
+        // Shift = sprint, Ctrl = sneak
+        if (o.keySprint.isDefault() && o.keyShift.isDefault()) {
+            o.keyShift.setDown(com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 341));
+            o.keySprint.setDown(com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 340));
+        }
+        // F opens favourites, so swap-hands moves to H
+        if (o.keySwapOffhand.isDefault()) {
+            while (o.keySwapOffhand.consumeClick()) { }
+            if (h && !hWas && !mc.player.isSpectator() && mc.getConnection() != null)
+                mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundPlayerActionPacket(net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND, net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.DOWN));
+        }
+        eWas = e; tabWas = tab; hWas = h;
     }
 
     @SubscribeEvent
