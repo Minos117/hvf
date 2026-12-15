@@ -43,6 +43,6 @@ public final class ClientEvents {
         GuiGraphics g = e.getGuiGraphics();
         double cur = Weights.total(mc.player.getInventory()), max = Ui.maxWeight();
         String t = "WG " + Math.round(cur) + "/" + Math.round(max);
-        g.drawString(mc.font, t, 6, g.guiHeight() - 12, cur > max ? Ui.RED : Ui.G, true);
+        g.drawString(mc.font, t, 12, g.guiHeight() - 56, cur > max ? Ui.RED : Ui.G, true);
     }
 }

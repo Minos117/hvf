@@ -37,28 +37,76 @@ public final class Hud {
         g.drawCenteredString(font, text, x + w / 2, y + 1, 0xFFFFFF);
     }
 
+    private static final int PIP = 0xFF3CF06A, PIPD = 0xFF1F9A40, FRAME = 0xFF0A2410;
+
+    private static void fbar(GuiGraphics g, int x, int y, int w, int hh, float frac, int col) {
+        g.fill(x - 1, y - 1, x + w + 1, y + hh + 1, FRAME);
+        g.renderOutline(x - 1, y - 1, w + 2, hh + 2, PIPD);
+        g.fill(x, y, x + w, y + hh, 0xFF06150A);
+        g.fill(x, y, x + (int) (w * Math.min(1f, Math.max(0f, frac))), y + hh, col);
+    }
+
+    private static String dir(float yaw) {
+        String[] n = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
+        return n[Math.floorMod(Math.round(yaw / 45f), 8)];
+    }
+
+    /** Fallout 4 style HUD: health and AP bottom left, compass with enemy dots on top. TACZ's own ammo HUD (bottom right) is left alone. */
+    private static void fo4(GuiGraphics g, net.minecraft.client.gui.Font font, Minecraft mc, SpecialData d, int w, int h) {
+        var pl = mc.player;
+        if (survival(mc)) {
+            float hp = pl.getHealth(), max = Math.max(1f, pl.getMaxHealth()), abs = pl.getAbsorptionAmount();
+            int x = 12, y = h - 30;
+            int col = pl.hasEffect(MobEffects.WITHER) ? 0xFF8A7A7A : pl.hasEffect(MobEffects.POISON) ? 0xFF9AC02B : hp / max < 0.25f ? 0xFFFF5A4A : PIP;
+            g.drawString(font, "HP " + (int) Math.ceil(hp) + " / " + (int) max + (abs > 0 ? " +" + (int) Math.ceil(abs) : ""), x, y - 10, col, true);
+            fbar(g, x, y, 120, 8, hp / max, col);
+            if (!(pl.getVehicle() instanceof LivingEntity)) {
+                var fd = pl.getFoodData();
+                fbar(g, x, y + 13, 120, 3, fd.getFoodLevel() / 20f, pl.hasEffect(MobEffects.HUNGER) ? 0xFF9AC02B : PIPD);
+            }
+        }
+        if (d.locked) {
+            float apMax = Math.max(1f, d.maxAp());
+            int x = 12 + 120 + 14, y = h - 30;
+            g.drawString(font, "AP " + (int) d.ap + " / " + (int) apMax, x, y - 10, PIP, true);
+            fbar(g, x, y, 100, 8, d.ap / apMax, PIP);
+            g.drawString(font, "LV " + d.level, x + 104, y - 10, PIPD, true);
+            if (d.level < SpecialData.MAX_LEVEL) fbar(g, x, y + 13, 100, 3, (float) d.xp / Math.max(1, d.xpNeed()), PIPD);
+        }
+        // compass: heading strip with the nearest hostile mobs as red marks
+        int cw = 220, cx = w / 2 - cw / 2, cy = 8;
+        g.fill(cx, cy, cx + cw, cy + 13, 0x88000000);
+        g.fill(cx, cy + 13, cx + cw, cy + 14, PIPD);
+        float yaw = net.minecraft.util.Mth.wrapDegrees(pl.getYRot());
+        for (int a = -90; a <= 90; a += 15) {
+            float ang = Math.round(yaw / 15f) * 15f + a;
+            int px = (int) (w / 2 + (ang - yaw) * (cw / 180f));
+            if (px < cx + 2 || px > cx + cw - 2) continue;
+            boolean card = Math.floorMod(Math.round(ang), 45) == 0;
+            if (card) g.drawCenteredString(font, dir(ang), px, cy + 3, PIP);
+            else g.fill(px, cy + 8, px + 1, cy + 12, PIPD);
+        }
+        g.fill(w / 2, cy + 14, w / 2 + 1, cy + 18, PIP);
+        if (mc.level != null) {
+            for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, pl.getBoundingBox().inflate(40), x -> x instanceof net.minecraft.world.entity.monster.Enemy && x.isAlive())) {
+                double dx = e.getX() - pl.getX(), dz = e.getZ() - pl.getZ();
+                float bearing = (float) Math.toDegrees(Math.atan2(-dx, dz));
+                float rel = net.minecraft.util.Mth.wrapDegrees(bearing - yaw);
+                if (Math.abs(rel) > 90) continue;
+                int px = (int) (w / 2 + rel * (cw / 180f));
+                g.fill(px - 1, cy + 14, px + 2, cy + 17, 0xFFFF5A4A);
+            }
+        }
+    }
+
     public static void render(ForgeGui gui, GuiGraphics g, float pt, int w, int h) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
         var font = mc.font;
-        if (survival(mc)) {
-            var pl = mc.player;
-            float hp = pl.getHealth(), max = Math.max(1f, pl.getMaxHealth()), abs = pl.getAbsorptionAmount();
-            int col = pl.hasEffect(MobEffects.WITHER) ? 0xFF4A3B3B : pl.hasEffect(MobEffects.POISON) ? 0xFF8A9A2B : 0xFFD83A3A;
-            bar(g, font, w / 2 - 91, h - 54, 81, hp / max, col,
-                    (int) Math.ceil(hp) + " / " + (int) max + (abs > 0 ? " +" + (int) Math.ceil(abs) : ""));
-            if (!(pl.getVehicle() instanceof LivingEntity)) {
-                var fd = pl.getFoodData();
-                bar(g, font, w / 2 + 10, h - 54, 81, fd.getFoodLevel() / 20f, pl.hasEffect(MobEffects.HUNGER) ? 0xFF6E8B3D : 0xFFD88A2B, fd.getFoodLevel() + " / 20");
-            }
-        }
         SpecialData d = ClientHooks.data;
+        fo4(g, font, mc, d, w, h);
         if (!d.locked) return;
-        // AP bar right above the food bar (all bars sit above the XP bar / level number), level just over it
-        int bx = w / 2 + 10, by = h - 67;
         float apMax = Math.max(1f, d.maxAp());
-        bar(g, font, bx, by, 81, d.ap / apMax, 0xFF3FA3E0, "AP " + (int) d.ap + " / " + (int) apMax);
-        g.drawString(font, "Lv " + d.level, bx, by - 10, 0xFFFFFF, true);
 
         if (!ClientHooks.vats) return;
         // Fallout 4 look: cold blue-green tint with a dark vignette
