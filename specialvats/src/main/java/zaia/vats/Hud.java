@@ -26,7 +26,7 @@ public final class Hud {
         Minecraft mc = Minecraft.getInstance();
         if (!survival(mc)) return;
         var id = e.getOverlay();
-        if (id == VanillaGuiOverlay.PLAYER_HEALTH.type() || id == VanillaGuiOverlay.EXPERIENCE_BAR.type() || id == VanillaGuiOverlay.EXPERIENCE_LEVEL.type()) e.setCanceled(true);
+        if (id == VanillaGuiOverlay.PLAYER_HEALTH.type() || id == VanillaGuiOverlay.EXPERIENCE_BAR.type()) e.setCanceled(true);
         else if (id == VanillaGuiOverlay.FOOD_LEVEL.type() && !(mc.player.getVehicle() instanceof LivingEntity)) e.setCanceled(true);
     }
 
