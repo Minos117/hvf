@@ -76,7 +76,7 @@
  "specialvats.part.arms": "แขน",
  "specialvats.part.legs": "ขา",
  "specialvats.cost.hud": "ใช้ AP %s ต่อนัด ดาเมจ x%s%%",
- "specialvats.hud.help": "A/D: เปลี่ยนเป้า   W/S หรือลูกกลิ้ง: เปลี่ยนส่วน   คลิก: เพิ่มนัด   คลิกขวา: ลบนัดล่าสุด   Space/Enter: ยิง   Shift+V: ยกเลิก",
+ "specialvats.hud.help": "เมาส์: ชี้เลือกส่วน   A/D: เปลี่ยนเป้า   W/S: เปลี่ยนส่วน   คลิก: เพิ่มนัด   คลิกขวา: ลบนัดล่าสุด   Space/Enter: ยิง   Shift+V: ยกเลิก",
  "key.specialvats.perks": "เปิดหน้า perk",
  "key.specialvats.vats": "ล็อคเป้า VATS",
  "key.categories.specialvats": "SpecialVats",

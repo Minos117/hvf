@@ -76,7 +76,7 @@
  "specialvats.part.arms": "Arms",
  "specialvats.part.legs": "Legs",
  "specialvats.cost.hud": "AP cost %s per shot, damage x%s%%",
- "specialvats.hud.help": "A/D: target   W/S or wheel: body part   Click: add shot   Right-click: remove   Space/Enter: fire   Shift+V: cancel",
+ "specialvats.hud.help": "Mouse: pick part   A/D: target   W/S or wheel: part   Click: add shot   Right-click: remove   Space/Enter: fire   Shift+V: cancel",
  "key.specialvats.perks": "Open perks",
  "key.specialvats.vats": "VATS lock-on",
  "key.categories.specialvats": "SpecialVats",
