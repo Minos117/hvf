@@ -3,20 +3,21 @@
   "pipe": "zaiacrusher:block/pipe",
   "ext": "zaiacrusher:block/pipe_ext",
   "pull": "zaiacrusher:block/pipe_pull",
+  "push": "zaiacrusher:block/pipe_push",
   "off": "zaiacrusher:block/pipe_off",
-  "particle": "#pipe"
+  "particle": "zaiacrusher:block/pipe"
  },
  "elements": [
   {
    "from": [
-    5,
-    5,
-    3
+    6,
+    6,
+    5
    ],
    "to": [
-    11,
-    11,
-    4
+    10,
+    10,
+    6
    ],
    "faces": {
     "north": {

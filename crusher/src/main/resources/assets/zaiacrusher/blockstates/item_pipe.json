@@ -15,6 +15,14 @@
   },
   {
    "when": {
+    "north": "push"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_push"
+   }
+  },
+  {
+   "when": {
     "north": "pull"
    },
    "apply": {
@@ -35,6 +43,15 @@
    },
    "apply": {
     "model": "zaiacrusher:block/pipe_arm",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "east": "push"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_push",
     "y": 90
    }
   },
@@ -67,6 +84,15 @@
   },
   {
    "when": {
+    "south": "push"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_push",
+    "y": 180
+   }
+  },
+  {
+   "when": {
     "south": "pull"
    },
    "apply": {
@@ -89,6 +115,15 @@
    },
    "apply": {
     "model": "zaiacrusher:block/pipe_arm",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "west": "push"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_push",
     "y": 270
    }
   },
@@ -121,6 +156,15 @@
   },
   {
    "when": {
+    "up": "push"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_push",
+    "x": 270
+   }
+  },
+  {
+   "when": {
     "up": "pull"
    },
    "apply": {
@@ -143,6 +187,15 @@
    },
    "apply": {
     "model": "zaiacrusher:block/pipe_arm",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "down": "push"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_push",
     "x": 90
    }
   },

@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="zaiacrusher"
-version="1.7.0"
+version="1.7.1"
 displayName="ZAIA Ore Crusher"
 description='''Charcoal-powered crusher: Ex Deorum ore chunk to raw ore x2, with Fortune.'''
 [[dependencies.zaiacrusher]]

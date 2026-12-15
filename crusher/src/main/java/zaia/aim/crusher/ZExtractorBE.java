@@ -127,7 +127,7 @@ public class ZExtractorBE extends BlockEntity implements MenuProvider {
             int dist = seen.get(p);
             for (Direction d : Direction.values()) {
                 ZPipeMode m = bs.getValue(ZPipeBlock.SIDE[d.get3DDataValue()]);
-                if (m != ZPipeMode.CONN) continue;
+                if (m != ZPipeMode.CONN && m != ZPipeMode.PUSH) continue;
                 BlockPos n = p.relative(d);
                 if (l.getBlockState(n).getBlock() instanceof ZPipeBlock) {
                     if (!seen.containsKey(n)) { seen.put(n, dist + 1); q.add(n); }

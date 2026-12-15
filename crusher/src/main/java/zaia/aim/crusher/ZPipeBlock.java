@@ -24,15 +24,15 @@ import java.util.Map;
 /** Item pipe: connects to neighbouring pipes and inventories. Sides are set with the Pipe Wrench. */
 public class ZPipeBlock extends Block {
     public static final EnumProperty<ZPipeMode>[] SIDE = sides();
-    private static final VoxelShape CORE = Block.box(4, 4, 4, 12, 12, 12);
+    private static final VoxelShape CORE = Block.box(5, 5, 5, 11, 11, 11);
     private static final VoxelShape[] ARM = new VoxelShape[6];
     static {
-        ARM[Direction.NORTH.get3DDataValue()] = Block.box(5, 5, 0, 11, 11, 4);
-        ARM[Direction.SOUTH.get3DDataValue()] = Block.box(5, 5, 12, 11, 11, 16);
-        ARM[Direction.WEST.get3DDataValue()] = Block.box(0, 5, 5, 4, 11, 11);
-        ARM[Direction.EAST.get3DDataValue()] = Block.box(12, 5, 5, 16, 11, 11);
-        ARM[Direction.DOWN.get3DDataValue()] = Block.box(5, 0, 5, 11, 4, 11);
-        ARM[Direction.UP.get3DDataValue()] = Block.box(5, 12, 5, 11, 16, 11);
+        ARM[Direction.NORTH.get3DDataValue()] = Block.box(5, 5, 0, 11, 11, 5);
+        ARM[Direction.SOUTH.get3DDataValue()] = Block.box(5, 5, 11, 11, 11, 16);
+        ARM[Direction.WEST.get3DDataValue()] = Block.box(0, 5, 5, 5, 11, 11);
+        ARM[Direction.EAST.get3DDataValue()] = Block.box(11, 5, 5, 16, 11, 11);
+        ARM[Direction.DOWN.get3DDataValue()] = Block.box(5, 0, 5, 11, 5, 11);
+        ARM[Direction.UP.get3DDataValue()] = Block.box(5, 11, 5, 11, 16, 11);
     }
     private final Map<BlockState, VoxelShape> shapes = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -51,7 +51,7 @@ public class ZPipeBlock extends Block {
     }
 
     /** what a freshly connected inventory side starts as: plain pipes deliver, extractors pull */
-    protected ZPipeMode inventoryDefault() { return ZPipeMode.CONN; }
+    protected ZPipeMode inventoryDefault() { return ZPipeMode.PUSH; }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
@@ -68,7 +68,7 @@ public class ZPipeBlock extends Block {
         BlockPos np = pos.relative(dir);
         BlockState ns = l.getBlockState(np);
         if (ns.getBlock() instanceof ZPipeBlock) return ns.getValue(SIDE[dir.getOpposite().get3DDataValue()]) == ZPipeMode.OFF ? ZPipeMode.NONE : ZPipeMode.CONN;
-        if (hasInventory(l, np, dir.getOpposite())) return cur == ZPipeMode.CONN || cur == ZPipeMode.PULL ? cur : inventoryDefault();
+        if (hasInventory(l, np, dir.getOpposite())) return cur == ZPipeMode.PUSH || cur == ZPipeMode.PULL ? cur : inventoryDefault();
         return ZPipeMode.NONE;
     }
 
@@ -109,13 +109,7 @@ public class ZPipeBlock extends Block {
     public BlockState cycle(BlockState s, LevelAccessor l, BlockPos pos, Direction dir) {
         EnumProperty<ZPipeMode> p = SIDE[dir.get3DDataValue()];
         ZPipeMode cur = s.getValue(p);
-        ZPipeMode next = switch (cur) {
-            case OFF -> ZPipeMode.NONE;                       // recompute below
-            case PULL -> ZPipeMode.CONN;
-            case CONN -> hasInventory(l, pos.relative(dir), dir.getOpposite()) && canPull() ? ZPipeMode.OFF : ZPipeMode.OFF;
-            default -> ZPipeMode.OFF;
-        };
-        if (cur == ZPipeMode.OFF) next = computeSide(l, pos, dir, ZPipeMode.NONE);
+        ZPipeMode next = cur == ZPipeMode.OFF ? computeSide(l, pos, dir, ZPipeMode.NONE) : ZPipeMode.OFF;
         return s.setValue(p, next);
     }
 
@@ -132,7 +126,7 @@ public class ZPipeBlock extends Block {
             boolean inv = hasInventory(l, pos.relative(dir), dir.getOpposite());
             ZPipeMode cur = s.getValue(p);
             if (!inv) return super.cycle(s, l, pos, dir);
-            return s.setValue(p, switch (cur) { case PULL -> ZPipeMode.CONN; case CONN -> ZPipeMode.OFF; default -> ZPipeMode.PULL; });
+            return s.setValue(p, switch (cur) { case PULL -> ZPipeMode.PUSH; case PUSH -> ZPipeMode.OFF; default -> ZPipeMode.PULL; });
         }
 
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState s) { return new ZExtractorBE(pos, s); }
