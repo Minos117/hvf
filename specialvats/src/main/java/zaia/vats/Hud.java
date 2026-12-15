@@ -116,7 +116,6 @@ public final class Hud {
             g.fill(dpx - 2, cy + 16, dpx + 3, cy + 18, 0xFFFFD84A);
             g.drawCenteredString(font, nav.name + "  " + (int) Math.hypot(dx, dz) + " m", w / 2, cy + 24, 0xFFFFD84A);
         }
-        zaia.pipboy.MapHud.draw(g, font, mc, w, h);
     }
 
     public static void render(ForgeGui gui, GuiGraphics g, float pt, int w, int h) {
