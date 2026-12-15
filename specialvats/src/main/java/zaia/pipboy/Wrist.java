@@ -22,9 +22,11 @@ import net.minecraftforge.fml.common.Mod;
 public final class Wrist {
     private static float p;
     private static long last = System.nanoTime();
-    private static final ItemStack STACK = new ItemStack(PipBoy.PIP_BOY.get());
+    private static ItemStack stack;
 
     private Wrist() { }
+
+    private static ItemStack stack() { if (stack == null) stack = new ItemStack(PipBoy.PIP_BOY.get()); return stack; }
 
     /** which arm carries the Pip-Boy, null while undecided */
     public static HumanoidArm arm() {
@@ -51,7 +53,7 @@ public final class Wrist {
         ps.translate((right ? -1f : 1f) / 16f, 7.5f / 16f, 0);
         ps.mulPose(Axis.ZP.rotationDegrees(right ? 90f : -90f));
         ps.scale(0.55f, 0.55f, 0.55f);
-        mc.getItemRenderer().renderStatic(STACK, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, ps, buf, mc.level, 0);
+        mc.getItemRenderer().renderStatic(stack(), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, ps, buf, mc.level, 0);
         ps.popPose();
     }
 
