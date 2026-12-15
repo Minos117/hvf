@@ -8,9 +8,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 @Mod("zaiagadgets")
 public class ZaiaGadgets {
     public ZaiaGadgets() {
-        Net.init();
         MinecraftForge.EVENT_BUS.register(new MirageEvents());
-        MinecraftForge.EVENT_BUS.register(new Locator());
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         Reg.ITEMS.register(bus);
         Reg.ENTITIES.register(bus);

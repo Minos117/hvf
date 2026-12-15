@@ -20,7 +20,25 @@ public final class Net {
 
     public static void init() {
         CH.registerMessage(0, Weight.class, Weight::enc, Weight::dec, Weight::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(1, Find.class, (m, b) -> { b.writeVarInt(m.kind()); b.writeUtf(m.id(), 256); },
+            b -> new Find(b.readVarInt(), b.readUtf(256)),
+            (m, c) -> { c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null) Finder.search(p, m.kind(), m.id()); }); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(2, Result.class, (m, b) -> { b.writeVarInt(m.kind()); b.writeUtf(m.id(), 256); b.writeVarInt(m.code()); b.writeInt(m.x()); b.writeInt(m.z()); b.writeUtf(m.dim(), 256); },
+            b -> new Result(b.readVarInt(), b.readUtf(256), b.readVarInt(), b.readInt(), b.readInt(), b.readUtf(256)),
+            (m, c) -> { c.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> () -> FindClient.onResult(m.kind(), m.id(), m.code(), m.x(), m.z(), m.dim()))); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(3, Structs.class, (m, b) -> { b.writeVarInt(m.ids().size()); for (String i : m.ids()) b.writeUtf(i, 256); },
+            b -> { int n = Math.min(b.readVarInt(), 4096); java.util.List<String> l = new java.util.ArrayList<>(); for (int i = 0; i < n; i++) l.add(b.readUtf(256)); return new Structs(l); },
+            (m, c) -> { c.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> () -> FindClient.structs = m.ids())); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
+
+    public static void toClient(ServerPlayer p, Object msg) { CH.send(PacketDistributor.PLAYER.with(() -> p), msg); }
+
+    public record Find(int kind, String id) {}
+    public record Result(int kind, String id, int code, int x, int z, String dim) {}
+    public record Structs(java.util.List<String> ids) {}
 
     public static void send(ServerPlayer p, float cur, float max) {
         CH.send(PacketDistributor.PLAYER.with(() -> p), new Weight(cur, max));

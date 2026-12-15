@@ -3,9 +3,9 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="zaiagadgets"
-version="1.0.7"
+version="1.0.8"
 displayName="ZAIA Gadgets"
-description='''iDroid location scanner and Mirage Edge sword. Needs no other mod.'''
+description='''Mirage Edge sword. Needs no other mod.'''
 [[dependencies.zaiagadgets]]
 modId="forge"
 mandatory=true

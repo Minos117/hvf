@@ -48,6 +48,7 @@ public class PipMapScreen extends Screen {
         List<Marks.Mk> l = Marks.here();
         switch (key) {
             case 258 -> onClose();
+            case 70 -> minecraft.setScreen(new FindScreen());
             case 67 -> minecraft.setScreen(new PipInventoryScreen());
             case 265 -> panZ -= 16 * sc();
             case 264 -> panZ += 16 * sc();
@@ -129,8 +130,8 @@ public class PipMapScreen extends Screen {
         var hover = near(mx, my);
         if (hover != null) g.renderTooltip(font, Component.literal(hover.name + "  " + hover.x + ", " + hover.z), mx, my);
         Ui.line(g, px + 4, py + ph - 19, px + pw - 4);
-        String hint = "Click mark  Enter go  X del  M here  Q/E zoom  arrows pan  C next  Tab close";
-        if (font.width(hint) > pw - 16) hint = "Click mark  Enter go  X del  Q/E zoom  C next  Tab close";
+        String hint = "Enter go  X del  M here  F find place  Q/E zoom  arrows pan  C next  Tab close";
+        if (font.width(hint) > pw - 16) hint = "Enter go  X del  F find  Q/E zoom  C next  Tab close";
         g.drawString(font, hint, px + 8, py + ph - 14, Ui.DIM, false);
         Ui.end(g, a, px, py, pw, ph);
     }

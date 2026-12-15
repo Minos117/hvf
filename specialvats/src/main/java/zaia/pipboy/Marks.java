@@ -66,6 +66,17 @@ public final class Marks {
         return m;
     }
 
+    public static Mk addNamed(String dim, int x, int z, String name) {
+        load();
+        ALL.removeIf(m -> m.dim.equals(dim) && m.name.equals(name));
+        Mk m = new Mk(dim, x, z, name);
+        ALL.add(m);
+        save();
+        return m;
+    }
+
+    public static void navigateTo(Mk m) { active = m; }
+
     public static void remove(Mk m) {
         ALL.remove(m);
         if (active == m) active = null;

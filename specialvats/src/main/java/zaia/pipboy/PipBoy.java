@@ -57,6 +57,7 @@ public class PipBoy {
         ITEMS.register(bus);
         bus.addListener(PipBoy::tab);
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new Finder());
     }
 
     /** once a second: tell the player how much they carry; too heavy means slow */
