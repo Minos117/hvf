@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="pipboy"
-version="0.1.3"
+version="0.1.4"
 displayName="PipBoy"
 description='''Fallout 4 style Pip-Boy: carry weight, list inventory, container list view and a STAT page.'''
 [[dependencies.pipboy]]

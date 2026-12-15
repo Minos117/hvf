@@ -41,9 +41,15 @@ public final class ClientEvents {
         try { open.run(); } finally { bypass = false; }
     }
 
+    /** the 9 slot hotbar is hidden: everything is in the Pip-Boy list (number keys and the wheel still pick the held item) */
+    @SubscribeEvent
+    public static void noHotbar(RenderGuiOverlayEvent.Pre e) {
+        if (PipConfig.HIDE_HOTBAR.get() && e.getOverlay() == VanillaGuiOverlay.HOTBAR.type()) e.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void hud(RenderGuiOverlayEvent.Post e) {
-        if (e.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) return;
+        if (e.getOverlay() != VanillaGuiOverlay.CROSSHAIR.type()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.player.isCreative() || mc.player.isSpectator()) return;
         GuiGraphics g = e.getGuiGraphics();
