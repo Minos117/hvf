@@ -60,30 +60,6 @@ public final class ClientEvents {
                 && mc.options.keySwapOffhand.isDefault() && !mc.player.isSpectator()) mc.setScreen(new FavScreen(null, null));
     }
 
-    @SubscribeEvent
-    public static void fo4Keys(net.minecraftforge.event.TickEvent.ClientTickEvent e) {
-        if (e.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
-        var mc = Minecraft.getInstance();
-        var lk = lookup();
-        if (lk == null || mc.options == null) return;
-        var o = mc.options;
-        if (!PipConfig.FO4_KEYS.get()) return;
-        // Tab = Pip-Boy, E = activate, Shift = sprint, Ctrl = sneak; a key the player rebound by hand is left alone
-        Object[][] map = {
-            {o.keyInventory, com.mojang.blaze3d.platform.InputConstants.KEY_TAB},
-            {o.keyUse, com.mojang.blaze3d.platform.InputConstants.KEY_E},
-            {o.keySprint, com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT},
-            {o.keyShift, com.mojang.blaze3d.platform.InputConstants.KEY_LCONTROL},
-            {o.keySwapOffhand, com.mojang.blaze3d.platform.InputConstants.KEY_H}};      // F now opens the favourites menu
-        for (Object[] m : map) {
-            var km = (net.minecraft.client.KeyMapping) m[0];
-            var to = com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate((Integer) m[1]);
-            if (!km.isDefault() || lk.getAll(to).contains(km)) continue;
-            lk.remove(km);
-            if (km == o.keyInventory) lk.remove(o.keyPlayerList);      // Tab no longer shows the player list
-            lk.put(to, km);
-        }
-    }
 
     /** true only in a private single player world: opening a LAN world or joining a server never pauses */
     static boolean solo() {
@@ -132,5 +108,41 @@ public final class ClientEvents {
         double cur = Weights.total(mc.player.getInventory()), max = Ui.maxWeight();
         String t = "WG " + Math.round(cur) + "/" + Math.round(max);
         g.drawString(mc.font, t, 12, g.guiHeight() - 56, cur > max ? Ui.RED : Ui.G, true);
+    }
+
+    /** "[E] Open Chest" prompt under the crosshair, like Fallout 4 */
+    @SubscribeEvent
+    public static void prompt(RenderGuiOverlayEvent.Post e) {
+        if (e.getOverlay() != VanillaGuiOverlay.CROSSHAIR.type()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || mc.options.hideGui || mc.screen != null || mc.player.isSpectator() || mc.hitResult == null) return;
+        String verb = null, name = null;
+        if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b && b.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            var st = mc.level.getBlockState(b.getBlockPos());
+            var bl = st.getBlock();
+            if (bl instanceof net.minecraft.world.level.block.DoorBlock || bl instanceof net.minecraft.world.level.block.TrapDoorBlock || bl instanceof net.minecraft.world.level.block.FenceGateBlock) verb = "Open / Close";
+            else if (bl instanceof net.minecraft.world.level.block.ButtonBlock) verb = "Press";
+            else if (bl instanceof net.minecraft.world.level.block.LeverBlock) verb = "Flip";
+            else if (bl instanceof net.minecraft.world.level.block.BedBlock) verb = "Sleep";
+            else if (st.getMenuProvider(mc.level, b.getBlockPos()) != null || bl instanceof net.minecraft.world.level.block.BaseEntityBlock) verb = "Open";
+            else if (bl instanceof net.minecraft.world.level.block.CraftingTableBlock || bl instanceof net.minecraft.world.level.block.AnvilBlock || bl instanceof net.minecraft.world.level.block.NoteBlock || bl instanceof net.minecraft.world.level.block.CakeBlock) verb = "Use";
+            if (verb != null) name = bl.getName().getString();
+        } else if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult er && er.getEntity() != mc.player) {
+            var en = er.getEntity();
+            if (en instanceof net.minecraft.world.entity.item.ItemEntity ie) { verb = "Take"; name = ie.getItem().getHoverName().getString(); }
+            else if (en instanceof net.minecraft.world.entity.npc.Villager || en instanceof net.minecraft.world.entity.npc.WanderingTrader) { verb = "Talk"; name = en.getDisplayName().getString(); }
+            else if (en instanceof net.minecraft.world.entity.LivingEntity le && !(le instanceof net.minecraft.world.entity.monster.Enemy) && !(le instanceof net.minecraft.world.entity.decoration.ArmorStand)) { verb = "Interact"; name = en.getDisplayName().getString(); }
+            else if (en instanceof net.minecraft.world.entity.vehicle.AbstractMinecart || en instanceof net.minecraft.world.entity.vehicle.Boat) { verb = "Ride"; name = en.getDisplayName().getString(); }
+        }
+        if (verb == null) return;
+        String key = PipConfig.FO4_KEYS.get() && mc.options.keyUse.isDefault() ? "E" : mc.options.keyUse.getTranslatedKeyMessage().getString();
+        String t = verb + "  " + name;
+        GuiGraphics g = e.getGuiGraphics();
+        int w = g.guiWidth(), h = g.guiHeight(), tw = mc.font.width(t) + 24, x = w / 2 - tw / 2, y = h / 2 + 16;
+        g.fill(x, y, x + tw, y + 14, 0xB0050D06);
+        g.renderOutline(x, y, tw, 14, Ui.LINE);
+        g.fill(x + 3, y + 2, x + 15, y + 12, Ui.G);
+        g.drawCenteredString(mc.font, key, x + 9, y + 3, 0xFF050D06);
+        g.drawString(mc.font, t, x + 19, y + 3, Ui.G, false);
     }
 }
