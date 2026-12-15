@@ -59,8 +59,11 @@ public final class ZAutoRecipes {
     }
 
     private static boolean matches(Recipe<?> r, ItemStack s) {
-        NonNullList<Ingredient> ing = r.getIngredients();
-        return !ing.isEmpty() && ing.get(0).test(s);
+        // Ex Deorum's getIngredients() returns an empty list, so read the ingredient field directly
+        Object ing = field(r, "ingredient");
+        if (ing instanceof Ingredient i) return i.test(s);
+        NonNullList<Ingredient> l = r.getIngredients();
+        return !l.isEmpty() && l.get(0).test(s);
     }
 
     public static boolean isHammer(ItemStack s) { return s.is(ItemTags.create(new ResourceLocation("exdeorum", "hammers"))) || isCompressedHammer(s); }

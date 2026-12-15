@@ -43,12 +43,22 @@ public abstract class ZAutoBlock extends BaseEntityBlock {
         super.onRemove(s, l, p, n, moved);
     }
 
-    /** hammer face points at the block it was placed against, so it hits that block (or the one in front after placing) */
+    /** hammer face points at the block it was placed against (sneak + empty hand turns it) */
     public static class AutoHammer extends ZAutoBlock {
-        public static final DirectionProperty FACING = net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+        public static final DirectionProperty FACING = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
         public AutoHammer() { registerDefaultState(stateDefinition.any().setValue(FACING, net.minecraft.core.Direction.NORTH)); }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> b) { b.add(FACING); }
-        @Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(FACING, c.getClickedFace().getOpposite()); }
+        @Override public BlockState getStateForPlacement(BlockPlaceContext c) {
+            net.minecraft.core.Direction f = c.getClickedFace().getAxis().isHorizontal() ? c.getClickedFace().getOpposite() : c.getHorizontalDirection();
+            return defaultBlockState().setValue(FACING, f);
+        }
+        @Override public InteractionResult use(BlockState s, Level l, BlockPos p, Player pl, InteractionHand h, BlockHitResult r) {
+            if (pl.isShiftKeyDown() && pl.getItemInHand(h).isEmpty()) {
+                if (!l.isClientSide) l.setBlock(p, s.setValue(FACING, s.getValue(FACING).getClockWise()), 3);
+                return InteractionResult.sidedSuccess(l.isClientSide);
+            }
+            return super.use(s, l, p, pl, h, r);
+        }
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState s) { return new ZAutoBE.Hammer(pos, s); }
         @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l, BlockState s, BlockEntityType<T> t) {
             return l.isClientSide ? null : createTickerHelper(t, ZaiaCrusher.HAMMER_BE.get(), ZAutoBE::tick);

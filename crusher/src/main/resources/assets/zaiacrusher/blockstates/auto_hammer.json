@@ -14,14 +14,6 @@
   "facing=east": {
    "model": "zaiacrusher:block/auto_hammer",
    "y": 270
-  },
-  "facing=up": {
-   "model": "zaiacrusher:block/auto_hammer",
-   "x": 90
-  },
-  "facing=down": {
-   "model": "zaiacrusher:block/auto_hammer",
-   "x": 270
   }
  }
 }
