@@ -84,7 +84,7 @@
  "specialvats.fail": "VATS stopped (no ammo or cannot fire)",
  "specialvats.queue.full": "Queue is full",
  "specialvats.queue.empty": "Queue is empty - click to add a shot",
- "specialvats.hud.queue": "Queue %s   AP %s / %s",
+ "specialvats.hud.queue": "Queue %1$s   Cost %2$s",
  "specialvats.hud.firing": "Firing...",
  "key.specialvats.confirm": "VATS fire queue",
  "specialvats.reloading": "Reloading...",

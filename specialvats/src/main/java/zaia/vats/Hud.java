@@ -71,6 +71,11 @@ public final class Hud {
             int x = 12 + bw + 14, y = h - 30;
             g.drawString(font, "AP " + (int) d.ap + " / " + (int) apMax, x, y - 10, PIP, true);
             fbar(g, x, y, bw, 8, d.ap / apMax, PIP);
+            if (ClientHooks.vats && !ClientHooks.queue.isEmpty()) {      // AP the queued shots will use, shown as an orange slice at the end of the bar
+                int c = Math.min((int) d.ap, ClientHooks.queuedCost());
+                int x1 = x + (int) (bw * (d.ap - c) / apMax), x2 = x + (int) (bw * d.ap / apMax);
+                g.fill(x1, y, x2, y + 8, 0xFFE8A030);
+            }
             int spend = ClientHooks.vats ? (int) (bw * Math.min(1f, ClientHooks.queuedCost() / apMax)) : 0, full = (int) (bw * Math.min(1f, d.ap / apMax));
             if (spend > 0) g.fill(Math.max(x, x + full - spend), y, x + full, y + 8, 0xFFE0A030);
             g.drawString(font, "LV " + d.level, x + bw - font.width("LV " + d.level), y - 10, PIPD, true);
@@ -138,7 +143,7 @@ public final class Hud {
         if (ClientHooks.firing) { g.drawCenteredString(font, Component.translatable("specialvats.hud.firing"), w / 2, h / 12 + 6, 0x55FF55); return; }
 
         if (ClientHooks.lockTarget < 0 || mc.level == null) {
-            int hy0 = h - 84;
+            int hy0 = h - 100;
             for (var line : font.split(Component.translatable("specialvats.hud.help"), Math.max(120, w - 300))) { g.drawCenteredString(font, line, w / 2, hy0, 0x9AA0A6); hy0 += 10; }
             return;
         }
@@ -187,8 +192,8 @@ public final class Hud {
         }
         int cx = (int) ClientHooks.curX, cy = (int) ClientHooks.curY;
         g.fill(cx - 5, cy, cx + 6, cy + 1, 0xFFFFFFFF); g.fill(cx, cy - 5, cx + 1, cy + 6, 0xFFFFFFFF);
-        g.drawCenteredString(font, Component.translatable("specialvats.cost.hud", d.vatsCost(ClientHooks.lockPart), Math.round(d.vatsDmg(ClientHooks.lockPart) * 100)), w / 2, h - 84, 0xFFE8C14A);
-        int hy = h - 70;
+        g.drawCenteredString(font, Component.translatable("specialvats.cost.hud", d.vatsCost(ClientHooks.lockPart), Math.round(d.vatsDmg(ClientHooks.lockPart) * 100)), w / 2, h - 112, 0xFFE8C14A);
+        int hy = h - 98;
         for (var line : font.split(Component.translatable("specialvats.hud.help"), Math.max(120, w - 300))) { g.drawCenteredString(font, line, w / 2, hy, 0x9AB8BC); hy += 10; }
     }
 }

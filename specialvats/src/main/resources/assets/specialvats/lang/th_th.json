@@ -84,7 +84,7 @@
  "specialvats.fail": "VATS หยุด (กระสุนหมดหรือยิงไม่ได้)",
  "specialvats.queue.full": "คิวเต็มแล้ว",
  "specialvats.queue.empty": "คิวว่าง - คลิกเพื่อเพิ่มนัดยิง",
- "specialvats.hud.queue": "คิว %s   AP %s / %s",
+ "specialvats.hud.queue": "คิว %1$s   AP ที่ใช้ %2$s",
  "specialvats.hud.firing": "กำลังยิง...",
  "key.specialvats.confirm": "VATS ยิงตามคิว",
  "specialvats.reloading": "กำลังรีโหลด...",
