@@ -51,16 +51,31 @@ final class Fav {
 
     static void set(int i, ItemStack s) {
         ItemStack one = s.copy(); one.setCount(1);
-        for (int k = 0; k < 12; k++) if (k != i && ItemStack.isSameItemSameTags(SLOT[k], one)) SLOT[k] = ItemStack.EMPTY;     // one place per item
+        for (int k = 0; k < 12; k++) if (k != i && same(SLOT[k], one)) SLOT[k] = ItemStack.EMPTY;     // one place per item
         SLOT[i] = one;
         save();
+    }
+
+    private static final String[] VOLATILE = {"Damage", "RepairCost", "GunCurrentAmmoCount", "GunFireMode", "HasBulletInBarrel", "DummyAmmoAmount", "MaxDummyAmmoAmount", "display"};
+
+    /** same favourite? Ammo in the magazine, durability etc. change all the time, so they are ignored; a TACZ gun is identified by its GunId */
+    static boolean same(ItemStack a, ItemStack b) {
+        if (a.isEmpty() || b.isEmpty() || a.getItem() != b.getItem()) return false;
+        CompoundTag ta = a.getTag(), tb = b.getTag();
+        if (ta == null && tb == null) return true;
+        if ((ta != null && ta.contains("GunId")) || (tb != null && tb.contains("GunId")))
+            return ta != null && tb != null && ta.getString("GunId").equals(tb.getString("GunId"));
+        ta = ta == null ? new CompoundTag() : ta.copy();
+        tb = tb == null ? new CompoundTag() : tb.copy();
+        for (String k : VOLATILE) { ta.remove(k); tb.remove(k); }
+        return ta.equals(tb);
     }
 
     /** true when the stack is one of the 12 favourites */
     static boolean is(ItemStack s) {
         load();
         if (s.isEmpty()) return false;
-        for (ItemStack f : SLOT) if (!f.isEmpty() && ItemStack.isSameItemSameTags(f, s)) return true;
+        for (ItemStack f : SLOT) if (!f.isEmpty() && same(f, s)) return true;
         return false;
     }
 
@@ -71,14 +86,14 @@ final class Fav {
         if (fav.isEmpty()) return -1;
         for (int i = 0; i < 41; i++) {
             ItemStack s = i < 36 ? inv.items.get(i) : i < 40 ? inv.armor.get(i - 36) : inv.offhand.get(0);
-            if (!s.isEmpty() && ItemStack.isSameItemSameTags(s, fav)) return i;
+            if (!s.isEmpty() && same(s, fav)) return i;
         }
         return -1;
     }
 
     static int count(Inventory inv, ItemStack fav) {
         int n = 0;
-        for (ItemStack s : inv.items) if (ItemStack.isSameItemSameTags(s, fav)) n += s.getCount();
+        for (ItemStack s : inv.items) if (same(s, fav)) n += s.getCount();
         return n;
     }
 
