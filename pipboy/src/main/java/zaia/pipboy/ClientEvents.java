@@ -15,6 +15,49 @@ import net.minecraftforge.fml.common.Mod;
 /** Swaps the vanilla inventory and chest screens for the list views, and draws the carry weight. */
 @Mod.EventBusSubscriber(modid = "pipboy", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ClientEvents {
+    // ---- Fallout 4 key layout: only changes which key reaches which action while playing, nothing is written to options.txt ----
+    private static net.minecraftforge.client.settings.KeyMappingLookup lookup;
+    private static boolean lookupTried;
+
+    private static net.minecraftforge.client.settings.KeyMappingLookup lookup() {
+        if (!lookupTried) {
+            lookupTried = true;
+            try {
+                for (var f : net.minecraft.client.KeyMapping.class.getDeclaredFields()) {
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) && f.getType() == net.minecraftforge.client.settings.KeyMappingLookup.class) {
+                        f.setAccessible(true);
+                        lookup = (net.minecraftforge.client.settings.KeyMappingLookup) f.get(null);
+                    }
+                }
+            } catch (Throwable t) { lookup = null; }
+        }
+        return lookup;
+    }
+
+    @SubscribeEvent
+    public static void fo4Keys(net.minecraftforge.event.TickEvent.ClientTickEvent e) {
+        if (e.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+        var mc = Minecraft.getInstance();
+        var lk = lookup();
+        if (lk == null || mc.options == null) return;
+        var o = mc.options;
+        if (!PipConfig.FO4_KEYS.get()) return;
+        // Tab = Pip-Boy, E = activate, Shift = sprint, Ctrl = sneak; a key the player rebound by hand is left alone
+        Object[][] map = {
+            {o.keyInventory, com.mojang.blaze3d.platform.InputConstants.KEY_TAB},
+            {o.keyUse, com.mojang.blaze3d.platform.InputConstants.KEY_E},
+            {o.keySprint, com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT},
+            {o.keyShift, com.mojang.blaze3d.platform.InputConstants.KEY_LCONTROL}};
+        for (Object[] m : map) {
+            var km = (net.minecraft.client.KeyMapping) m[0];
+            var to = com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate((Integer) m[1]);
+            if (!km.isDefault() || lk.getAll(to).contains(km)) continue;
+            lk.remove(km);
+            if (km == o.keyInventory) lk.remove(o.keyPlayerList);      // Tab no longer shows the player list
+            lk.put(to, km);
+        }
+    }
+
     /** true only in a private single player world: opening a LAN world or joining a server never pauses */
     static boolean solo() {
         var m = net.minecraft.client.Minecraft.getInstance();
