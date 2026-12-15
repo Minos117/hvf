@@ -1,0 +1,31 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "NDN",
+  "DBD",
+  "NDN"
+ ],
+ "key": {
+  "N": {
+   "item": "minecraft:nether_star"
+  },
+  "D": {
+   "item": "minecraft:diamond_block"
+  },
+  "B": {
+   "item": "tacz:ammo_box"
+  }
+ },
+ "result": {
+  "item": "tacz:ammo_box",
+  "nbt": {
+   "AllTypeCreative": true
+  }
+ },
+ "conditions": [
+  {
+   "type": "forge:mod_loaded",
+   "modid": "tacz"
+  }
+ ]
+}

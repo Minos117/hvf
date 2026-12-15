@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "NAN",
+  "ABA",
+  "NAN"
+ ],
+ "key": {
+  "N": {
+   "item": "minecraft:nether_star"
+  },
+  "A": {
+   "item": "mekanism:alloy_atomic"
+  },
+  "B": {
+   "item": "mekanism:ultimate_chemical_tank"
+  }
+ },
+ "result": {
+  "item": "mekanism:creative_chemical_tank"
+ },
+ "conditions": [
+  {
+   "type": "forge:mod_loaded",
+   "modid": "mekanism"
+  }
+ ]
+}
