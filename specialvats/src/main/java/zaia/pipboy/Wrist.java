@@ -1,0 +1,91 @@
+package zaia.pipboy;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** Pip-Boy on the wrist: raised in first person while a Pip-Boy screen is open, and drawn on the arm in third person (F5). */
+@Mod.EventBusSubscriber(modid = "pipboy", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public final class Wrist {
+    private static float p;
+    private static long last = System.nanoTime();
+    private static final ItemStack STACK = new ItemStack(PipBoy.PIP_BOY.get());
+
+    private Wrist() { }
+
+    /** which arm carries the Pip-Boy, null while undecided */
+    public static HumanoidArm arm() {
+        String h = PipConfig.HAND.get();
+        return h.equalsIgnoreCase("LEFT") ? HumanoidArm.LEFT : h.equalsIgnoreCase("RIGHT") ? HumanoidArm.RIGHT : null;
+    }
+
+    static boolean isPip(Screen s) {
+        return s instanceof PipInventoryScreen || s instanceof PipStatScreen || s instanceof PipMapScreen || s instanceof PipContainerScreen || s instanceof FindScreen || s instanceof FavScreen;
+    }
+
+    private static void step() {
+        long now = System.nanoTime();
+        float dt = (now - last) / 1e9f;
+        last = now;
+        boolean up = PipConfig.WRIST.get() && arm() != null && isPip(Minecraft.getInstance().screen);
+        p = Mth.clamp(p + (up ? dt : -dt) / 0.35f, 0f, 1f);
+    }
+
+    /** the Pip-Boy item sitting on the forearm; the pose stack is in the arm's model space (origin at the shoulder pivot) */
+    public static void draw(PoseStack ps, MultiBufferSource buf, int light, boolean right) {
+        var mc = Minecraft.getInstance();
+        ps.pushPose();
+        ps.translate((right ? -1f : 1f) / 16f, 7.5f / 16f, 0);
+        ps.mulPose(Axis.ZP.rotationDegrees(right ? 90f : -90f));
+        ps.scale(0.55f, 0.55f, 0.55f);
+        mc.getItemRenderer().renderStatic(STACK, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, ps, buf, mc.level, 0);
+        ps.popPose();
+    }
+
+    @SubscribeEvent
+    public static void ask(net.minecraftforge.event.TickEvent.ClientTickEvent e) {
+        if (e.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+        var mc = Minecraft.getInstance();
+        if (mc.player != null && mc.screen == null && PipConfig.WRIST.get() && arm() == null && PipConfig.HAND.get().equalsIgnoreCase("ASK")) mc.setScreen(new HandScreen());
+    }
+
+    @SubscribeEvent
+    public static void hand(RenderHandEvent e) {
+        step();
+        var mc = Minecraft.getInstance();
+        HumanoidArm w = arm();
+        var pl = mc.player;
+        if (pl == null || w == null || p <= 0f || !PipConfig.WRIST.get()) return;
+        HumanoidArm side = e.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND ? pl.getMainArm() : pl.getMainArm().getOpposite();
+        if (side != w) return;
+        e.setCanceled(true);
+        boolean right = w == HumanoidArm.RIGHT;
+        float f = right ? 1f : -1f, eq = 1f - Mth.sin(p * Mth.HALF_PI);        // eased: 1 = lowered, 0 = raised
+        PoseStack ps = e.getPoseStack();
+        ps.pushPose();
+        ps.translate(f * 0.64f - f * 0.28f * (1f - eq), -0.6f + eq * -0.6f + 0.18f * (1f - eq), -0.72f + 0.12f * (1f - eq));
+        ps.mulPose(Axis.YP.rotationDegrees(f * (45f - 18f * (1f - eq))));
+        ps.translate(f * -1f, 3.6f, 3.5f);
+        ps.mulPose(Axis.ZP.rotationDegrees(f * 120f));
+        ps.mulPose(Axis.XP.rotationDegrees(200f));
+        ps.mulPose(Axis.YP.rotationDegrees(f * -135f));
+        ps.translate(f * 5.6f, 0f, 0f);
+        var r = (PlayerRenderer) mc.getEntityRenderDispatcher().getRenderer(pl);
+        if (right) r.renderRightHand(ps, e.getMultiBufferSource(), e.getPackedLight(), pl); else r.renderLeftHand(ps, e.getMultiBufferSource(), e.getPackedLight(), pl);
+        draw(ps, e.getMultiBufferSource(), e.getPackedLight(), right);
+        ps.popPose();
+    }
+}
