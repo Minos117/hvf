@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="zaiarecipes"
-version="1.0.0"
+version="1.0.1"
 displayName="ZAIA Creative Recipes"
 description='''Adds nether-star recipes for TACZ creative ammo box and Mekanism creative blocks. Use with the original TACZ and Mekanism.'''
 [[dependencies.zaiarecipes]]
