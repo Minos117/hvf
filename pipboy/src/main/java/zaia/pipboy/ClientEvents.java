@@ -42,6 +42,12 @@ public final class ClientEvents {
     }
 
     /** the 9 slot hotbar is hidden: everything is in the Pip-Boy list (number keys and the wheel still pick the held item) */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGH)
+    public static void noWheel(net.minecraftforge.client.event.InputEvent.MouseScrollingEvent e) {
+        var mc = Minecraft.getInstance();
+        if (PipConfig.HIDE_HOTBAR.get() && mc.screen == null && mc.player != null) e.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void noHotbar(RenderGuiOverlayEvent.Pre e) {
         if (PipConfig.HIDE_HOTBAR.get() && e.getOverlay() == VanillaGuiOverlay.HOTBAR.type()) e.setCanceled(true);
