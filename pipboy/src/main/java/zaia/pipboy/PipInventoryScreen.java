@@ -120,7 +120,7 @@ public class PipInventoryScreen extends Screen {
             case 264, 83 -> move(1);
             case 263, 65 -> setCat(-1);
             case 262, 68 -> setCat(1);
-            case 257, 335 -> equip();
+            case 257, 335, 32 -> equip();
             case 88 -> drop();
             case 258 -> mc.setScreen(new PipStatScreen());
             default -> { return super.keyPressed(key, scan, mods); }

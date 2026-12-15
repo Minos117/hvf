@@ -73,7 +73,7 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
             case 264, 83 -> move(1);
             case 263, 65 -> side = 0;
             case 262, 68 -> side = 1;
-            case 257, 335 -> enter();
+            case 257, 335, 32 -> enter();
             case 82 -> takeAll();
             case 84 -> storeAll();
             default -> { return super.keyPressed(key, scan, mods); }
