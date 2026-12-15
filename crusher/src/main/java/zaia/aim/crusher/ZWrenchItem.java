@@ -1,0 +1,41 @@
+package zaia.aim.crusher;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/** Right click a pipe side to cycle it (extractor: pull / deliver / off; plain pipe: on / off). Sneak + right click picks the pipe up. */
+public class ZWrenchItem extends Item {
+    public ZWrenchItem() { super(new Item.Properties().stacksTo(1)); }
+
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext c) {
+        Level l = c.getLevel();
+        BlockPos pos = c.getClickedPos();
+        BlockState s = l.getBlockState(pos);
+        if (!(s.getBlock() instanceof ZPipeBlock pipe)) return InteractionResult.PASS;
+        if (l.isClientSide) return InteractionResult.SUCCESS;
+        if (c.getPlayer() != null && c.getPlayer().isShiftKeyDown()) {
+            l.destroyBlock(pos, true, c.getPlayer());
+            return InteractionResult.CONSUME;
+        }
+        Vec3 v = c.getClickLocation().subtract(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+        double ax = Math.abs(v.x), ay = Math.abs(v.y), az = Math.abs(v.z), m = Math.max(ax, Math.max(ay, az));
+        Direction d = c.getClickedFace();
+        if (m > 0.26) d = m == ax ? (v.x > 0 ? Direction.EAST : Direction.WEST) : m == ay ? (v.y > 0 ? Direction.UP : Direction.DOWN) : (v.z > 0 ? Direction.SOUTH : Direction.NORTH);
+        BlockState n = pipe.cycle(s, l, pos, d);
+        if (n != s) {
+            l.setBlock(pos, n, 3);
+            l.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.6f, 1.4f);
+        }
+        return InteractionResult.CONSUME;
+    }
+}

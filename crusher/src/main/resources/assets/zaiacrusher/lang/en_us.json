@@ -2,5 +2,8 @@
  "block.zaiacrusher.ore_crusher": "ZAIA Ore Crusher",
  "block.zaiacrusher.filter_hopper": "ZAIA Filter Hopper",
  "block.zaiacrusher.auto_hammer": "ZAIA Auto Hammer",
- "block.zaiacrusher.auto_sieve": "ZAIA Auto Sieve"
+ "block.zaiacrusher.auto_sieve": "ZAIA Auto Sieve",
+ "block.zaiacrusher.item_pipe": "ZAIA Item Pipe",
+ "block.zaiacrusher.pipe_extractor": "ZAIA Filter Extractor Pipe",
+ "item.zaiacrusher.pipe_wrench": "ZAIA Pipe Wrench"
 }

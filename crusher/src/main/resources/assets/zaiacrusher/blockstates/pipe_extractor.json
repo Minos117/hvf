@@ -1,0 +1,168 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "zaiacrusher:block/pipe_ext_core"
+   }
+  },
+  {
+   "when": {
+    "north": "conn"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm"
+   }
+  },
+  {
+   "when": {
+    "north": "pull"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_pull"
+   }
+  },
+  {
+   "when": {
+    "north": "off"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_off"
+   }
+  },
+  {
+   "when": {
+    "east": "conn"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "east": "pull"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_pull",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "east": "off"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_off",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "south": "conn"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "south": "pull"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_pull",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "south": "off"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_off",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "west": "conn"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "west": "pull"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_pull",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "west": "off"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_off",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "up": "conn"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "up": "pull"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_pull",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "up": "off"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_off",
+    "x": 270
+   }
+  },
+  {
+   "when": {
+    "down": "conn"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "down": "pull"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_pull",
+    "x": 90
+   }
+  },
+  {
+   "when": {
+    "down": "off"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/pipe_arm_off",
+    "x": 90
+   }
+  }
+ ]
+}

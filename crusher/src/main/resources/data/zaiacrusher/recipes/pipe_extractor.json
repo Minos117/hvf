@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["R", "P", "H"], "key": {"R": {"item": "minecraft:redstone"}, "P": {"item": "zaiacrusher:item_pipe"}, "H": {"item": "minecraft:hopper"}}, "result": {"item": "zaiacrusher:pipe_extractor"}}

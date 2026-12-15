@@ -14,5 +14,6 @@ public final class ClientSetup {
         e.enqueueWork(() -> MenuScreens.register(ZaiaCrusher.FHOPPER_MENU.get(), ZHopperScreen::new));
         e.enqueueWork(() -> MenuScreens.register(ZaiaCrusher.HAMMER_MENU.get(), ZAutoScreen::new));
         e.enqueueWork(() -> MenuScreens.register(ZaiaCrusher.SIEVE_MENU.get(), ZAutoScreen::new));
+        e.enqueueWork(() -> MenuScreens.register(ZaiaCrusher.PIPE_MENU.get(), ZPipeScreen::new));
     }
 }
