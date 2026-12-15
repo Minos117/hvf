@@ -26,7 +26,7 @@ public final class Hud {
         Minecraft mc = Minecraft.getInstance();
         if (!survival(mc)) return;
         var id = e.getOverlay();
-        if (id == VanillaGuiOverlay.PLAYER_HEALTH.type() || id == VanillaGuiOverlay.EXPERIENCE_BAR.type()) e.setCanceled(true);
+        if (id == VanillaGuiOverlay.PLAYER_HEALTH.type() || id == VanillaGuiOverlay.EXPERIENCE_BAR.type() || id == VanillaGuiOverlay.ARMOR_LEVEL.type()) e.setCanceled(true);
         else if (id == VanillaGuiOverlay.FOOD_LEVEL.type() && !(mc.player.getVehicle() instanceof LivingEntity)) e.setCanceled(true);
     }
 
@@ -61,6 +61,8 @@ public final class Hud {
             int col = pl.hasEffect(MobEffects.WITHER) ? 0xFF8A7A7A : pl.hasEffect(MobEffects.POISON) ? 0xFF9AC02B : hp / max < 0.25f ? 0xFFFF5A4A : PIP;
             g.drawString(font, "HP " + (int) Math.ceil(hp) + " / " + (int) max + (abs > 0 ? " +" + (int) Math.ceil(abs) : ""), x, y - 10, col, true);
             fbar(g, x, y, bw, 8, hp / max, col);
+            int ar = pl.getArmorValue();
+            if (ar > 0) { String dr = "DR " + ar; g.drawString(font, dr, x + bw - font.width(dr), y - 10, PIPD, true); }      // armor as a number, the armor icons are hidden
             if (!(pl.getVehicle() instanceof LivingEntity)) {
                 var fd = pl.getFoodData();
                 fbar(g, x, y + 13, bw, 3, fd.getFoodLevel() / 20f, pl.hasEffect(MobEffects.HUNGER) ? 0xFF9AC02B : PIPD);
