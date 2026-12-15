@@ -35,6 +35,9 @@ enum Cat {
 
     private static boolean ammo(ItemStack s) { return s.getItem() instanceof ArrowItem || tacz(s, "ammo"); }
 
+    /** sort key: weapons, apparel, aid, ammo, then everything else */
+    static int group(ItemStack s) { return weapon(s) ? 0 : apparel(s) ? 1 : aid(s) ? 2 : ammo(s) ? 3 : 4; }
+
     boolean match(ItemStack s) {
         return switch (this) {
             case ALL -> true;

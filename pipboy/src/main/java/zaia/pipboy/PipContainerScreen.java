@@ -21,6 +21,8 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
     private final int chestSlots;
     private int side, px, py, pw, ph, rows, cw;
     private final int[] sel = new int[2], scroll = new int[2];
+    private int cat;                      // item type filter shared by both lists (ALL, WEAPONS, APPAREL, AID, AMMO, MISC)
+    private final int[] catX = new int[Cat.values().length + 1];
 
     public PipContainerScreen(ChestMenu m, Inventory inv, Component title) {
         super(m, inv, title);
@@ -35,19 +37,24 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
         px = (width - pw) / 2; py = (height - ph) / 2;
         leftPos = px; topPos = py; imageWidth = pw; imageHeight = ph;      // tell JEI where the panel really is so its lists stay out of it
         cw = (pw - 28) / 2;
-        rows = Math.max(3, (ph - 40 - 40) / Ui.ROW);
+        rows = Math.max(3, (ph - 47 - 40) / Ui.ROW);
     }
 
     private List<Integer> slots(int s) {
         List<Integer> l = new ArrayList<>();
         int from = s == 0 ? 0 : chestSlots, to = s == 0 ? chestSlots : menu.slots.size();
-        for (int i = from; i < to; i++) if (!menu.slots.get(i).getItem().isEmpty()) l.add(i);
+        Cat c = Cat.values()[cat];
+        for (int i = from; i < to; i++) { ItemStack st = menu.slots.get(i).getItem(); if (!st.isEmpty() && c.match(st)) l.add(i); }
+        // grouped by type (weapons, apparel, aid, ammo, misc), then by name
+        l.sort(java.util.Comparator.<Integer>comparingInt(i -> Cat.group(menu.slots.get(i).getItem())).thenComparing(i -> menu.slots.get(i).getItem().getHoverName().getString()));
         return l;
     }
 
     private void transfer(int slot) {
         Minecraft.getInstance().gameMode.handleInventoryMouseClick(menu.containerId, slot, 0, ClickType.QUICK_MOVE, inv.player);
     }
+
+    private void setCat(int d) { cat = Math.floorMod(cat + d, Cat.values().length); sel[0] = sel[1] = scroll[0] = scroll[1] = 0; }
 
     private void takeAll() { for (int i : slots(0)) transfer(i); }
 
@@ -74,6 +81,8 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
             case 263, 65 -> side = 0;
             case 262, 68 -> side = 1;
             case 257, 335, 32 -> enter();
+            case 81 -> setCat(-1);
+            case 69 -> setCat(1);
             case 82 -> takeAll();
             case 84 -> storeAll();
             default -> { return super.keyPressed(key, scan, mods); }
@@ -102,7 +111,10 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
                 x -= 10;
             }
         }
-        int ly = py + 40;
+        if (my >= py + 20 && my < py + 32) {
+            for (int i = 0; i < Cat.values().length; i++) if (mx >= catX[i] && mx < catX[i + 1]) { cat = i; sel[0] = sel[1] = scroll[0] = scroll[1] = 0; return true; }
+        }
+        int ly = py + 47;
         for (int s = 0; s < 2; s++) {
             int lx = px + 8 + s * (cw + 12);
             if (mx >= lx && mx < lx + cw && my >= ly && my < ly + rows * Ui.ROW) {
@@ -132,13 +144,16 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
         String[] bt = {"[Slots view]", "[Store all]", "[Take all]"};
         for (String s : bt) { x -= font.width(s); g.drawString(font, s, x, ty, Ui.DIM, false); x -= 10; }
         Ui.line(g, px + 4, py + 18, px + pw - 4);
+        int tx = px + 8;
+        for (int i = 0; i < Cat.values().length; i++) { catX[i] = tx; tx += Ui.tab(g, font, Cat.values()[i].name(), tx, py + 22, i == cat) + 2; }
+        catX[Cat.values().length] = tx;
 
         ItemStack hover = ItemStack.EMPTY;
         double chestW = 0;
         for (int s = 0; s < 2; s++) {
-            int lx = px + 8 + s * (cw + 12), ly = py + 40;
-            g.drawString(font, s == 0 ? getTitle().getString().toUpperCase() : "YOU", lx + 3, py + 24, side == s ? Ui.G : Ui.DIM, false);
-            g.drawString(font, "WG", lx + cw - 16, py + 24, Ui.DIM, false);
+            int lx = px + 8 + s * (cw + 12), ly = py + 47;
+            g.drawString(font, s == 0 ? getTitle().getString().toUpperCase() : "YOU", lx + 3, py + 35, side == s ? Ui.G : Ui.DIM, false);
+            g.drawString(font, "WG", lx + cw - 16, py + 35, Ui.DIM, false);
             List<Integer> l = slots(s);
             sel[s] = Math.max(0, Math.min(sel[s], Math.max(0, l.size() - 1)));
             scroll[s] = Math.max(0, Math.min(scroll[s], Math.max(0, l.size() - rows)));
@@ -159,8 +174,8 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
         double cur = Weights.total(inv), max = Ui.maxWeight();
         String c = Ui.weight(cur, max);
         g.drawString(font, c, px + 8 + cw + 12, fy, cur > max ? Ui.RED : Ui.G, false);
-        String hint = "Enter move  R take  T store";
-        g.drawString(font, hint, px + pw - font.width(hint) - 8, fy, Ui.DIM, false);
+        String hint = "Space move  R take  T store  Q/E type";
+        g.drawString(font, hint, px + pw - font.width(hint) - 8, fy - 14, Ui.DIM, false);
         if (!hover.isEmpty()) g.renderTooltip(font, hover, mx, my);
     }
 }
