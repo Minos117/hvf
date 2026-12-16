@@ -17,8 +17,8 @@ jobs:
           echo "downloading $url"; curl -sL "$url" -o libs/tacz.jar; ls -l libs/tacz.jar
       - name: Inspect TACZ API (temporary)
         run: |
-          unzip -l libs/tacz.jar | grep -i -E "reload|api/event|attribute|IGunOperator|ReloadState|GunDataAccessor" | awk '{print $4}' | head -80
-          javap -cp libs/tacz.jar -p com.tacz.guns.api.entity.IGunOperator com.tacz.guns.api.entity.ReloadState 2>&1 | head -80
+          javap -cp libs/tacz.jar -p com.tacz.guns.api.event.common.AttachmentPropertyEvent com.tacz.guns.resource.modifier.AttachmentCacheProperty com.tacz.guns.api.event.common.GunReloadEvent 2>&1 | head -120
+          unzip -l libs/tacz.jar | grep -E "resource/modifier/custom|ReloadTime" | awk '{print $4}'
       - name: Download Touhou Little Maid (compile-only API, from Modrinth)
         run: |
           pid=$(curl -s 'https://api.modrinth.com/v2/search?query=touhou%20little%20maid&limit=5&facets=%5B%5B%22project_type:mod%22%5D%5D' | jq -r '.hits[] | select(.slug=="touhou-little-maid") | .project_id' | head -1)
