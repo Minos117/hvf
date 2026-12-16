@@ -78,14 +78,38 @@ final class Planner {
     static final class Ctx {
         final Map<Item, List<Rec>> idx;
         final Stock st;
+        final Set<Item> reach;
         final List<Step> steps = new ArrayList<>();
         final Set<Item> path = new HashSet<>();
         int budget = BUDGET;
-        Ctx(Map<Item, List<Rec>> idx, Map<Item, Integer> base) { this.idx = idx; this.st = new Stock(base); }
+        Ctx(Map<Item, List<Rec>> idx, Map<Item, Integer> base) { this.idx = idx; this.st = new Stock(base); this.reach = reach(idx, base); }
         void reset() { steps.clear(); path.clear(); budget = BUDGET; }
     }
 
     static Ctx ctx(ServerLevel l, Map<Item, Integer> base) { return new Ctx(index(l), base); }
+
+    /** every item that could be made at all from the stock (ignores amounts): forward chaining over all recipes. Used to skip hopeless branches. */
+    static Set<Item> reach(Map<Item, List<Rec>> idx, Map<Item, Integer> base) {
+        Set<Item> r = new HashSet<>();
+        for (var e : base.entrySet()) if (e.getValue() > 0) r.add(e.getKey());
+        boolean ch = true;
+        while (ch) {
+            ch = false;
+            for (var e : idx.entrySet()) {
+                if (r.contains(e.getKey())) continue;
+                for (Rec rec : e.getValue()) {
+                    boolean all = true;
+                    for (Req q : rec.reqs()) {
+                        boolean any = false;
+                        for (Item x : q.opts()) if (r.contains(x)) { any = true; break; }
+                        if (!any) { all = false; break; }
+                    }
+                    if (all) { r.add(e.getKey()); ch = true; break; }
+                }
+            }
+        }
+        return r;
+    }
 
     private static void remainder(Ctx c, Item item, int n) {
         if (n > 0 && item.hasCraftingRemainingItem()) {
@@ -108,8 +132,8 @@ final class Planner {
             if (t > 0) { c.st.add(o, -t); remainder(c, o, t); rem -= t; if (rem == 0) return true; }
         }
         List<Item> order = new ArrayList<>(opts.length);
-        for (Item o : opts) if (ready(c, o)) order.add(o);
-        for (Item o : opts) if (!order.contains(o)) order.add(o);
+        for (Item o : opts) if (c.reach.contains(o) && ready(c, o)) order.add(o);
+        for (Item o : opts) if (c.reach.contains(o) && !order.contains(o)) order.add(o);
         for (Item o : order) {
             int mk = c.st.mark(), sm = c.steps.size();
             if (make(c, o, rem, depth)) return true;
@@ -142,7 +166,7 @@ final class Planner {
         if (t > 0) { c.st.add(item, -t); remainder(c, item, t); need -= t; }
         if (need <= 0) return true;
         List<Rec> rs = c.idx.get(item);
-        if (rs == null || depth >= MAXD || c.path.contains(item) || --c.budget < 0) return false;
+        if (rs == null || !c.reach.contains(item) || depth >= MAXD || c.path.contains(item) || --c.budget < 0) return false;
         c.path.add(item);
         try {
             for (Rec r : rs) {
@@ -164,7 +188,7 @@ final class Planner {
     /** craft at least `units` of item (always by crafting, even if some are already in stock); the products go into the stock */
     static boolean fresh(Ctx c, Item item, int units) {
         List<Rec> rs = c.idx.get(item);
-        if (rs == null) return false;
+        if (rs == null || !c.reach.contains(item)) return false;
         c.path.add(item);
         try {
             for (Rec r : rs) {

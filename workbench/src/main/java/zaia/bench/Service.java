@@ -39,10 +39,29 @@ final class Service {
         Map<Item, Integer> base = stg.count(p);
         Planner.Ctx c = Planner.ctx(p.serverLevel(), base);
         List<ResourceLocation> out = new ArrayList<>();
+        long t0 = System.nanoTime();
         for (Item it : c.idx.keySet()) {
+            if (!c.reach.contains(it)) { others.add(ForgeRegistries.ITEMS.getKey(it)); continue; }
             if (Planner.test(c, it, 1)) out.add(ForgeRegistries.ITEMS.getKey(it)); else others.add(ForgeRegistries.ITEMS.getKey(it));
         }
-        com.mojang.logging.LogUtils.getLogger().info("[zaiabench] sources={} stock items={} craftable={} hammers: {}", stg.sourceCount(), base.size(), out.size(), out.stream().filter(r -> r.getPath().contains("hammer")).map(ResourceLocation::toString).toList());
+        var log = com.mojang.logging.LogUtils.getLogger();
+        log.info("[zaiabench] sources={} stock={} reachable={} craftable={} took {} ms", stg.sourceCount(), base.size(), c.reach.size(), out.size(), (System.nanoTime() - t0) / 1000000);
+        int shown = 0;
+        for (Item it : c.idx.keySet()) {
+            var k = ForgeRegistries.ITEMS.getKey(it);
+            if (k == null || !k.getPath().contains("hammer") || shown++ >= 8) continue;
+            StringBuilder sb = new StringBuilder();
+            for (Planner.Rec r : c.idx.get(it)) {
+                sb.append(" [");
+                for (Planner.Req q : r.reqs()) {
+                    boolean any = false;
+                    for (Item x : q.opts()) if (c.reach.contains(x)) { any = true; break; }
+                    sb.append(q.n()).append("x").append(q.opts().length).append("opts").append(any ? "+" : "-").append(" ");
+                }
+                sb.append("]");
+            }
+            log.info("[zaiabench] {} reach={} craftable={} recipes:{}", k, c.reach.contains(it), out.contains(k), sb);
+        }
         return out;
     }
 

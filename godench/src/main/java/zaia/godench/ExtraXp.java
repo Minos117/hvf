@@ -29,9 +29,11 @@ public class ExtraXp extends Enchantment {
     }
 
     public static class Handler {
+        private int logged;
         @SubscribeEvent
         public void drop(LivingExperienceDropEvent e) {
             var p = e.getAttackingPlayer();
+            if (logged < 40) { logged++; com.mojang.logging.LogUtils.getLogger().info("[godench] xp drop {} by {} main={} ench={} xp={}", e.getEntity().getType(), p == null ? null : p.getName().getString(), p == null ? null : p.getMainHandItem(), p == null ? null : EnchantmentHelper.getEnchantments(p.getMainHandItem()), e.getDroppedExperience()); }
             if (p == null) return;
             int lv = EnchantmentHelper.getItemEnchantmentLevel(GodEnchanted.EXTRA_XP.get(), p.getMainHandItem());
             if (lv <= 0) lv = EnchantmentHelper.getItemEnchantmentLevel(GodEnchanted.EXTRA_XP.get(), p.getOffhandItem());

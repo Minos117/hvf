@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="godench"
-version="1.3.1"
+version="1.3.2"
 displayName="God Enchanted"
 description='''The Ultimate Enchantment Altar: free, instant enchanting up to level 255 for any item, including modded enchantments.'''
 [[dependencies.godench]]
