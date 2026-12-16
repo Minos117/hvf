@@ -8,6 +8,7 @@ public final class GodConfig {
     public static final ForgeConfigSpec.IntValue MAX_LEVEL;
     public static final ForgeConfigSpec.BooleanValue ALLOW_CONFLICTS;
     public static final ForgeConfigSpec.IntValue POOR_XP_PER_LEVEL;
+    public static final ForgeConfigSpec.DoubleValue XP_MULT;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -17,6 +18,8 @@ public final class GodConfig {
                 .define("allowConflicts", true);
         POOR_XP_PER_LEVEL = b.comment("Poor Enchant table: experience levels paid for each enchantment level added (levels are capped at the vanilla maximum, no treasure enchantments, no conflicts). 0 = free.")
                 .defineInRange("poorXpPerLevel", 1, 0, 10);
+        XP_MULT = b.comment("Experience multiplier for everything that gives XP orbs (mining, kills, smelting, breeding...). 1.0 = vanilla.")
+                .defineInRange("xpMultiplier", 2.0, 1.0, 20.0);
         SPEC = b.build();
     }
 

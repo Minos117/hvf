@@ -46,6 +46,7 @@ public class GodEnchanted {
         BLOCK_ENTITIES.register(bus);
         MENUS.register(bus);
         Net.init();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new MoreXp());
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(ALTAR_ITEM); e.accept(POOR_ITEM); }
         });
