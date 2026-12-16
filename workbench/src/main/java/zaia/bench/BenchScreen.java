@@ -41,7 +41,7 @@ public class BenchScreen extends Screen {
 
     private static final int[] AMT = {1, 8, 64};
 
-    private record Entry(Item item, ItemStack stack, String name, ResourceLocation id) { }
+    private record Entry(Item item, ItemStack stack, String name, ResourceLocation id, boolean can) { }
 
     final BlockPos origin;
     private final int radius;
@@ -51,31 +51,35 @@ public class BenchScreen extends Screen {
     private final List<PipBtn> amts = new ArrayList<>();
     private int left, top, scroll, amount = 1;
     private Entry sel;
+    private boolean showAll;
+    private PipBtn allBtn;
     private Net.Detail detail;
 
-    BenchScreen(BlockPos origin, int radius, List<ResourceLocation> ids) {
+    BenchScreen(BlockPos origin, int radius, List<ResourceLocation> ids, List<ResourceLocation> others) {
         super(Component.translatable("gui.zaiabench.title"));
         this.origin = origin;
         this.radius = radius;
-        fill(ids);
+        fill(ids, others);
     }
 
     @Override public boolean isPauseScreen() { return false; }
 
-    private void fill(List<ResourceLocation> ids) {
+    private void fill(List<ResourceLocation> ids, List<ResourceLocation> others) {
         all.clear();
-        for (ResourceLocation rl : ids) {
-            Item it = ForgeRegistries.ITEMS.getValue(rl);
-            if (it == null || it == Items.AIR) continue;
-            all.add(new Entry(it, new ItemStack(it), it.getDescription().getString(), rl));
+        for (int k = 0; k < 2; k++) {
+            for (ResourceLocation rl : k == 0 ? ids : others) {
+                Item it = ForgeRegistries.ITEMS.getValue(rl);
+                if (it == null || it == Items.AIR) continue;
+                all.add(new Entry(it, new ItemStack(it), it.getDescription().getString(), rl, k == 0));
+            }
         }
-        all.sort(Comparator.comparing(e -> e.name().toLowerCase()));
+        all.sort(Comparator.comparing((Entry e) -> !e.can()).thenComparing(e -> e.name().toLowerCase()));
         if (sel != null) { ResourceLocation k = sel.id(); sel = all.stream().filter(e -> e.id().equals(k)).findFirst().orElse(null); }
         refilter();
     }
 
-    void setItems(List<ResourceLocation> ids) {
-        fill(ids);
+    void setItems(List<ResourceLocation> ids, List<ResourceLocation> others) {
+        fill(ids, others);
         if (sel != null) query(); else detail = null;
     }
 
@@ -87,7 +91,7 @@ public class BenchScreen extends Screen {
     private void refilter() {
         String q = box == null ? "" : box.getValue().trim().toLowerCase();
         view.clear();
-        for (Entry e : all) if (q.isEmpty() || e.name().toLowerCase().contains(q) || e.id().toString().contains(q)) view.add(e);
+        for (Entry e : all) if ((showAll || e.can()) && (q.isEmpty() || e.name().toLowerCase().contains(q) || e.id().toString().contains(q))) view.add(e);
         scroll = 0;
     }
 
@@ -102,6 +106,8 @@ public class BenchScreen extends Screen {
         box.setResponder(s -> refilter());
         addRenderableWidget(box);
         setInitialFocus(box);
+        allBtn = new PipBtn(left + W - 9 - 120, top + 3, 120, 12, Component.translatable(showAll ? "gui.zaiabench.only" : "gui.zaiabench.all"), b -> { showAll = !showAll; b.setMessage(Component.translatable(showAll ? "gui.zaiabench.only" : "gui.zaiabench.all")); refilter(); });
+        addRenderableWidget(allBtn);
         int x0 = left + 168, y = top + 42;
         int[] vals = {1, 8, 64, -1};
         String[] txt = {"1", "8", "64", null};
@@ -175,7 +181,7 @@ public class BenchScreen extends Screen {
                 g.fill(x, y, x + CELL - 1, y + CELL - 1, e != null && e == sel ? LINE : CELLBG);
                 if (e != null && e == sel) g.renderOutline(x, y, CELL - 1, CELL - 1, G);
                 else if (e != null && over) g.renderOutline(x, y, CELL - 1, CELL - 1, DIM);
-                if (e != null) { g.renderItem(e.stack(), x + 1, y + 1); if (over) hover = e; }
+                if (e != null) { g.renderItem(e.stack(), x + 1, y + 1); if (!e.can()) g.fill(x + 1, y + 1, x + CELL - 2, y + CELL - 2, 0xB0050D06); if (over) hover = e; }
             }
         }
         int ms = maxScroll();

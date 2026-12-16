@@ -29,18 +29,20 @@ final class Service {
     }
 
     static void open(ServerPlayer p, BlockPos o) {
-        Net.toClient(p, new Net.Open(o, BenchConfig.RADIUS.get(), list(p, o)));
+        List<ResourceLocation> others = new ArrayList<>();
+        List<ResourceLocation> can = list(p, o, others);
+        Net.toClient(p, new Net.Open(o, BenchConfig.RADIUS.get(), can, others));
     }
 
-    static List<ResourceLocation> list(ServerPlayer p, BlockPos o) {
+    static List<ResourceLocation> list(ServerPlayer p, BlockPos o, List<ResourceLocation> others) {
         Storage stg = storage(p, o);
         Map<Item, Integer> base = stg.count(p);
         Planner.Ctx c = Planner.ctx(p.serverLevel(), base);
         List<ResourceLocation> out = new ArrayList<>();
         for (Item it : c.idx.keySet()) {
-            if (Planner.test(c, it, 1)) out.add(ForgeRegistries.ITEMS.getKey(it));
+            if (Planner.test(c, it, 1)) out.add(ForgeRegistries.ITEMS.getKey(it)); else others.add(ForgeRegistries.ITEMS.getKey(it));
         }
-        com.mojang.logging.LogUtils.getLogger().info("[zaiabench] sources={} stock items={} craftable={}", stg.sourceCount(), base.size(), out.size());
+        com.mojang.logging.LogUtils.getLogger().info("[zaiabench] sources={} stock items={} craftable={} hammers: {}", stg.sourceCount(), base.size(), out.size(), out.stream().filter(r -> r.getPath().contains("hammer")).map(ResourceLocation::toString).toList());
         return out;
     }
 

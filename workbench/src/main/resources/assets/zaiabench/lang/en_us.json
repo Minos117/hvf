@@ -12,5 +12,7 @@
  "gui.zaiabench.none": "Missing materials",
  "gui.zaiabench.empty": "Nothing craftable",
  "msg.zaiabench.done": "Crafted %s x%s",
- "msg.zaiabench.fail": "Could not craft (materials changed)"
+ "msg.zaiabench.fail": "Could not craft (materials changed)",
+ "gui.zaiabench.all": "SHOW ALL RECIPES",
+ "gui.zaiabench.only": "CRAFTABLE ONLY"
 }

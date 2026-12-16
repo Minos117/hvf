@@ -20,7 +20,7 @@ public final class Net {
     public static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(new ResourceLocation(Bench.ID, "main"), () -> V, V::equals, V::equals);
 
     public record Cnt(ResourceLocation id, int n) { }
-    public record Open(BlockPos origin, int radius, List<ResourceLocation> ids) { }
+    public record Open(BlockPos origin, int radius, List<ResourceLocation> ids, List<ResourceLocation> others) { }
     public record Query(BlockPos origin, ResourceLocation id, int units) { }
     public record Craft(BlockPos origin, ResourceLocation id, int units) { }
     public record Detail(ResourceLocation id, int units, int max, List<Cnt> steps, List<Cnt> uses, List<Cnt> extra) { }
@@ -34,8 +34,8 @@ public final class Net {
     }
 
     public static void init() {
-        CH.registerMessage(0, Open.class, (m, b) -> { b.writeBlockPos(m.origin()); b.writeVarInt(m.radius()); b.writeVarInt(m.ids().size()); for (ResourceLocation r : m.ids()) b.writeResourceLocation(r); },
-            b -> { BlockPos o = b.readBlockPos(); int rad = b.readVarInt(); int n = Math.min(b.readVarInt(), 20000); List<ResourceLocation> l = new ArrayList<>(); for (int i = 0; i < n; i++) l.add(b.readResourceLocation()); return new Open(o, rad, l); },
+        CH.registerMessage(0, Open.class, (m, b) -> { b.writeBlockPos(m.origin()); b.writeVarInt(m.radius()); b.writeVarInt(m.ids().size()); for (ResourceLocation r : m.ids()) b.writeResourceLocation(r); b.writeVarInt(m.others().size()); for (ResourceLocation r : m.others()) b.writeResourceLocation(r); },
+            b -> { BlockPos o = b.readBlockPos(); int rad = b.readVarInt(); int n = Math.min(b.readVarInt(), 20000); List<ResourceLocation> l = new ArrayList<>(); for (int i = 0; i < n; i++) l.add(b.readResourceLocation()); int n2 = Math.min(b.readVarInt(), 20000); List<ResourceLocation> l2 = new ArrayList<>(); for (int i = 0; i < n2; i++) l2.add(b.readResourceLocation()); return new Open(o, rad, l, l2); },
             (m, c) -> { c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.open(m))); c.get().setPacketHandled(true); },
             Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CH.registerMessage(1, Query.class, (m, b) -> { b.writeBlockPos(m.origin()); b.writeResourceLocation(m.id()); b.writeInt(m.units()); },

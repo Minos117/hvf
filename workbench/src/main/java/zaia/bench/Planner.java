@@ -20,7 +20,7 @@ import java.util.Set;
 
 /** Works out how to make an item from the stock, crafting every missing intermediate on the way (log -> planks -> sticks -> tool). */
 final class Planner {
-    static final int MAXD = 8, BUDGET = 6000;
+    static final int MAXD = 8, BUDGET = 30000;
 
     record Req(Item[] opts, int n) { }
     record Rec(Item result, int out, List<Req> reqs) { }
@@ -107,12 +107,31 @@ final class Planner {
             int t = Math.min(c.st.get(o), rem);
             if (t > 0) { c.st.add(o, -t); remainder(c, o, t); rem -= t; if (rem == 0) return true; }
         }
-        for (Item o : opts) {
+        List<Item> order = new ArrayList<>(opts.length);
+        for (Item o : opts) if (ready(c, o)) order.add(o);
+        for (Item o : opts) if (!order.contains(o)) order.add(o);
+        for (Item o : order) {
             int mk = c.st.mark(), sm = c.steps.size();
             if (make(c, o, rem, depth)) return true;
             c.st.rollback(mk);
             while (c.steps.size() > sm) c.steps.remove(c.steps.size() - 1);
             if (c.budget < 0) return false;
+        }
+        return false;
+    }
+
+    /** true when some recipe of o can be made straight from what is in stock (used to try the likely options first) */
+    private static boolean ready(Ctx c, Item o) {
+        List<Rec> rs = c.idx.get(o);
+        if (rs == null) return false;
+        for (Rec r : rs) {
+            boolean all = true;
+            for (Req q : r.reqs()) {
+                boolean any = false;
+                for (Item x : q.opts()) if (c.st.get(x) > 0) { any = true; break; }
+                if (!any) { all = false; break; }
+            }
+            if (all) return true;
         }
         return false;
     }
