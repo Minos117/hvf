@@ -2,6 +2,7 @@ package zaia.bench;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -21,13 +22,33 @@ import java.util.List;
 public class BenchScreen extends Screen {
     private static final int W = 330, H = 214, COLS = 8, ROWS = 9, CELL = 18;
 
+    private static final int G = 0xFF3CF06A, DIM = 0xFF1F9A40, BG = 0xF4050D06, LINE = 0xFF1D5A2A, CELLBG = 0xFF06150A, RED = 0xFFFF5A4A, INK = 0xFF050D06;
+
+    /** flat green-on-black button, same look as the Pip-Boy / VATS screens */
+    private static final class PipBtn extends Button {
+        boolean on;
+        PipBtn(int x, int y, int w, int h, Component t, OnPress p) { super(x, y, w, h, t, p, DEFAULT_NARRATION); }
+        @Override
+        public void renderWidget(GuiGraphics g, int mx, int my, float pt) {
+            boolean hot = isHoveredOrFocused() && active;
+            int fg = !active ? LINE : on || hot ? INK : G;
+            if (on || hot) g.fill(getX(), getY(), getX() + width, getY() + height, active ? G : LINE); else g.fill(getX(), getY(), getX() + width, getY() + height, CELLBG);
+            g.renderOutline(getX(), getY(), width, height, active ? G : LINE);
+            var f = net.minecraft.client.Minecraft.getInstance().font;
+            g.drawString(f, getMessage(), getX() + (width - f.width(getMessage())) / 2, getY() + (height - 8) / 2, fg, false);
+        }
+    }
+
+    private static final int[] AMT = {1, 8, 64};
+
     private record Entry(Item item, ItemStack stack, String name, ResourceLocation id) { }
 
     final BlockPos origin;
     private final int radius;
     private final List<Entry> all = new ArrayList<>(), view = new ArrayList<>();
     private EditBox box;
-    private Button craftBtn;
+    private PipBtn craftBtn;
+    private final List<PipBtn> amts = new ArrayList<>();
     private int left, top, scroll, amount = 1;
     private Entry sel;
     private Net.Detail detail;
@@ -73,7 +94,9 @@ public class BenchScreen extends Screen {
     @Override
     protected void init() {
         left = (width - W) / 2; top = (height - H) / 2;
-        box = new EditBox(font, left + 9, top + 19, 146, 12, Component.empty());
+        box = new EditBox(font, left + 12, top + 22, 140, 10, Component.empty());
+        box.setBordered(false);
+        box.setTextColor(G);
         box.setHint(Component.translatable("gui.zaiabench.search"));
         box.setMaxLength(40);
         box.setResponder(s -> refilter());
@@ -82,14 +105,18 @@ public class BenchScreen extends Screen {
         int x0 = left + 168, y = top + 42;
         int[] vals = {1, 8, 64, -1};
         String[] txt = {"1", "8", "64", null};
+        amts.clear();
         for (int i = 0; i < 4; i++) {
             final int v = vals[i];
             Component label = txt[i] == null ? Component.translatable("gui.zaiabench.max") : Component.literal(txt[i]);
-            addRenderableWidget(Button.builder(label, b -> { amount = v; if (sel != null) query(); }).bounds(x0 + i * 36, y, 34, 14).build());
+            PipBtn bt = new PipBtn(x0 + i * 36, y, 34, 14, label, b -> { amount = v; if (sel != null) query(); });
+            amts.add(bt);
+            addRenderableWidget(bt);
         }
-        craftBtn = addRenderableWidget(Button.builder(Component.translatable("gui.zaiabench.craft"), b -> {
+        craftBtn = new PipBtn(x0, top + 60, 144, 18, Component.translatable("gui.zaiabench.craft"), b -> {
             if (sel != null) Net.CH.sendToServer(new Net.Craft(origin, sel.id(), amount));
-        }).bounds(x0, top + 60, 144, 18).build());
+        });
+        addRenderableWidget(craftBtn);
         craftBtn.active = detail != null && detail.units() > 0;
     }
 
@@ -128,11 +155,16 @@ public class BenchScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
-        g.fill(left - 2, top - 2, left + W + 2, top + H + 2, 0xFF101010);
-        g.fill(left, top, left + W, top + H, 0xFF2B2B2B);
-        g.drawString(font, title, left + 9, top + 6, 0xFFE0C070, false);
+        g.fill(left, top, left + W, top + H, BG);
+        for (int yy = top + 2; yy < top + H - 1; yy += 3) g.fill(left + 1, yy, left + W - 1, yy + 1, 0x14000000);
+        g.renderOutline(left, top, W, H, LINE);
+        g.drawString(font, title.getString().toUpperCase(), left + 9, top + 7, G, false);
+        Ui_line(g, left + 6, top + 16, left + W - 6);
+        g.fill(left + 9, top + 19, left + 9 + 148, top + 33, CELLBG);
+        g.renderOutline(left + 9, top + 19, 148, 14, box.isFocused() ? G : LINE);
+        for (int i = 0; i < amts.size(); i++) amts.get(i).on = i == 3 ? amount < 0 : amount == AMT[i];
         int gx = left + 9, gy = top + 36;
-        g.fill(gx - 1, gy - 1, gx + COLS * CELL + 1, gy + ROWS * CELL + 1, 0xFF101010);
+        g.renderOutline(gx - 1, gy - 1, COLS * CELL + 2, ROWS * CELL + 2, LINE);
         Entry hover = null;
         for (int r = 0; r < ROWS; r++) {
             for (int c = 0; c < COLS; c++) {
@@ -140,50 +172,54 @@ public class BenchScreen extends Screen {
                 int x = gx + c * CELL, y = gy + r * CELL;
                 boolean over = mx >= x && mx < x + CELL && my >= y && my < y + CELL;
                 Entry e = i < view.size() ? view.get(i) : null;
-                int bg = e != null && e == sel ? 0xFF5E7B2A : over && e != null ? 0xFF4A4A4A : 0xFF1E1E1E;
-                g.fill(x, y, x + CELL - 1, y + CELL - 1, bg);
+                g.fill(x, y, x + CELL - 1, y + CELL - 1, e != null && e == sel ? LINE : CELLBG);
+                if (e != null && e == sel) g.renderOutline(x, y, CELL - 1, CELL - 1, G);
+                else if (e != null && over) g.renderOutline(x, y, CELL - 1, CELL - 1, DIM);
                 if (e != null) { g.renderItem(e.stack(), x + 1, y + 1); if (over) hover = e; }
             }
         }
         int ms = maxScroll();
         int tx = gx + COLS * CELL + 3, th = ROWS * CELL;
-        g.fill(tx, gy, tx + 4, gy + th, 0xFF101010);
+        g.fill(tx, gy, tx + 4, gy + th, CELLBG);
+        g.renderOutline(tx - 1, gy - 1, 6, th + 2, LINE);
         if (ms > 0) {
             int h = Math.max(12, th * ROWS / ((view.size() + COLS - 1) / COLS));
             int y = gy + (th - h) * scroll / ms;
-            g.fill(tx, y, tx + 4, y + h, 0xFF909090);
+            g.fill(tx, y, tx + 4, y + h, G);
         }
-        if (view.isEmpty()) g.drawString(font, Component.translatable("gui.zaiabench.empty"), gx + 4, gy + 4, 0xFFAAAAAA, false);
+        if (view.isEmpty()) g.drawString(font, Component.translatable("gui.zaiabench.empty"), gx + 4, gy + 4, DIM, false);
 
         int x0 = left + 168, y0 = top + 20;
-        if (sel == null) {
-            g.drawWordWrap(font, Component.translatable("gui.zaiabench.hint", radius), x0, y0, 144, 0xFFBBBBBB);
-        } else {
+        if (sel != null) {
             g.renderItem(sel.stack(), x0, y0 - 4);
-            g.drawString(font, font.plainSubstrByWidth(sel.name(), 124), x0 + 20, y0, 0xFFFFFFFF, false);
+            g.drawString(font, font.plainSubstrByWidth(sel.name(), 124), x0 + 20, y0, G, false);
         }
         super.render(g, mx, my, pt);
-        if (sel != null) renderInfo(g, x0, top + 84);
+        if (sel == null) g.drawWordWrap(font, Component.translatable("gui.zaiabench.hint", radius), x0, top + 88, 146, DIM);
+        else renderInfo(g, x0, top + 84);
         if (hover != null) g.renderTooltip(font, hover.stack(), mx, my);
     }
 
+    private static void Ui_line(GuiGraphics g, int x1, int y, int x2) { g.fill(x1, y, x2, y + 1, LINE); }
+
     private void renderInfo(GuiGraphics g, int x, int y) {
         if (detail == null || !sel.id().equals(detail.id())) return;
-        if (detail.units() <= 0) { g.drawString(font, Component.translatable("gui.zaiabench.none"), x, y, 0xFFFF6060, false); return; }
-        List<Component> lines = new ArrayList<>();
-        lines.add(Component.translatable("gui.zaiabench.make", detail.units(), detail.max()).withStyle(s -> s.withColor(0xFFE0A0)));
-        lines.add(Component.translatable("gui.zaiabench.steps").withStyle(s -> s.withColor(0x80C0FF)));
-        for (Net.Cnt c : detail.steps()) lines.add(Component.literal("› " + nm(c.id()) + " ×" + c.n()));
-        lines.add(Component.translatable("gui.zaiabench.uses").withStyle(s -> s.withColor(0x80FF80)));
-        for (Net.Cnt c : detail.uses()) lines.add(Component.literal("• " + nm(c.id()) + " ×" + c.n()));
+        if (detail.units() <= 0) { g.drawString(font, Component.translatable("gui.zaiabench.none"), x, y, RED, false); return; }
+        List<String> lines = new ArrayList<>();
+        List<Boolean> head = new ArrayList<>();
+        lines.add(Component.translatable("gui.zaiabench.make", detail.units(), detail.max()).getString()); head.add(true);
+        lines.add(Component.translatable("gui.zaiabench.steps").getString()); head.add(true);
+        for (Net.Cnt c : detail.steps()) { lines.add("> " + nm(c.id()) + " x" + c.n()); head.add(false); }
+        lines.add(Component.translatable("gui.zaiabench.uses").getString()); head.add(true);
+        for (Net.Cnt c : detail.uses()) { lines.add("- " + nm(c.id()) + " x" + c.n()); head.add(false); }
         if (!detail.extra().isEmpty()) {
-            lines.add(Component.translatable("gui.zaiabench.extra").withStyle(s -> s.withColor(0xA0A0A0)));
-            for (Net.Cnt c : detail.extra()) lines.add(Component.literal("+ " + nm(c.id()) + " ×" + c.n()));
+            lines.add(Component.translatable("gui.zaiabench.extra").getString()); head.add(true);
+            for (Net.Cnt c : detail.extra()) { lines.add("+ " + nm(c.id()) + " x" + c.n()); head.add(false); }
         }
         int max = (top + H - 6 - y) / 9;
         for (int i = 0; i < lines.size() && i < max; i++) {
-            Component l = i == max - 1 && lines.size() > max ? Component.literal("...") : lines.get(i);
-            g.drawString(font, font.plainSubstrByWidth(l.getString(), 148), x, y + i * 9, 0xFFFFFFFF, false);
+            String l = i == max - 1 && lines.size() > max ? "..." : lines.get(i);
+            g.drawString(font, font.plainSubstrByWidth(l, 148), x, y + i * 9, head.get(i) ? G : DIM, false);
         }
     }
 }
