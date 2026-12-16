@@ -41,7 +41,7 @@ public class GodEnchanted {
     public static final DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>> GLM =
             DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, ID);
     public static final RegistryObject<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>> BOOK_BOOST =
-            GLM.register("book_boost", () -> BookBoost.CODEC);
+            GLM.register("book_boost", BookBoost.CODEC::get);
 
     public GodEnchanted() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
