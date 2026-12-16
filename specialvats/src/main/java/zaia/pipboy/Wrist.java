@@ -35,7 +35,7 @@ public final class Wrist {
     }
 
     static boolean isPip(Screen s) {
-        return s instanceof PipInventoryScreen || s instanceof PipStatScreen || s instanceof PipMapScreen || s instanceof PipContainerScreen || s instanceof FindScreen || s instanceof FavScreen;
+        return s instanceof PipInventoryScreen || s instanceof PipStatScreen || s instanceof PipMapScreen || s instanceof PipContainerScreen || s instanceof FindScreen;
     }
 
     private static void step() {
@@ -47,11 +47,16 @@ public final class Wrist {
     }
 
     /** the Pip-Boy item sitting on the forearm; the pose stack is in the arm's model space (origin at the shoulder pivot) */
-    public static void draw(PoseStack ps, MultiBufferSource buf, int light, boolean right) {
+    public static void draw(PoseStack ps, MultiBufferSource buf, int light, boolean right, boolean faceCamera) {
         var mc = Minecraft.getInstance();
         ps.pushPose();
         ps.translate((right ? -1f : 1f) / 16f, 7.5f / 16f, 0);
-        ps.mulPose(Axis.ZP.rotationDegrees(right ? 90f : -90f));
+        if (faceCamera) {
+            // first person: whatever the arm pose is, turn the device so its top (the screen) looks at the camera
+            var n = new org.joml.Matrix3f(ps.last().normal()).transpose();
+            var t = n.transform(new org.joml.Vector3f(0, 0, 1)).normalize();
+            ps.mulPose(new org.joml.Quaternionf().rotationTo(new org.joml.Vector3f(0, 1, 0), t));
+        } else ps.mulPose(Axis.ZP.rotationDegrees(right ? 90f : -90f));
         ps.scale(0.55f, 0.55f, 0.55f);
         mc.getItemRenderer().renderStatic(stack(), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, ps, buf, mc.level, 0);
         ps.popPose();
@@ -78,16 +83,14 @@ public final class Wrist {
         float f = right ? 1f : -1f, eq = 1f - Mth.sin(p * Mth.HALF_PI);        // eased: 1 = lowered, 0 = raised
         PoseStack ps = e.getPoseStack();
         ps.pushPose();
-        ps.translate(f * 0.64f - f * 0.28f * (1f - eq), -0.6f + eq * -0.6f + 0.18f * (1f - eq), -0.72f + 0.12f * (1f - eq));
-        ps.mulPose(Axis.YP.rotationDegrees(f * (45f - 18f * (1f - eq))));
-        ps.translate(f * -1f, 3.6f, 3.5f);
-        ps.mulPose(Axis.ZP.rotationDegrees(f * 120f));
-        ps.mulPose(Axis.XP.rotationDegrees(200f));
-        ps.mulPose(Axis.YP.rotationDegrees(f * -135f));
-        ps.translate(f * 5.6f, 0f, 0f);
+        ps.translate(0f, -1.3f * eq, 0f);                                      // comes up from below
+        ps.mulPose(Axis.YP.rotationDegrees(92f));                              // same pose the game uses for a held map: forearm across the view
+        ps.mulPose(Axis.XP.rotationDegrees(45f));
+        ps.mulPose(Axis.ZP.rotationDegrees(f * -41f));
+        ps.translate(f * 0.3f, -1.1f, 0.45f);
         var r = (PlayerRenderer) mc.getEntityRenderDispatcher().getRenderer(pl);
         if (right) r.renderRightHand(ps, e.getMultiBufferSource(), e.getPackedLight(), pl); else r.renderLeftHand(ps, e.getMultiBufferSource(), e.getPackedLight(), pl);
-        draw(ps, e.getMultiBufferSource(), e.getPackedLight(), right);
+        draw(ps, e.getMultiBufferSource(), e.getPackedLight(), right, true);
         ps.popPose();
     }
 }

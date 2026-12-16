@@ -25,7 +25,7 @@ public final class WristLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         boolean right = w == HumanoidArm.RIGHT;
         ps.pushPose();
         (right ? getParentModel().rightArm : getParentModel().leftArm).translateAndRotate(ps);
-        Wrist.draw(ps, buf, light, right);
+        Wrist.draw(ps, buf, light, right, false);
         ps.popPose();
     }
 
