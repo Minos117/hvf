@@ -262,5 +262,13 @@
  "enchantment.level.252": "252",
  "enchantment.level.253": "253",
  "enchantment.level.254": "254",
- "enchantment.level.255": "255"
+ "enchantment.level.255": "255",
+ "block.godench.poor_enchanted": "Poor Enchant",
+ "gui.godench.title.poor": "Poor Enchant",
+ "gui.godench.pending.poor": "%1$s change(s)  cost %2$s lvl",
+ "gui.godench.needxp": "You need %s experience levels",
+ "gui.godench.line1.poor": "Cost %s lvl / level",
+ "gui.godench.line2.poor": "Vanilla max only",
+ "gui.godench.line3.poor": "No treasure",
+ "gui.godench.line4.poor": "No conflicts"
 }

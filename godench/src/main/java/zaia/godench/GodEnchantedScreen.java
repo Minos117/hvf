@@ -31,7 +31,6 @@ public class GodEnchantedScreen extends AbstractContainerScreen<GodEnchantedMenu
     private static final int LIST_X = 8, LIST_Y = 50, LIST_W = 264, LIST_H = 90, ROW_Y0 = 63, ROW_H = 18, VISIBLE = 4;
     // column offsets inside a row (relative to the panel's left edge)
     private static final int C_NAME = 6, C_CUR = 104, C_M10 = 124, C_M1 = 144, C_FIELD = 158, C_P1 = 194, C_P10 = 208, C_MAX = 228;
-    private static final int MAXLVL = EnchantStore.HARD_MAX;
 
     private static final class Row {
         final Enchantment e; final String id; final String name; int cur, want; float shown;
@@ -67,7 +66,7 @@ public class GodEnchantedScreen extends AbstractContainerScreen<GodEnchantedMenu
         edit.setMaxLength(3);
         edit.setFilter(s -> s.matches("\\d{0,3}"));
         edit.setResponder(s -> {
-            if (editing >= 0 && editing < rows.size() && !s.isEmpty()) rows.get(editing).want = Mth.clamp(Integer.parseInt(s), 0, MAXLVL);
+            if (editing >= 0 && editing < rows.size() && !s.isEmpty()) rows.get(editing).want = Mth.clamp(Integer.parseInt(s), 0, menu.maxFor(rows.get(editing).e));
             refreshGhost();
         });
         addWidget(edit);
@@ -85,7 +84,7 @@ public class GodEnchantedScreen extends AbstractContainerScreen<GodEnchantedMenu
         if (!st.isEmpty()) {
             Map<Enchantment, Integer> has = EnchantStore.get(st);
             List<Row> tmp = new ArrayList<>();
-            for (Enchantment e : EnchantStore.compatible(st)) tmp.add(new Row(e, has.getOrDefault(e, 0)));
+            for (Enchantment e : EnchantStore.compatible(st)) if (menu.offers(e, has.containsKey(e))) tmp.add(new Row(e, has.getOrDefault(e, 0)));
             tmp.sort(Comparator.<Row>comparingInt(r -> r.cur > 0 ? 0 : 1).thenComparing(r -> r.name));
             rows.addAll(tmp);
         }
@@ -102,6 +101,12 @@ public class GodEnchantedScreen extends AbstractContainerScreen<GodEnchantedMenu
         Map<Enchantment, Integer> m = new LinkedHashMap<>(EnchantStore.get(st));
         for (Row r : rows) { if (r.want > 0) m.put(r.e, r.want); else m.remove(r.e); }
         ghost = EnchantStore.set(st, m);
+    }
+
+    private int costNow() {
+        Map<Enchantment, Integer> cur = new LinkedHashMap<>(), want = new LinkedHashMap<>();
+        for (Row r : rows) { if (r.cur > 0) cur.put(r.e, r.cur); if (r.want > 0) want.put(r.e, r.want); }
+        return GodEnchantedMenu.cost(cur, want);
     }
 
     private int changes() { int n = 0; for (Row r : rows) if (r.want != r.cur) n++; return n; }
@@ -129,7 +134,8 @@ public class GodEnchantedScreen extends AbstractContainerScreen<GodEnchantedMenu
     }
 
     private void change(Row r, int delta) {
-        r.want = Mth.clamp(r.want + delta, 0, MAXLVL);
+        int top = menu.maxFor(r.e);
+        r.want = Mth.clamp(r.want + delta, 0, Math.max(top, r.cur));
         if (editing >= 0 && rows.get(editing) == r) edit.setValue(String.valueOf(r.want));
         refreshGhost();
     }
@@ -161,7 +167,7 @@ public class GodEnchantedScreen extends AbstractContainerScreen<GodEnchantedMenu
                 if (in(mx, my, rx + C_M1, ROW_Y0 + (i - scroll) * ROW_H, 12, 16)) { change(r, -1 * mult); return true; }
                 if (in(mx, my, rx + C_P1, ROW_Y0 + (i - scroll) * ROW_H, 12, 16)) { change(r, 1 * mult); return true; }
                 if (in(mx, my, rx + C_P10, ROW_Y0 + (i - scroll) * ROW_H, 18, 16)) { change(r, 10 * mult); return true; }
-                if (in(mx, my, rx + C_MAX, ROW_Y0 + (i - scroll) * ROW_H, 26, 16)) { change(r, r.want >= MAXLVL ? -MAXLVL : MAXLVL); return true; }
+                if (in(mx, my, rx + C_MAX, ROW_Y0 + (i - scroll) * ROW_H, 26, 16)) { change(r, r.want >= menu.maxFor(r.e) ? -r.want : menu.maxFor(r.e) - r.want); return true; }
                 if (in(mx, my, rx + C_FIELD, ROW_Y0 + (i - scroll) * ROW_H, 34, 16)) {
                     editing = i; edit.setValue(String.valueOf(r.want)); edit.setFocused(true); setFocused(edit); return true;
                 }
@@ -186,7 +192,7 @@ public class GodEnchantedScreen extends AbstractContainerScreen<GodEnchantedMenu
         if (editing >= 0) {
             if (key == GLOW_ESC) { editing = -1; edit.setFocused(false); return true; }
             if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
-                if (editing < rows.size() && !edit.getValue().isEmpty()) rows.get(editing).want = Mth.clamp(Integer.parseInt(edit.getValue()), 0, MAXLVL);
+                if (editing < rows.size() && !edit.getValue().isEmpty()) rows.get(editing).want = Mth.clamp(Integer.parseInt(edit.getValue()), 0, menu.maxFor(rows.get(editing).e));
                 editing = -1; edit.setFocused(false); refreshGhost(); return true;
             }
             edit.keyPressed(key, scan, mods);
@@ -225,7 +231,7 @@ public class GodEnchantedScreen extends AbstractContainerScreen<GodEnchantedMenu
         for (int i = 6; i >= 1; i--) g.renderOutline(x - i, y - i, W + 2 * i, H + 2 * i, ((int) ((14 + 26 * pulse) / i * 2) << 24) | 0x9A4BFF);
         bevel(g, x, y, W, H, 0xFFC6C6C6, 0xFFFFFFFF, 0xFF555555);
         g.renderOutline(x - 1, y - 1, W + 2, H + 2, 0xFF1A1226);
-        g.drawString(font, Component.translatable("gui.godench.title"), x + 10, y + 8, 0xFF202028, false);
+        g.drawString(font, Component.translatable(menu.poor ? "gui.godench.title.poor" : "gui.godench.title"), x + 10, y + 8, 0xFF202028, false);
 
         // slots
         for (Slot s : menu.slots) bevel(g, x + s.x - 1, y + s.y - 1, 18, 18, 0xFF8B8B8B, 0xFF373737, 0xFFFFFFFF);
@@ -242,7 +248,7 @@ public class GodEnchantedScreen extends AbstractContainerScreen<GodEnchantedMenu
         } else {
             g.drawString(font, font.plainSubstrByWidth(st.getHoverName().getString(), 180), x + 86, y + 26, 0xFF202028, false);
             int n = changes();
-            g.drawString(font, n == 0 ? Component.translatable("gui.godench.unchanged") : Component.translatable("gui.godench.pending", n), x + 86, y + 38,
+            g.drawString(font, n == 0 ? Component.translatable("gui.godench.unchanged") : Component.translatable(menu.poor ? "gui.godench.pending.poor" : "gui.godench.pending", n, costNow()), x + 86, y + 38,
                     n == 0 ? 0xFF707080 : 0xFF6A2BC0, false);
         }
 
@@ -262,8 +268,9 @@ public class GodEnchantedScreen extends AbstractContainerScreen<GodEnchantedMenu
 
         // info panel
         bevel(g, x + 8, y + 144, 184, 24, 0xFF1C1228, 0xFF0A0610, 0xFF6E46AA);
-        String[] l = {Component.translatable("gui.godench.line1").getString(), Component.translatable("gui.godench.line2").getString(),
-                Component.translatable("gui.godench.line3", MAXLVL).getString(), Component.translatable("gui.godench.line4").getString()};
+        String p = menu.poor ? ".poor" : "";
+        String[] l = {Component.translatable("gui.godench.line1" + p, GodConfig.POOR_XP_PER_LEVEL.get()).getString(), Component.translatable("gui.godench.line2" + p).getString(),
+                Component.translatable("gui.godench.line3" + p, EnchantStore.HARD_MAX).getString(), Component.translatable("gui.godench.line4" + p).getString()};
         for (int i = 0; i < 4; i++) {
             int lx = x + 13 + (i % 2) * 78 + (i % 2 == 1 ? 8 : 0), ly = y + 148 + (i / 2) * 9;
             g.drawString(font, "✔", lx, ly, 0xFFB98CFF, false);

@@ -7,6 +7,7 @@ public final class GodConfig {
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.IntValue MAX_LEVEL;
     public static final ForgeConfigSpec.BooleanValue ALLOW_CONFLICTS;
+    public static final ForgeConfigSpec.IntValue POOR_XP_PER_LEVEL;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -14,6 +15,8 @@ public final class GodConfig {
                 .defineInRange("maxLevel", 255, 1, 255);
         ALLOW_CONFLICTS = b.comment("Allow enchantments that normally exclude each other (Sharpness + Smite, Fortune + Silk Touch ...) on one item.")
                 .define("allowConflicts", true);
+        POOR_XP_PER_LEVEL = b.comment("Poor Enchant table: experience levels paid for each enchantment level added (levels are capped at the vanilla maximum, no treasure enchantments, no conflicts). 0 = free.")
+                .defineInRange("poorXpPerLevel", 1, 0, 10);
         SPEC = b.build();
     }
 

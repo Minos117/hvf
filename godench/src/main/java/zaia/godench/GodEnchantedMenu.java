@@ -29,11 +29,18 @@ public class GodEnchantedMenu extends AbstractContainerMenu {
     public static final int INV_X = 59, INV_Y = 186, HOT_Y = 244;
     final Container box = new SimpleContainer(1);
     private final ContainerLevelAccess access;
+    /** the cheaper Poor Enchant table: XP cost, vanilla maximum levels, no treasure enchantments, no conflicts */
+    public final boolean poor;
 
     public GodEnchantedMenu(int id, Inventory inv) { this(id, inv, ContainerLevelAccess.NULL); }
 
     public GodEnchantedMenu(int id, Inventory inv, ContainerLevelAccess access) {
-        super(GodEnchanted.ALTAR_MENU.get(), id);
+        this(GodEnchanted.ALTAR_MENU.get(), false, id, inv, access);
+    }
+
+    protected GodEnchantedMenu(net.minecraft.world.inventory.MenuType<?> type, boolean poor, int id, Inventory inv, ContainerLevelAccess access) {
+        super(type, id);
+        this.poor = poor;
         this.access = access;
         addSlot(new Slot(box, 0, 14, 28) {
             @Override public boolean mayPlace(ItemStack s) { return EnchantStore.canHold(s); }
@@ -45,22 +52,33 @@ public class GodEnchantedMenu extends AbstractContainerMenu {
 
     public ItemStack item() { return box.getItem(0); }
 
+    /** highest level this table can give for the enchantment */
+    public int maxFor(Enchantment e) { return poor ? e.getMaxLevel() : Math.min(GodConfig.MAX_LEVEL.get(), EnchantStore.HARD_MAX); }
+
+    public boolean offers(Enchantment e, boolean alreadyHas) { return !poor || alreadyHas || !e.isTreasureOnly(); }
+
+    /** XP levels needed for the change cur -> want */
+    public static int cost(Map<Enchantment, Integer> cur, Map<Enchantment, Integer> want) {
+        int n = 0;
+        for (Map.Entry<Enchantment, Integer> en : want.entrySet()) n += Math.max(0, en.getValue() - cur.getOrDefault(en.getKey(), 0));
+        return n * GodConfig.POOR_XP_PER_LEVEL.get();
+    }
+
     /** server side: validates every request, then writes the enchantments onto the item */
     public void apply(ServerPlayer p, String[] ids, int[] levels) {
         ItemStack st = box.getItem(0);
         if (st.isEmpty() || ids.length != levels.length) return;
         Map<Enchantment, Integer> cur = EnchantStore.get(st), want = new LinkedHashMap<>(cur);
         List<Enchantment> allowed = EnchantStore.compatible(st);
-        int max = Math.min(GodConfig.MAX_LEVEL.get(), EnchantStore.HARD_MAX);
         for (int i = 0; i < ids.length; i++) {
             ResourceLocation rl = ResourceLocation.tryParse(ids[i]);
             Enchantment e = rl == null ? null : ForgeRegistries.ENCHANTMENTS.getValue(rl);
-            if (e == null || !allowed.contains(e)) continue;
-            int lvl = Mth.clamp(levels[i], 0, max);
+            if (e == null || !allowed.contains(e) || !offers(e, cur.containsKey(e))) continue;
+            int lvl = Mth.clamp(levels[i], 0, Math.max(maxFor(e), cur.getOrDefault(e, 0)));
             if (lvl <= 0) want.remove(e); else want.put(e, lvl);
         }
         if (want.equals(cur)) return;
-        if (!GodConfig.ALLOW_CONFLICTS.get()) {
+        if (poor || !GodConfig.ALLOW_CONFLICTS.get()) {
             List<Enchantment> keys = new ArrayList<>(want.keySet());
             for (int a = 0; a < keys.size(); a++) for (int b = a + 1; b < keys.size(); b++) {
                 if (!keys.get(a).isCompatibleWith(keys.get(b))) {
@@ -69,6 +87,11 @@ public class GodEnchantedMenu extends AbstractContainerMenu {
                     return;
                 }
             }
+        }
+        int cost = poor ? cost(cur, want) : 0;
+        if (cost > 0 && !p.getAbilities().instabuild) {
+            if (p.experienceLevel < cost) { p.displayClientMessage(Component.translatable("gui.godench.needxp", cost), true); return; }
+            p.giveExperienceLevels(-cost);
         }
         box.setItem(0, EnchantStore.set(st, want));
         broadcastChanges();
@@ -102,5 +125,5 @@ public class GodEnchantedMenu extends AbstractContainerMenu {
         if (!p.level().isClientSide) clearContainer(p, box);
     }
 
-    @Override public boolean stillValid(Player p) { return stillValid(access, p, GodEnchanted.ALTAR.get()); }
+    @Override public boolean stillValid(Player p) { return stillValid(access, p, poor ? GodEnchanted.POOR_ALTAR.get() : GodEnchanted.ALTAR.get()); }
 }

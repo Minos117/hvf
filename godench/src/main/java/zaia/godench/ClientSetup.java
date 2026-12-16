@@ -11,7 +11,10 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 public final class ClientSetup {
     @SubscribeEvent
     public static void client(FMLClientSetupEvent e) {
-        e.enqueueWork(() -> MenuScreens.register(GodEnchanted.ALTAR_MENU.get(), GodEnchantedScreen::new));
+        e.enqueueWork(() -> {
+            MenuScreens.register(GodEnchanted.ALTAR_MENU.get(), GodEnchantedScreen::new);
+            MenuScreens.register(GodEnchanted.POOR_MENU.get(), GodEnchantedScreen::new);
+        });
     }
 
     @SubscribeEvent

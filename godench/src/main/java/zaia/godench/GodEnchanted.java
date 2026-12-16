@@ -33,6 +33,11 @@ public class GodEnchanted {
     public static final RegistryObject<MenuType<GodEnchantedMenu>> ALTAR_MENU = MENUS.register("god_enchanted",
             () -> new MenuType<>(GodEnchantedMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
+    public static final RegistryObject<Block> POOR_ALTAR = BLOCKS.register("poor_enchanted", PoorEnchantedBlock::new);
+    public static final RegistryObject<Item> POOR_ITEM = ITEMS.register("poor_enchanted", () -> new BlockItem(POOR_ALTAR.get(), new Item.Properties()));
+    public static final RegistryObject<MenuType<PoorEnchantedMenu>> POOR_MENU = MENUS.register("poor_enchanted",
+            () -> new MenuType<>(PoorEnchantedMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
     public GodEnchanted() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, GodConfig.SPEC);
@@ -42,7 +47,7 @@ public class GodEnchanted {
         MENUS.register(bus);
         Net.init();
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) e.accept(ALTAR_ITEM);
+            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(ALTAR_ITEM); e.accept(POOR_ITEM); }
         });
     }
 }
