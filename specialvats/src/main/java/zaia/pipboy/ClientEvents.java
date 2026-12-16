@@ -26,6 +26,22 @@ public final class ClientEvents {
 
     static void swallow() { eWas = true; tabWas = true; hWas = true; }
 
+    /** Tab closes crafting table, furnace, chests, anvil, the altars and the workbench, not only the Pip-Boy screens */
+    @SubscribeEvent
+    public static void tabClose(net.minecraftforge.client.event.ScreenEvent.KeyPressed.Pre ev) {
+        if (!PipConfig.FO4_KEYS.get() || ev.getKeyCode() != 258) return;
+        var s = ev.getScreen();
+        String cn = s.getClass().getName();
+        if (!(s instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) && !cn.startsWith("zaia.bench.") && !cn.startsWith("zaia.godench.")) return;
+        if (Wrist.isPip(s) || s instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen) return;
+        if (s.getFocused() instanceof net.minecraft.client.gui.components.EditBox eb && eb.isFocused() && !cn.startsWith("zaia.bench.")) return;
+        var mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        if (s instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.player.closeContainer(); else s.onClose();
+        swallow();
+        ev.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void fo4Keys(net.minecraftforge.event.TickEvent.ClientTickEvent ev) {
         if (ev.phase != net.minecraftforge.event.TickEvent.Phase.START) return;

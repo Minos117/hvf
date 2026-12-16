@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="specialvats"
-version="0.11.1"
+version="0.11.2"
 displayName="SpecialVats"
 description='''Fallout-style SPECIAL stats, perks and VATS targeting (WIP). Phase 1: SPECIAL setup screen.'''
 [[dependencies.specialvats]]
@@ -21,7 +21,7 @@ side="BOTH"
 
 [[mods]]
 modId="pipboy"
-version="0.11.1"
+version="0.11.2"
 displayName="PipBoy"
 credits='''Super Stimpak 3D model: "Super stimpack FALLOUT Minecraft 3D Model" by Cutey61665 (sketchfab.com/wolfyplays76), CC-BY-4.0, converted to a Minecraft block model.'''
 description='''Fallout 4 style Pip-Boy: carry weight, list inventory, container list view, favorites and a STAT page. Ships inside the SpecialVats jar.'''
