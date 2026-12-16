@@ -24,7 +24,18 @@ final class Ui {
         return w;
     }
 
-    static void row(GuiGraphics g, Font f, int x, int y, int w, String l, String r, boolean sel, boolean dim) {
+    static void row(GuiGraphics g, Font f, int x, int y, int w, String l, String r, boolean sel, boolean dim) { row(g, f, x, y, w, l, r, sel, dim, null); }
+
+    /** same row with a small item icon in front of the name */
+    static void row(GuiGraphics g, Font f, int x, int y, int w, String l, String r, boolean sel, boolean dim, net.minecraft.world.item.ItemStack ic) {
+        if (ic != null && !ic.isEmpty()) {
+            g.pose().pushPose();
+            g.pose().translate(x + 2, y - 1, 0);
+            g.pose().scale(0.65f, 0.65f, 1f);
+            g.renderItem(ic, 0, 0);
+            g.pose().popPose();
+            x += 12; w -= 12;
+        }
         int fg = sel ? 0xFF050D06 : dim ? DIM : G;
         if (sel) g.fill(x, y - 1, x + w, y + ROW - 1, G);
         int rw = r == null ? 0 : f.width(r);

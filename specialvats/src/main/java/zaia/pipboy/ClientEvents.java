@@ -41,12 +41,6 @@ public final class ClientEvents {
             if (tab && !tabWas && !mc.player.isSpectator()) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
         }
         if (o.keyPlayerList.isDefault()) { while (o.keyPlayerList.consumeClick()) { } o.keyPlayerList.setDown(false); }
-        // E = activate / use as well; the right mouse button keeps working like in Minecraft
-        if (o.keyUse.isDefault()) {
-            boolean mouse = org.lwjgl.glfw.GLFW.glfwGetMouseButton(w, 1) == 1;
-            if (e) { if (!eWas) net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(1)); o.keyUse.setDown(true); }
-            else if (eWas) o.keyUse.setDown(mouse);
-        }
         // Shift = sprint, Ctrl = sneak
         if (o.keySprint.isDefault() && o.keyShift.isDefault()) {
             o.keyShift.setDown(com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 341));
@@ -118,7 +112,7 @@ public final class ClientEvents {
         g.drawString(mc.font, t, 12, g.guiHeight() - 56, cur > max ? Ui.RED : Ui.G, true);
     }
 
-    /** "[E] Open Chest" prompt under the crosshair, like Fallout 4 */
+    /** "[RMB] Open Chest" prompt under the crosshair, like Fallout 4 */
     @SubscribeEvent
     public static void prompt(RenderGuiOverlayEvent.Post e) {
         if (e.getOverlay() != VanillaGuiOverlay.CROSSHAIR.type()) return;
@@ -143,14 +137,14 @@ public final class ClientEvents {
             else if (en instanceof net.minecraft.world.entity.vehicle.AbstractMinecart || en instanceof net.minecraft.world.entity.vehicle.Boat) { verb = "Ride"; name = en.getDisplayName().getString(); }
         }
         if (verb == null) return;
-        String key = PipConfig.FO4_KEYS.get() && mc.options.keyUse.isDefault() ? "E" : mc.options.keyUse.getTranslatedKeyMessage().getString();
+        String key = mc.options.keyUse.isDefault() ? "RMB" : mc.options.keyUse.getTranslatedKeyMessage().getString();
         String t = verb + "  " + name;
         GuiGraphics g = e.getGuiGraphics();
-        int w = g.guiWidth(), h = g.guiHeight(), tw = mc.font.width(t) + 24, x = w / 2 - tw / 2, y = h / 2 + 16;
+        int kw = mc.font.width(key) + 6, w = g.guiWidth(), h = g.guiHeight(), tw = mc.font.width(t) + kw + 12, x = w / 2 - tw / 2, y = h / 2 + 16;
         g.fill(x, y, x + tw, y + 14, 0xB0050D06);
         g.renderOutline(x, y, tw, 14, Ui.LINE);
-        g.fill(x + 3, y + 2, x + 15, y + 12, Ui.G);
-        g.drawCenteredString(mc.font, key, x + 9, y + 3, 0xFF050D06);
-        g.drawString(mc.font, t, x + 19, y + 3, Ui.G, false);
+        g.fill(x + 3, y + 2, x + 3 + kw, y + 12, Ui.G);
+        g.drawCenteredString(mc.font, key, x + 3 + kw / 2, y + 3, 0xFF050D06);
+        g.drawString(mc.font, t, x + kw + 8, y + 3, Ui.G, false);
     }
 }

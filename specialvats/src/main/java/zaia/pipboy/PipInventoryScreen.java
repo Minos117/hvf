@@ -198,7 +198,7 @@ public class PipInventoryScreen extends Screen {
             if (idx >= list.size()) break;
             Ent e = list.get(idx);
             String name = (equipped(e.inv) ? "[E] " : "") + e.st.getHoverName().getString() + (e.st.getCount() > 1 ? " (" + e.st.getCount() + ")" : "");
-            Ui.row(g, font, lx, ly + r * Ui.ROW, lw, name, Ui.num(Weights.of(e.st)), idx == sel, false);
+            Ui.row(g, font, lx, ly + r * Ui.ROW, lw, name, Ui.num(Weights.of(e.st)), idx == sel, false, e.st);
             if (Fav.is(e.st)) Ui.star(g, lx + lw - 6 - font.width(Ui.num(Weights.of(e.st))) - 8, ly + r * Ui.ROW + 1, idx == sel ? 0xFF050D06 : 0xFFFFD84A);
         }
         if (list.isEmpty()) g.drawString(font, "(empty)", lx + 3, ly, Ui.DIM, false);
