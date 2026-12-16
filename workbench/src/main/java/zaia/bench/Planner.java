@@ -47,7 +47,7 @@ final class Planner {
                     if (ing.getClass() != Ingredient.class && ing.getClass().getSimpleName().contains("NBT")) { bad = true; break; }
                     List<Item> opts = new ArrayList<>();
                     for (ItemStack s : ing.getItems()) if (!s.isEmpty() && !opts.contains(s.getItem())) opts.add(s.getItem());
-                    if (opts.isEmpty() || opts.size() > 64) { bad = true; break; }
+                    if (opts.isEmpty() || opts.size() > 4096) { bad = true; break; }
                     g.merge(opts, 1, Integer::sum);
                 }
                 if (bad || g.isEmpty()) continue;

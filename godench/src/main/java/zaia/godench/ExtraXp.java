@@ -34,7 +34,11 @@ public class ExtraXp extends Enchantment {
             var p = e.getAttackingPlayer();
             if (p == null) return;
             int lv = EnchantmentHelper.getItemEnchantmentLevel(GodEnchanted.EXTRA_XP.get(), p.getMainHandItem());
-            if (lv > 0) e.setDroppedExperience((int) Math.ceil(e.getDroppedExperience() * (1 + GodConfig.EXTRA_XP_PER_LEVEL.get() * lv)));
+            if (lv <= 0) lv = EnchantmentHelper.getItemEnchantmentLevel(GodEnchanted.EXTRA_XP.get(), p.getOffhandItem());
+            if (lv <= 0 || e.getDroppedExperience() <= 0) return;
+            int old = e.getDroppedExperience(), now = (int) Math.ceil(old * (1 + GodConfig.EXTRA_XP_PER_LEVEL.get() * lv));
+            e.setDroppedExperience(now);
+            if (p instanceof net.minecraft.server.level.ServerPlayer sp) sp.displayClientMessage(net.minecraft.network.chat.Component.literal("Extra XP " + lv + ":  " + old + " -> " + now), true);
         }
     }
 }
