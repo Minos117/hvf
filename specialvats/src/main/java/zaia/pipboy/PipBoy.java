@@ -35,19 +35,9 @@ public class PipBoy {
 
     static final net.minecraftforge.registries.DeferredRegister<net.minecraft.world.item.Item> ITEMS =
         net.minecraftforge.registries.DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.ITEMS, "pipboy");
-    /** the Pip-Boy item: right click opens the Pip-Boy list; model converted from the supplied .glb */
-    public static final net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.Item> PIP_BOY = ITEMS.register("pip_boy", () ->
-        new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties().stacksTo(1)) {
-            @Override
-            public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(net.minecraft.world.level.Level lv, net.minecraft.world.entity.player.Player p, net.minecraft.world.InteractionHand h) {
-                if (lv.isClientSide) net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> () -> ClientEvents.openPip());
-                return net.minecraft.world.InteractionResultHolder.sidedSuccess(p.getItemInHand(h), lv.isClientSide);
-            }
-        });
-
-    private static void tab(net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) {
-        if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES) e.accept(PIP_BOY);
-    }
+    /** hidden model carrier: no recipe, not in any creative tab. Only used to draw the Pip-Boy on the wrist. */
+    public static final net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.Item> PIP_BOY = ITEMS.register("pip_boy",
+        () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties().stacksTo(1)));
 
     public PipBoy() {
         Weights.load();
@@ -55,7 +45,6 @@ public class PipBoy {
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, PipConfig.SPEC);
         var bus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(bus);
-        bus.addListener(PipBoy::tab);
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new Finder());
     }
