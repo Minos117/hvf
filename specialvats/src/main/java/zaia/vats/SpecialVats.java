@@ -21,6 +21,7 @@ public class SpecialVats {
         Net.init();
         MinecraftForge.EVENT_BUS.register(new SpecialEvents());
         MinecraftForge.EVENT_BUS.register(new Progress());
+        MinecraftForge.EVENT_BUS.register(new MorePerks());
         MinecraftForge.EVENT_BUS.register(new Vats());
         if (ModList.get().isLoaded("tacz")) MinecraftForge.EVENT_BUS.register(new TaczHooks());
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
