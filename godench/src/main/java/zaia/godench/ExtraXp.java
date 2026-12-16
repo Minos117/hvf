@@ -1,0 +1,40 @@
+package zaia.godench;
+
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentCategory;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.registries.ForgeRegistries;
+
+/** Extra XP (levels I-V): mobs killed with the item drop more experience. */
+public class ExtraXp extends Enchantment {
+    public ExtraXp() { super(Rarity.RARE, EnchantmentCategory.BREAKABLE, new EquipmentSlot[]{EquipmentSlot.MAINHAND}); }
+
+    @Override public int getMaxLevel() { return 5; }
+    @Override public int getMinCost(int l) { return 5 + (l - 1) * 8; }
+    @Override public int getMaxCost(int l) { return getMinCost(l) + 40; }
+
+    @Override
+    public boolean canEnchant(ItemStack s) {
+        var k = ForgeRegistries.ITEMS.getKey(s.getItem());
+        return s.getItem() instanceof SwordItem || s.getItem() instanceof AxeItem || s.getItem() instanceof ProjectileWeaponItem
+            || s.getItem() instanceof TridentItem || (k != null && k.getNamespace().equals("tacz"));
+    }
+
+    public static class Handler {
+        @SubscribeEvent
+        public void drop(LivingExperienceDropEvent e) {
+            var p = e.getAttackingPlayer();
+            if (p == null) return;
+            int lv = EnchantmentHelper.getItemEnchantmentLevel(GodEnchanted.EXTRA_XP.get(), p.getMainHandItem());
+            if (lv > 0) e.setDroppedExperience((int) Math.ceil(e.getDroppedExperience() * (1 + GodConfig.EXTRA_XP_PER_LEVEL.get() * lv)));
+        }
+    }
+}

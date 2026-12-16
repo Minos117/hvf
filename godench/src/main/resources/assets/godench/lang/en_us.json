@@ -270,5 +270,6 @@
  "gui.godench.line1.poor": "Cost %s lvl / level",
  "gui.godench.line2.poor": "Vanilla max only",
  "gui.godench.line3.poor": "No treasure",
- "gui.godench.line4.poor": "No conflicts"
+ "gui.godench.line4.poor": "No conflicts",
+ "enchantment.godench.extra_xp": "Extra XP"
 }

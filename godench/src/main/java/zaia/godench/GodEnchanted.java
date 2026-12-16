@@ -38,10 +38,8 @@ public class GodEnchanted {
     public static final RegistryObject<MenuType<PoorEnchantedMenu>> POOR_MENU = MENUS.register("poor_enchanted",
             () -> new MenuType<>(PoorEnchantedMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
-    public static final DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>> GLM =
-            DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, ID);
-    public static final RegistryObject<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>> BOOK_BOOST =
-            GLM.register("book_boost", BookBoost.CODEC::get);
+    public static final DeferredRegister<net.minecraft.world.item.enchantment.Enchantment> ENCHANTS = DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, ID);
+    public static final RegistryObject<net.minecraft.world.item.enchantment.Enchantment> EXTRA_XP = ENCHANTS.register("extra_xp", ExtraXp::new);
 
     public GodEnchanted() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -50,9 +48,10 @@ public class GodEnchanted {
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
         MENUS.register(bus);
-        GLM.register(bus);
+        ENCHANTS.register(bus);
         Net.init();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new MoreXp());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ExtraXp.Handler());
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(ALTAR_ITEM); e.accept(POOR_ITEM); }
         });
