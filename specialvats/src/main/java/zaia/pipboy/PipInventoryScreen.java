@@ -217,7 +217,7 @@ public class PipInventoryScreen extends Screen {
         double cur = Weights.total(player.getInventory()), max = Ui.maxWeight();
         g.drawString(font, Ui.weight(cur, max), px + 8, fy - 10, cur > max ? Ui.RED : Ui.G, false);
         String hp = "HP " + (int) Math.ceil(player.getHealth()) + " / " + (int) player.getMaxHealth();
-        g.drawString(font, hp, px + pw - font.width(hp) - 8, fy - 10, Ui.G, false);
+        g.drawString(font, hp + "   LV " + player.experienceLevel, px + pw - font.width(hp + "   LV " + player.experienceLevel) - 8, fy - 10, Ui.G, false);
         String hint = "Enter equip  X drop  F favorite  C next page  Tab close";
         g.drawString(font, hint, px + 8, fy + 1, Ui.DIM, false);
 

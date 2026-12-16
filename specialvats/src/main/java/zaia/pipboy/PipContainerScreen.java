@@ -185,6 +185,7 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
         int fy = py + ph - 16;
         Ui.line(g, px + 4, fy - 3, px + pw - 4);
         g.drawString(font, "CONTAINER " + Ui.num(chestW), px + 8, fy, Ui.G, false);
+        String lvs = "LV " + inv.player.experienceLevel; g.drawString(font, lvs, px + pw - font.width(lvs) - 8, fy, Ui.G, false);
         double cur = Weights.total(inv), max = Ui.maxWeight();
         String c = Ui.weight(cur, max);
         g.drawString(font, c, px + 8 + cw + 12, fy, cur > max ? Ui.RED : Ui.G, false);
