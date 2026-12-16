@@ -31,7 +31,7 @@ enum Cat {
 
     private static boolean apparel(ItemStack s) { return s.getItem() instanceof ArmorItem || s.getItem() instanceof ShieldItem; }
 
-    private static boolean aid(ItemStack s) { return s.isEdible() || s.getItem() instanceof PotionItem; }
+    private static boolean aid(ItemStack s) { return s.isEdible() || s.getItem() instanceof PotionItem || s.is(PipBoy.SUPER_STIMPAK.get()); }
 
     private static boolean ammo(ItemStack s) { return s.getItem() instanceof ArrowItem || tacz(s, "ammo"); }
 

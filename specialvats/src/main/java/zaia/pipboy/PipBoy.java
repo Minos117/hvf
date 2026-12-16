@@ -39,12 +39,43 @@ public class PipBoy {
     public static final net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.Item> PIP_BOY = ITEMS.register("pip_boy",
         () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties().stacksTo(1)));
 
+    /** Super Stimpak: hold right click, heals 16 HP (8 hearts) and gives Regeneration; 2 s cooldown */
+    public static final net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.Item> SUPER_STIMPAK = ITEMS.register("super_stimpak",
+        () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties().stacksTo(8)) {
+            @Override public int getUseDuration(net.minecraft.world.item.ItemStack s) { return 24; }
+            @Override public net.minecraft.world.item.UseAnim getUseAnimation(net.minecraft.world.item.ItemStack s) { return net.minecraft.world.item.UseAnim.BOW; }
+            @Override
+            public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(net.minecraft.world.level.Level lv, net.minecraft.world.entity.player.Player p, net.minecraft.world.InteractionHand h) {
+                if (p.getHealth() >= p.getMaxHealth() || p.getCooldowns().isOnCooldown(this)) return net.minecraft.world.InteractionResultHolder.fail(p.getItemInHand(h));
+                p.startUsingItem(h);
+                return net.minecraft.world.InteractionResultHolder.consume(p.getItemInHand(h));
+            }
+            @Override
+            public net.minecraft.world.item.ItemStack finishUsingItem(net.minecraft.world.item.ItemStack s, net.minecraft.world.level.Level lv, net.minecraft.world.entity.LivingEntity e) {
+                if (!lv.isClientSide) {
+                    e.heal(16f);
+                    e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 1));
+                    lv.playSound(null, e.getX(), e.getY(), e.getZ(), net.minecraft.sounds.SoundEvents.BREWING_STAND_BREW, net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1.6f);
+                }
+                if (e instanceof net.minecraft.world.entity.player.Player pl) {
+                    pl.getCooldowns().addCooldown(this, 40);
+                    if (!pl.getAbilities().instabuild) s.shrink(1);
+                }
+                return s;
+            }
+        });
+
+    private static void tab(net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) {
+        if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.FOOD_AND_DRINKS) e.accept(SUPER_STIMPAK);
+    }
+
     public PipBoy() {
         Weights.load();
         Net.init();
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, PipConfig.SPEC);
         var bus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(bus);
+        bus.addListener(PipBoy::tab);
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new Finder());
     }
