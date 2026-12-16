@@ -33,12 +33,14 @@ final class Service {
     }
 
     static List<ResourceLocation> list(ServerPlayer p, BlockPos o) {
-        Map<Item, Integer> base = storage(p, o).count(p);
+        Storage stg = storage(p, o);
+        Map<Item, Integer> base = stg.count(p);
         Planner.Ctx c = Planner.ctx(p.serverLevel(), base);
         List<ResourceLocation> out = new ArrayList<>();
         for (Item it : c.idx.keySet()) {
             if (Planner.test(c, it, 1)) out.add(ForgeRegistries.ITEMS.getKey(it));
         }
+        com.mojang.logging.LogUtils.getLogger().info("[zaiabench] sources={} stock items={} craftable={}", stg.sourceCount(), base.size(), out.size());
         return out;
     }
 

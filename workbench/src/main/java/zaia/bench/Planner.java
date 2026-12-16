@@ -33,7 +33,9 @@ final class Planner {
         RecipeManager rm = l.getRecipeManager();
         if (rm == cacheKey && cache != null) return cache;
         Map<Item, List<Rec>> m = new HashMap<>();
+        int skipped = 0, total = 0;
         for (CraftingRecipe r : rm.getAllRecipesFor(RecipeType.CRAFTING)) {
+            total++;
             try {
                 if (r instanceof CustomRecipe) continue;
                 ItemStack res = r.getResultItem(l.registryAccess());
@@ -42,7 +44,7 @@ final class Planner {
                 boolean bad = false;
                 for (Ingredient ing : r.getIngredients()) {
                     if (ing.isEmpty()) continue;
-                    if (!ing.isSimple()) { bad = true; break; }
+                    if (ing.getClass() != Ingredient.class && ing.getClass().getSimpleName().contains("NBT")) { bad = true; break; }
                     List<Item> opts = new ArrayList<>();
                     for (ItemStack s : ing.getItems()) if (!s.isEmpty() && !opts.contains(s.getItem())) opts.add(s.getItem());
                     if (opts.isEmpty() || opts.size() > 64) { bad = true; break; }
@@ -52,9 +54,10 @@ final class Planner {
                 List<Req> reqs = new ArrayList<>();
                 for (var e : g.entrySet()) reqs.add(new Req(e.getKey().toArray(new Item[0]), e.getValue()));
                 m.computeIfAbsent(res.getItem(), k -> new ArrayList<>()).add(new Rec(res.getItem(), res.getCount(), reqs));
-            } catch (Exception ignored) { }
+            } catch (Exception ex) { skipped++; }
         }
         for (List<Rec> v : m.values()) v.sort(Comparator.comparingInt(x -> x.reqs().stream().mapToInt(Req::n).sum()));
+        com.mojang.logging.LogUtils.getLogger().info("[zaiabench] recipes indexed: {} of {} crafting recipes ({} errors), {} result items", m.values().stream().mapToInt(List::size).sum(), total, skipped, m.size());
         cacheKey = rm;
         cache = m;
         return m;

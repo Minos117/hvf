@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="zaiabench"
-version="1.0.2"
+version="1.0.3"
 displayName="ZAIA Workbench"
 credits="Workbench model: 'Stylized Weapons Workbench' (Fallout 4 style), rebuilt from cubes with vanilla textures."
 description='''A 2x2x1 workbench that crafts straight from every chest within 10 blocks, including all the intermediate steps (log -> planks -> sticks -> tool).'''

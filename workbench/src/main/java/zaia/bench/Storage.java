@@ -34,6 +34,8 @@ import java.util.Set;
 final class Storage {
     private final List<IItemHandler> chests = new ArrayList<>();
 
+    int sourceCount() { return chests.size(); }
+
     static boolean usable(ItemStack s) { return !s.isEmpty() && !s.hasTag() && !s.isDamaged(); }
 
     static Storage scan(ServerLevel level, BlockPos origin, Direction facing) {
