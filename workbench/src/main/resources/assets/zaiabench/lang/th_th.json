@@ -1,0 +1,16 @@
+{
+ "block.zaiabench.workbench": "โต๊ะช่างอาวุธ",
+ "gui.zaiabench.title": "โต๊ะช่างอาวุธ",
+ "gui.zaiabench.search": "ค้นหา...",
+ "gui.zaiabench.craft": "คราฟ",
+ "gui.zaiabench.max": "สูงสุด",
+ "gui.zaiabench.hint": "เลือกไอเท็ม รายการนี้คือของที่คราฟได้จากหีบในรัศมี %s บล็อกและช่องเก็บของคุณ รวมขั้นตอนระหว่างทางทั้งหมด",
+ "gui.zaiabench.make": "คราฟ x%s (สูงสุด %s)",
+ "gui.zaiabench.steps": "ขั้นตอน:",
+ "gui.zaiabench.uses": "ใช้วัตถุดิบ:",
+ "gui.zaiabench.extra": "ของเหลือ:",
+ "gui.zaiabench.none": "วัตถุดิบไม่พอ",
+ "gui.zaiabench.empty": "ไม่มีอะไรให้คราฟ",
+ "msg.zaiabench.done": "คราฟ %s x%s แล้ว",
+ "msg.zaiabench.fail": "คราฟไม่สำเร็จ (วัตถุดิบเปลี่ยนไป)"
+}

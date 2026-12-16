@@ -1,0 +1,96 @@
+package zaia.bench;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/** Server side of the workbench: list, plan, craft. */
+final class Service {
+    static boolean valid(ServerPlayer p, BlockPos o) {
+        if (p.distanceToSqr(Vec3.atCenterOf(o)) > 100) return false;
+        BlockState s = p.serverLevel().getBlockState(o);
+        return s.getBlock() instanceof BenchBlock && s.getValue(BenchBlock.PART) == 0;
+    }
+
+    private static Storage storage(ServerPlayer p, BlockPos o) {
+        return Storage.scan(p.serverLevel(), o, p.serverLevel().getBlockState(o).getValue(BenchBlock.FACING));
+    }
+
+    static void open(ServerPlayer p, BlockPos o) {
+        Net.toClient(p, new Net.Open(o, BenchConfig.RADIUS.get(), list(p, o)));
+    }
+
+    static List<ResourceLocation> list(ServerPlayer p, BlockPos o) {
+        Map<Item, Integer> base = storage(p, o).count(p);
+        Planner.Ctx c = Planner.ctx(p.serverLevel(), base);
+        List<ResourceLocation> out = new ArrayList<>();
+        for (Item it : c.idx.keySet()) {
+            if (Planner.test(c, it, 1)) out.add(ForgeRegistries.ITEMS.getKey(it));
+        }
+        return out;
+    }
+
+    static Net.Detail detail(ServerPlayer p, BlockPos o, ResourceLocation id, int units) {
+        Item it = ForgeRegistries.ITEMS.getValue(id);
+        List<Net.Cnt> none = List.of();
+        if (it == null || it == Items.AIR) return new Net.Detail(id, 0, 0, none, none, none);
+        Map<Item, Integer> base = storage(p, o).count(p);
+        int cap = BenchConfig.MAX_UNITS.get();
+        int max = Planner.max(Planner.ctx(p.serverLevel(), base), it, cap);
+        if (max <= 0) return new Net.Detail(id, 0, 0, none, none, none);
+        int u = units < 0 ? max : Math.max(1, Math.min(units, max));
+        Planner.Ctx c = Planner.ctx(p.serverLevel(), base);
+        if (!Planner.fresh(c, it, u)) return new Net.Detail(id, 0, max, none, none, none);
+        List<Net.Cnt> steps = new ArrayList<>(), uses = new ArrayList<>(), extra = new ArrayList<>();
+        for (Planner.Step s : c.steps) steps.add(new Net.Cnt(ForgeRegistries.ITEMS.getKey(s.rec().result()), s.crafts() * s.rec().out()));
+        for (var e : Planner.delta(base, c.st).entrySet()) {
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(e.getKey());
+            if (e.getValue() < 0) uses.add(new Net.Cnt(k, -e.getValue()));
+            else if (e.getKey() != it) extra.add(new Net.Cnt(k, e.getValue()));
+        }
+        return new Net.Detail(id, u, max, steps, uses, extra);
+    }
+
+    static void craft(ServerPlayer p, BlockPos o, ResourceLocation id, int units) {
+        Item it = ForgeRegistries.ITEMS.getValue(id);
+        if (it == null || it == Items.AIR) return;
+        Storage st = storage(p, o);
+        Map<Item, Integer> base = st.count(p);
+        int max = Planner.max(Planner.ctx(p.serverLevel(), base), it, BenchConfig.MAX_UNITS.get());
+        int u = units < 0 ? max : Math.min(units, max);
+        Planner.Ctx c = Planner.ctx(p.serverLevel(), base);
+        if (u <= 0 || !Planner.fresh(c, it, u)) { p.displayClientMessage(Component.translatable("msg.zaiabench.fail"), true); return; }
+        Map<Item, Integer> d = Planner.delta(base, c.st);
+        for (var e : d.entrySet()) {
+            if (e.getValue() < 0 && st.extract(p, e.getKey(), -e.getValue(), true) < -e.getValue()) {
+                p.displayClientMessage(Component.translatable("msg.zaiabench.fail"), true);
+                return;
+            }
+        }
+        for (var e : d.entrySet()) if (e.getValue() < 0) st.extract(p, e.getKey(), -e.getValue(), false);
+        for (var e : d.entrySet()) {
+            int n = e.getValue();
+            while (n > 0) {
+                int k = Math.min(n, e.getKey().getMaxStackSize());
+                ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(e.getKey(), k));
+                n -= k;
+            }
+        }
+        p.displayClientMessage(Component.translatable("msg.zaiabench.done", new ItemStack(it).getHoverName(), d.getOrDefault(it, u)), true);
+        open(p, o);
+    }
+
+    private Service() { }
+}

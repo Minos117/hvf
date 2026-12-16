@@ -1,0 +1,190 @@
+package zaia.bench;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Works out how to make an item from the stock, crafting every missing intermediate on the way (log -> planks -> sticks -> tool). */
+final class Planner {
+    static final int MAXD = 8, BUDGET = 6000;
+
+    record Req(Item[] opts, int n) { }
+    record Rec(Item result, int out, List<Req> reqs) { }
+    record Step(Rec rec, int crafts) { }
+
+    private static RecipeManager cacheKey;
+    private static Map<Item, List<Rec>> cache;
+
+    static synchronized Map<Item, List<Rec>> index(ServerLevel l) {
+        RecipeManager rm = l.getRecipeManager();
+        if (rm == cacheKey && cache != null) return cache;
+        Map<Item, List<Rec>> m = new HashMap<>();
+        for (CraftingRecipe r : rm.getAllRecipesFor(RecipeType.CRAFTING)) {
+            try {
+                if (r instanceof CustomRecipe) continue;
+                ItemStack res = r.getResultItem(l.registryAccess());
+                if (res.isEmpty() || res.hasTag()) continue;
+                LinkedHashMap<List<Item>, Integer> g = new LinkedHashMap<>();
+                boolean bad = false;
+                for (Ingredient ing : r.getIngredients()) {
+                    if (ing.isEmpty()) continue;
+                    if (!ing.isSimple()) { bad = true; break; }
+                    List<Item> opts = new ArrayList<>();
+                    for (ItemStack s : ing.getItems()) if (!s.isEmpty() && !opts.contains(s.getItem())) opts.add(s.getItem());
+                    if (opts.isEmpty() || opts.size() > 64) { bad = true; break; }
+                    g.merge(opts, 1, Integer::sum);
+                }
+                if (bad || g.isEmpty()) continue;
+                List<Req> reqs = new ArrayList<>();
+                for (var e : g.entrySet()) reqs.add(new Req(e.getKey().toArray(new Item[0]), e.getValue()));
+                m.computeIfAbsent(res.getItem(), k -> new ArrayList<>()).add(new Rec(res.getItem(), res.getCount(), reqs));
+            } catch (Exception ignored) { }
+        }
+        for (List<Rec> v : m.values()) v.sort(Comparator.comparingInt(x -> x.reqs().stream().mapToInt(Req::n).sum()));
+        cacheKey = rm;
+        cache = m;
+        return m;
+    }
+
+    private record Ch(Item item, int d) { }
+
+    static final class Stock {
+        final HashMap<Item, Integer> m;
+        private final ArrayList<Ch> log = new ArrayList<>();
+        Stock(Map<Item, Integer> base) { m = new HashMap<>(base); }
+        int get(Item i) { return m.getOrDefault(i, 0); }
+        void add(Item i, int d) { if (d == 0) return; m.merge(i, d, Integer::sum); log.add(new Ch(i, d)); }
+        int mark() { return log.size(); }
+        void rollback(int mk) { while (log.size() > mk) { Ch c = log.remove(log.size() - 1); m.merge(c.item(), -c.d(), Integer::sum); } }
+    }
+
+    static final class Ctx {
+        final Map<Item, List<Rec>> idx;
+        final Stock st;
+        final List<Step> steps = new ArrayList<>();
+        final Set<Item> path = new HashSet<>();
+        int budget = BUDGET;
+        Ctx(Map<Item, List<Rec>> idx, Map<Item, Integer> base) { this.idx = idx; this.st = new Stock(base); }
+        void reset() { steps.clear(); path.clear(); budget = BUDGET; }
+    }
+
+    static Ctx ctx(ServerLevel l, Map<Item, Integer> base) { return new Ctx(index(l), base); }
+
+    private static void remainder(Ctx c, Item item, int n) {
+        if (n > 0 && item.hasCraftingRemainingItem()) {
+            Item r = item.getCraftingRemainingItem();
+            if (r != null) c.st.add(r, n);
+        }
+    }
+
+    /** consume ingredients of r for `crafts` crafts and record the step; the caller books the products */
+    private static boolean craft(Ctx c, Rec r, int crafts, int depth) {
+        for (Req q : r.reqs()) if (!satisfy(c, q.opts(), q.n() * crafts, depth + 1)) return false;
+        c.steps.add(new Step(r, crafts));
+        return true;
+    }
+
+    private static boolean satisfy(Ctx c, Item[] opts, int n, int depth) {
+        int rem = n;
+        for (Item o : opts) {
+            int t = Math.min(c.st.get(o), rem);
+            if (t > 0) { c.st.add(o, -t); remainder(c, o, t); rem -= t; if (rem == 0) return true; }
+        }
+        for (Item o : opts) {
+            int mk = c.st.mark(), sm = c.steps.size();
+            if (make(c, o, rem, depth)) return true;
+            c.st.rollback(mk);
+            while (c.steps.size() > sm) c.steps.remove(c.steps.size() - 1);
+            if (c.budget < 0) return false;
+        }
+        return false;
+    }
+
+    /** get `need` of item: from stock first, then by crafting */
+    private static boolean make(Ctx c, Item item, int need, int depth) {
+        int t = Math.min(c.st.get(item), need);
+        if (t > 0) { c.st.add(item, -t); remainder(c, item, t); need -= t; }
+        if (need <= 0) return true;
+        List<Rec> rs = c.idx.get(item);
+        if (rs == null || depth >= MAXD || c.path.contains(item) || --c.budget < 0) return false;
+        c.path.add(item);
+        try {
+            for (Rec r : rs) {
+                int mk = c.st.mark(), sm = c.steps.size();
+                int crafts = (need + r.out() - 1) / r.out();
+                if (craft(c, r, crafts, depth)) {
+                    c.st.add(item, crafts * r.out() - need);
+                    remainder(c, item, need);
+                    return true;
+                }
+                c.st.rollback(mk);
+                while (c.steps.size() > sm) c.steps.remove(c.steps.size() - 1);
+                if (c.budget < 0) return false;
+            }
+            return false;
+        } finally { c.path.remove(item); }
+    }
+
+    /** craft at least `units` of item (always by crafting, even if some are already in stock); the products go into the stock */
+    static boolean fresh(Ctx c, Item item, int units) {
+        List<Rec> rs = c.idx.get(item);
+        if (rs == null) return false;
+        c.path.add(item);
+        try {
+            for (Rec r : rs) {
+                int mk = c.st.mark(), sm = c.steps.size();
+                int crafts = (units + r.out() - 1) / r.out();
+                if (craft(c, r, crafts, 0)) { c.st.add(item, crafts * r.out()); return true; }
+                c.st.rollback(mk);
+                while (c.steps.size() > sm) c.steps.remove(c.steps.size() - 1);
+                if (c.budget < 0) return false;
+            }
+            return false;
+        } finally { c.path.remove(item); }
+    }
+
+    static boolean test(Ctx c, Item item, int units) {
+        c.reset();
+        int mk = c.st.mark();
+        boolean ok = fresh(c, item, units);
+        c.st.rollback(mk);
+        return ok;
+    }
+
+    static int max(Ctx c, Item item, int cap) {
+        if (!test(c, item, 1)) return 0;
+        int lo = 1, hi = 2;
+        while (hi <= cap && test(c, item, hi)) { lo = hi; hi *= 2; }
+        if (hi > cap) hi = cap + 1;
+        while (hi - lo > 1) {
+            int mid = (lo + hi) >>> 1;
+            if (test(c, item, mid)) lo = mid; else hi = mid;
+        }
+        return lo;
+    }
+
+    /** final stock minus base stock */
+    static Map<Item, Integer> delta(Map<Item, Integer> base, Stock st) {
+        Map<Item, Integer> d = new HashMap<>();
+        Set<Item> keys = new HashSet<>(base.keySet());
+        keys.addAll(st.m.keySet());
+        for (Item i : keys) { int x = st.get(i) - base.getOrDefault(i, 0); if (x != 0) d.put(i, x); }
+        return d;
+    }
+
+    private Planner() { }
+}

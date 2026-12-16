@@ -1,0 +1,3 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["III","PTP","LLL"],
+ "key":{"I":{"item":"minecraft:iron_ingot"},"P":{"tag":"minecraft:planks"},"T":{"item":"minecraft:crafting_table"},"L":{"tag":"minecraft:logs"}},
+ "result":{"item":"zaiabench:workbench"}}

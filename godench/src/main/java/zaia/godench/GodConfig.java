@@ -8,7 +8,8 @@ public final class GodConfig {
     public static final ForgeConfigSpec.IntValue MAX_LEVEL;
     public static final ForgeConfigSpec.BooleanValue ALLOW_CONFLICTS;
     public static final ForgeConfigSpec.IntValue POOR_XP_PER_LEVEL;
-    public static final ForgeConfigSpec.DoubleValue XP_MULT;
+    public static final ForgeConfigSpec.DoubleValue XP_MULT, BOOK_MULT;
+    public static final ForgeConfigSpec.IntValue BOOK_CAP;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -20,6 +21,10 @@ public final class GodConfig {
                 .defineInRange("poorXpPerLevel", 1, 0, 10);
         XP_MULT = b.comment("Experience multiplier for everything that gives XP orbs (mining, kills, smelting, breeding...). 1.0 = vanilla.")
                 .defineInRange("xpMultiplier", 2.0, 1.0, 20.0);
+        BOOK_MULT = b.comment("Enchanted books found as loot (chests, fishing, mob drops) get their enchantment levels multiplied by this (2.0 = 200%). 1.0 = vanilla.")
+                .defineInRange("bookLevelMultiplier", 2.0, 1.0, 10.0);
+        BOOK_CAP = b.comment("Loot books are never boosted above this level (enchantments whose vanilla maximum is 1 stay at 1, levels already higher are left alone).")
+                .defineInRange("bookLevelCap", 5, 1, 255);
         SPEC = b.build();
     }
 

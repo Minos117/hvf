@@ -1,0 +1,16 @@
+{
+ "block.zaiabench.workbench": "Weapons Workbench",
+ "gui.zaiabench.title": "Weapons Workbench",
+ "gui.zaiabench.search": "Search...",
+ "gui.zaiabench.craft": "Craft",
+ "gui.zaiabench.max": "MAX",
+ "gui.zaiabench.hint": "Pick an item. Everything craftable from chests within %s blocks and your inventory is listed, intermediate steps included.",
+ "gui.zaiabench.make": "Craft x%s (max %s)",
+ "gui.zaiabench.steps": "Steps:",
+ "gui.zaiabench.uses": "Uses:",
+ "gui.zaiabench.extra": "Left over:",
+ "gui.zaiabench.none": "Missing materials",
+ "gui.zaiabench.empty": "Nothing craftable",
+ "msg.zaiabench.done": "Crafted %s x%s",
+ "msg.zaiabench.fail": "Could not craft (materials changed)"
+}
