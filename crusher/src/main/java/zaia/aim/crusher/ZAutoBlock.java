@@ -28,6 +28,7 @@ public abstract class ZAutoBlock extends BaseEntityBlock {
 
     @Override
     public InteractionResult use(BlockState s, Level l, BlockPos p, Player pl, InteractionHand h, BlockHitResult r) {
+        if (net.minecraftforge.fluids.FluidUtil.interactWithFluidHandler(pl, h, l, p, r.getDirection())) return InteractionResult.sidedSuccess(l.isClientSide);
         if (l.isClientSide) return InteractionResult.SUCCESS;
         if (l.getBlockEntity(p) instanceof ZAutoBE be) pl.openMenu(be);
         return InteractionResult.CONSUME;
@@ -72,5 +73,13 @@ public abstract class ZAutoBlock extends BaseEntityBlock {
         @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l, BlockState s, BlockEntityType<T> t) {
             return l.isClientSide ? null : createTickerHelper(t, ZaiaCrusher.SIEVE_BE.get(), ZAutoBE::tick);
         }
+    }
+
+    public static class LavaFurnace extends ZAutoBlock {
+        @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState s) { return new ZAutoBE.LavaFurnace(pos, s); }
+        @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l, BlockState s, BlockEntityType<T> t) {
+            return l.isClientSide ? null : createTickerHelper(t, ZaiaCrusher.FURNACE_BE.get(), ZAutoBE::tick);
+        }
+        @Override public int getLightEmission(BlockState s, net.minecraft.world.level.BlockGetter g, BlockPos p) { return g.getBlockEntity(p) instanceof ZAutoBE be && be.isBurning() ? 13 : 0; }
     }
 }

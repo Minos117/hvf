@@ -19,7 +19,7 @@ public class ZAutoMenu extends AbstractContainerMenu {
     final int machineSlots, invStart;
 
     public static ZAutoMenu client(MenuType<?> t, int id, Inventory inv, boolean sieve) {
-        return new ZAutoMenu(t, id, inv, new SimpleContainer(sieve ? 23 : 4), new SimpleContainerData(4), sieve);
+        return new ZAutoMenu(t, id, inv, new SimpleContainer(sieve ? 23 : 4), new SimpleContainerData(7), sieve);
     }
 
     public ZAutoMenu(MenuType<?> t, int id, Inventory inv, Container box, ContainerData data, boolean sieve) {

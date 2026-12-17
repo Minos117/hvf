@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "BBB",
+  "BFB",
+  "BLB"
+ ],
+ "key": {
+  "B": {
+   "item": "minecraft:blackstone"
+  },
+  "F": {
+   "item": "minecraft:furnace"
+  },
+  "L": {
+   "item": "minecraft:lava_bucket"
+  }
+ },
+ "result": {
+  "item": "zaiacrusher:lava_furnace"
+ }
+}

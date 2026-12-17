@@ -1,0 +1,14 @@
+{
+ "parent": "minecraft:block/cube",
+ "textures": {
+  "particle": "#side",
+  "side": "zaiacrusher:block/lava_furnace_side",
+  "top": "zaiacrusher:block/lava_furnace_top",
+  "down": "minecraft:block/polished_blackstone",
+  "north": "#side",
+  "south": "#side",
+  "east": "#side",
+  "west": "#side",
+  "up": "#top"
+ }
+}

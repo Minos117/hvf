@@ -33,6 +33,11 @@ public class ZAutoScreen extends AbstractContainerScreen<ZAutoMenu> {
         g.fill(bx, by, bx + 10, by + bh, 0xFF373737);
         int fh = (bh - 2) * burn / max;
         g.fill(bx + 1, by + bh - 1 - fh, bx + 9, by + bh - 1, 0xFFF08014);
+        // liquid fuel tank (next to the burn bar)
+        int tx = x + 20, tcap = Math.max(1, menu.data.get(5)), tamt = menu.data.get(4), kind = menu.data.get(6);
+        g.fill(tx, by, tx + 10, by + bh, 0xFF373737);
+        int th = (bh - 2) * tamt / tcap;
+        g.fill(tx + 1, by + bh - 1 - th, tx + 9, by + bh - 1, kind == 1 ? 0xFFE8601C : 0xFF3A2A14);
         // arrow + flame
         int ax = menu.sieve ? x + 62 : x + 98, ay = menu.sieve ? y + 40 : y + 26;
         g.blit(TEX, ax, ay, 79, 34, 24, 17);                      // empty arrow
@@ -49,6 +54,8 @@ public class ZAutoScreen extends AbstractContainerScreen<ZAutoMenu> {
         int bx = leftPos + 8, by = topPos + 17, bh = menu.sieve ? 80 : 56;
         if (mx >= bx && mx < bx + 10 && my >= by && my < by + bh)
             g.renderTooltip(font, Component.literal(menu.data.get(2) / 20 + " s"), mx, my);
+        else if (mx >= leftPos + 20 && mx < leftPos + 30 && my >= by && my < by + bh)
+            g.renderTooltip(font, Component.literal(menu.data.get(4) + " / " + menu.data.get(5) + " mB"), mx, my);
         else renderTooltip(g, mx, my);
     }
 }

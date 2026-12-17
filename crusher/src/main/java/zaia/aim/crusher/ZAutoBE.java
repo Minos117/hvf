@@ -25,6 +25,9 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.wrapper.SidedInvWrapper;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,10 +43,21 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
     protected final NonNullList<ItemStack> items;
     protected int progress, burn, burnMax = 1600;
     protected final List<ItemStack> pending = new ArrayList<>();
+    /** liquid fuel (lava, oil ...): 100 mB = one tenth of a bucket's burn time */
+    protected final FluidTank tank = new FluidTank(ZConfig.tankMb(), fs -> ZConfig.fluidFuel(fs.getFluid()) > 0) { @Override protected void onContentsChanged() { setChanged(); } };
+    private final LazyOptional<IFluidHandler> fluidCap = LazyOptional.of(() -> new IFluidHandler() {
+        @Override public int getTanks() { return 1; }
+        @Override public FluidStack getFluidInTank(int t) { return tank.getFluid(); }
+        @Override public int getTankCapacity(int t) { return tank.getCapacity(); }
+        @Override public boolean isFluidValid(int t, FluidStack st) { return tank.isFluidValid(st); }
+        @Override public int fill(FluidStack st, FluidAction a) { return tank.fill(st, a); }
+        @Override public FluidStack drain(FluidStack st, FluidAction a) { return FluidStack.EMPTY; }
+        @Override public FluidStack drain(int n, FluidAction a) { return FluidStack.EMPTY; }
+    });
     final ContainerData data = new ContainerData() {
-        @Override public int get(int i) { return switch (i) { case 0 -> progress * 1000 / Math.max(1, total() * 100); case 1 -> 1000; case 2 -> burn; default -> burnMax; }; }
+        @Override public int get(int i) { return switch (i) { case 0 -> progress * 1000 / Math.max(1, total() * 100); case 1 -> 1000; case 2 -> burn; case 3 -> burnMax; case 4 -> tank.getFluidAmount(); case 5 -> tank.getCapacity(); default -> tank.isEmpty() ? 0 : net.minecraftforge.registries.ForgeRegistries.FLUIDS.getKey(tank.getFluid().getFluid()).getPath().contains("lava") ? 1 : 2; }; }
         @Override public void set(int i, int v) { }
-        @Override public int getCount() { return 4; }
+        @Override public int getCount() { return 7; }
     };
     private final LazyOptional<? extends net.minecraftforge.items.IItemHandlerModifiable>[] handlers = SidedInvWrapper.create(this, Direction.DOWN, Direction.UP, Direction.NORTH);
 
@@ -60,6 +74,8 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
     /** progress finished: produce results into pending */
     protected abstract void finish(ServerLevel l);
     protected abstract boolean sieve();
+
+    public boolean isBurning() { return burn > 0; }
 
     public static boolean isCoal(ItemStack s) { return s.is(net.minecraft.tags.ItemTags.COALS); }
 
@@ -88,6 +104,10 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
         boolean can = be.canWork(sl);
         boolean sync = false;
         if (be.burn > 0) { be.burn--; sync = true; }
+        if (can && be.burn <= 0 && be.tank.getFluidAmount() >= 100) {
+            int tpb = ZConfig.fluidFuel(be.tank.getFluid().getFluid());
+            if (tpb > 0) { be.tank.drain(100, IFluidHandler.FluidAction.EXECUTE); be.burn = be.burnMax = Math.max(1, tpb / 10); sync = true; }
+        }
         if (can && be.burn <= 0 && isCoal(be.items.get(COAL))) {
             be.items.get(COAL).shrink(1);
             be.burn = be.burnMax = ZConfig.coalTicks();
@@ -130,6 +150,7 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
         t.putInt("Progress", progress);
         t.putInt("Burn", burn);
         t.putInt("BurnMax", burnMax);
+        t.put("Tank", tank.writeToNBT(new CompoundTag()));
         ListTag lt = new ListTag();
         for (ItemStack st : pending) lt.add(st.save(new CompoundTag()));
         t.put("Pending", lt);
@@ -143,6 +164,7 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
         progress = t.getInt("Progress");
         burn = t.getInt("Burn");
         burnMax = Math.max(1, t.getInt("BurnMax"));
+        tank.readFromNBT(t.getCompound("Tank"));
         pending.clear();
         for (var e : t.getList("Pending", 10)) pending.add(ItemStack.of((CompoundTag) e));
     }
@@ -152,6 +174,7 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
         if (!remove && cap == ForgeCapabilities.ITEM_HANDLER) {
             return (side == Direction.DOWN ? handlers[0] : side == null || side == Direction.UP ? handlers[1] : handlers[2]).cast();
         }
+        if (!remove && cap == ForgeCapabilities.FLUID_HANDLER) return fluidCap.cast();
         return super.getCapability(cap, side);
     }
 
@@ -159,6 +182,7 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
     public void invalidateCaps() {
         super.invalidateCaps();
         for (var h : handlers) h.invalidate();
+        fluidCap.invalidate();
     }
 
     // ---------------------------------------------------------------- hammer
@@ -254,6 +278,52 @@ public abstract class ZAutoBE extends BaseContainerBlockEntity implements Worldl
             return switch (slot) {
                 case 0 -> ZAutoRecipes.anySievable(level, s);
                 case 1 -> ZAutoRecipes.isMesh(s);
+                case COAL -> isCoal(s);
+                default -> false;
+            };
+        }
+    }
+    // ---------------------------------------------------------------- lava furnace
+
+    /** Smelts like a furnace but burns liquid fuel (or coal); slot 1 takes an Efficiency book / tool as the speed upgrade. */
+    public static class LavaFurnace extends ZAutoBE {
+        public LavaFurnace(BlockPos p, BlockState s) { super(ZaiaCrusher.FURNACE_BE.get(), p, s, 4); }
+        @Override protected boolean sieve() { return false; }
+        @Override protected int total() { return ZConfig.furnaceTicks(); }
+        @Override protected int speed() { return Math.round(100 * (1f + 0.5f * effLevel(items.get(1)))); }
+        @Override protected Component getDefaultName() { return Component.translatable("block.zaiacrusher.lava_furnace"); }
+
+        static int effLevel(ItemStack s) {
+            return s.isEmpty() ? 0 : net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantments(s).getOrDefault(net.minecraft.world.item.enchantment.Enchantments.BLOCK_EFFICIENCY, 0);
+        }
+
+        private ItemStack result(ServerLevel l, ItemStack in) {
+            if (in.isEmpty()) return ItemStack.EMPTY;
+            return l.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, new net.minecraft.world.SimpleContainer(in.copy()), l)
+                    .map(r -> r.assemble(new net.minecraft.world.SimpleContainer(in.copy()), l.registryAccess())).orElse(ItemStack.EMPTY);
+        }
+
+        @Override
+        protected boolean canWork(ServerLevel l) {
+            ItemStack out = result(l, items.get(0));
+            if (out.isEmpty()) return false;
+            ItemStack o = items.get(OUT);
+            return o.isEmpty() || (ItemStack.isSameItemSameTags(o, out) && o.getCount() + out.getCount() <= o.getMaxStackSize());
+        }
+
+        @Override
+        protected void finish(ServerLevel l) {
+            ItemStack out = result(l, items.get(0));
+            if (out.isEmpty()) return;
+            items.get(0).shrink(1);
+            pending.add(out);
+        }
+
+        @Override
+        public boolean canPlaceItem(int slot, ItemStack s) {
+            return switch (slot) {
+                case 0 -> !(level instanceof ServerLevel sl) || !result(sl, s).isEmpty();
+                case 1 -> effLevel(s) > 0;
                 case COAL -> isCoal(s);
                 default -> false;
             };
