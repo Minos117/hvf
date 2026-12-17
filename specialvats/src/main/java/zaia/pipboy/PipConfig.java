@@ -15,7 +15,7 @@ public final class PipConfig {
         FO4_KEYS = b.comment("Fallout 4 keys: Tab = Pip-Boy, Shift = sprint, Ctrl = sneak. Nothing is saved to options.txt").define("fallout4Keys", true);
         MINIMAP = b.comment("Small map with your marks in the top right corner of the HUD").define("minimap", true);
         WRIST = b.comment("Show the Pip-Boy on your wrist (raised arm while it is open, and in third person F5)").define("wristPipboy", true);
-        HAND = b.comment("Wrist hand: ASK (asked when you enter a world), LEFT or RIGHT").define("wristHand", "ASK");
+        HAND = b.comment("Wrist hand: LEFT (default) or RIGHT").define("wristHand", "LEFT");
         SPEC = b.build();
     }
 }

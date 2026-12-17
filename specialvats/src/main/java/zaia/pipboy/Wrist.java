@@ -31,7 +31,7 @@ public final class Wrist {
     /** which arm carries the Pip-Boy, null while undecided */
     public static HumanoidArm arm() {
         String h = PipConfig.HAND.get();
-        return h.equalsIgnoreCase("LEFT") ? HumanoidArm.LEFT : h.equalsIgnoreCase("RIGHT") ? HumanoidArm.RIGHT : null;
+        return h.equalsIgnoreCase("RIGHT") ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
     }
 
     static boolean isPip(Screen s) {
@@ -62,11 +62,35 @@ public final class Wrist {
         ps.popPose();
     }
 
+    /** The Pip screens cover the 3D hand, so the raised arm with the Pip-Boy is drawn again on top of the screen, bottom corner. */
     @SubscribeEvent
-    public static void ask(net.minecraftforge.event.TickEvent.ClientTickEvent e) {
-        if (e.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+    public static void overGui(net.minecraftforge.client.event.ScreenEvent.Render.Post e) {
         var mc = Minecraft.getInstance();
-        if (mc.player != null && mc.screen == null && PipConfig.WRIST.get() && arm() == null && PipConfig.HAND.get().equalsIgnoreCase("ASK")) mc.setScreen(new HandScreen());
+        HumanoidArm w = arm();
+        var pl = mc.player;
+        if (pl == null || w == null || !PipConfig.WRIST.get() || !isPip(e.getScreen())) return;
+        step();
+        if (p <= 0f) return;
+        boolean right = w == HumanoidArm.RIGHT;
+        float eq = 1f - Mth.sin(p * Mth.HALF_PI);
+        var g = e.getGuiGraphics();
+        PoseStack ps = g.pose();
+        float S = Math.max(70f, mc.getWindow().getGuiScaledHeight() * 0.28f);
+        float x = right ? mc.getWindow().getGuiScaledWidth() - S * 0.35f : S * 0.35f;
+        float y = mc.getWindow().getGuiScaledHeight() + S * 0.55f + eq * S * 1.4f;
+        ps.pushPose();
+        ps.translate(x, y, 400f);
+        ps.scale(S, S, S);
+        ps.mulPose(Axis.ZP.rotationDegrees(right ? 155f : 205f));
+        com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
+        com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+        var bs = mc.renderBuffers().bufferSource();
+        var r = (PlayerRenderer) mc.getEntityRenderDispatcher().getRenderer(pl);
+        if (right) r.renderRightHand(ps, bs, 0xF000F0, pl); else r.renderLeftHand(ps, bs, 0xF000F0, pl);
+        draw(ps, bs, 0xF000F0, right, false);
+        bs.endBatch();
+        ps.popPose();
+        com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
     }
 
     @SubscribeEvent
