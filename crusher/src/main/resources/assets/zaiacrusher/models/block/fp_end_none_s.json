@@ -9,38 +9,5 @@
   "push": "zaiacrusher:block/fp_push",
   "particle": "#body"
  },
- "elements": [
-  {
-   "from": [
-    4.5,
-    4.5,
-    14.5
-   ],
-   "to": [
-    11.5,
-    11.5,
-    16
-   ],
-   "faces": {
-    "north": {
-     "texture": "#cap"
-    },
-    "east": {
-     "texture": "#cap"
-    },
-    "south": {
-     "texture": "#cap"
-    },
-    "west": {
-     "texture": "#cap"
-    },
-    "up": {
-     "texture": "#cap"
-    },
-    "down": {
-     "texture": "#cap"
-    }
-   }
-  }
- ]
+ "elements": []
 }
