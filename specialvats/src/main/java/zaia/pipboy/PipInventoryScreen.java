@@ -147,7 +147,7 @@ public class PipInventoryScreen extends Screen {
             int cxx = mxx + font.width("MAP") + 18;
             if (mx >= cxx && mx < cxx + font.width("CRAFT") + 10) { zaia.bench.Bench.openPip(); return true; }
             int sw = font.width("[JEI]") + 10;
-            if (mx >= px + pw - sw - 4 && mx < px + pw - 4) { ClientEvents.original(() -> mc.setScreen(new InventoryScreen(player))); return true; }
+            if (mx >= px + pw - sw - 4 && mx < px + pw - 4) { mc.setScreen(new JeiScreen(player.getInventory())); return true; }
         }
         int cy = py + 24;
         if (my >= cy - 2 && my < cy + 10) {
