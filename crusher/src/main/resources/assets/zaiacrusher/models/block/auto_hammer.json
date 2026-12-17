@@ -978,14 +978,14 @@
   },
   {
    "from": [
-    -0.2,
-    6.5,
-    7
+    -0.3,
+    6.4,
+    6.9
    ],
    "to": [
-    0.2,
-    8,
-    9
+    1.2,
+    8.2,
+    9.1
    ],
    "faces": {
     "north": {
@@ -1005,6 +1005,38 @@
     },
     "down": {
      "texture": "#iron"
+    }
+   }
+  },
+  {
+   "from": [
+    -0.8,
+    5.2,
+    5.8
+   ],
+   "to": [
+    0.5,
+    9.4,
+    10.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cu"
+    },
+    "south": {
+     "texture": "#cu"
+    },
+    "east": {
+     "texture": "#cu"
+    },
+    "west": {
+     "texture": "#cu"
+    },
+    "up": {
+     "texture": "#cu"
+    },
+    "down": {
+     "texture": "#cu"
     }
    }
   },
