@@ -32,11 +32,14 @@ public class ZFluidPipeBlock extends Block implements EntityBlock {
     private final java.util.Map<BlockState, VoxelShape> shapes = new java.util.concurrent.ConcurrentHashMap<>();
 
     public ZFluidPipeBlock() {
-        super(Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.0f).sound(SoundType.COPPER).noOcclusion());
+        super(Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.0f).sound(SoundType.COPPER).noOcclusion().forceSolidOn());
         BlockState s = stateDefinition.any();
         for (EnumProperty<ZPipeMode> p : SIDE) s = s.setValue(p, ZPipeMode.NONE);
         registerDefaultState(s);
     }
+
+    /** water / lava must never wash a pipe away, even a lone hub that is smaller than a solid block */
+    @Override public boolean canBeReplaced(BlockState s, net.minecraft.world.level.material.Fluid f) { return false; }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { for (EnumProperty<ZPipeMode> p : SIDE) b.add(p); }
 

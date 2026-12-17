@@ -44,11 +44,14 @@ public class ZPipeBlock extends Block implements net.minecraft.world.level.block
     }
 
     public ZPipeBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).strength(1.0f).sound(SoundType.METAL).noOcclusion());
+        super(Properties.of().mapColor(MapColor.METAL).strength(1.0f).sound(SoundType.METAL).noOcclusion().forceSolidOn());
         BlockState s = stateDefinition.any();
         for (EnumProperty<ZPipeMode> p : SIDE) s = s.setValue(p, ZPipeMode.NONE);
         registerDefaultState(s);
     }
+
+    /** water / lava must never wash a pipe away, even a lone hub that is smaller than a solid block */
+    @Override public boolean canBeReplaced(BlockState s, net.minecraft.world.level.material.Fluid f) { return false; }
 
     /** what a freshly connected inventory side starts as: plain pipes deliver, extractors pull */
     protected ZPipeMode inventoryDefault() { return ZPipeMode.PUSH; }
