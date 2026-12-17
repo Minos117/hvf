@@ -18,13 +18,13 @@ public class JeiScreen extends AbstractContainerScreen<JeiScreen.Empty> {
 
     public JeiScreen(Inventory inv) {
         super(new Empty(), inv, Component.literal("JEI"));
-        imageWidth = 0; imageHeight = 0;
+        imageWidth = 176; imageHeight = 166;
     }
 
     @Override
     protected void init() {
         super.init();
-        leftPos = 4; topPos = 4;
+        leftPos = (width - imageWidth) / 2; topPos = (height - imageHeight) / 2;
     }
 
     @Override protected void renderBg(GuiGraphics g, float pt, int mx, int my) { }
