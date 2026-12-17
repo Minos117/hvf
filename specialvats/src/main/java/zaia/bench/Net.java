@@ -50,7 +50,12 @@ public final class Net {
             b -> new Detail(b.readResourceLocation(), b.readVarInt(), b.readVarInt(), rl(b), rl(b), rl(b)),
             (m, c) -> { c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.detail(m))); c.get().setPacketHandled(true); },
             Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(4, PipOpen.class, (m, b) -> { }, b -> new PipOpen(),
+            (m, c) -> { c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null) Service.open(p, p.blockPosition()); }); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
+
+    public record PipOpen() { }
 
     public static void toClient(ServerPlayer p, Object msg) { CH.send(PacketDistributor.PLAYER.with(() -> p), msg); }
 

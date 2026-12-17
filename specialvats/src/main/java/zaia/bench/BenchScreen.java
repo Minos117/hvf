@@ -44,6 +44,7 @@ public class BenchScreen extends Screen {
     private record Entry(Item item, ItemStack stack, String name, ResourceLocation id, boolean can) { }
 
     final BlockPos origin;
+    private final boolean pip;
     private final int radius;
     private final List<Entry> all = new ArrayList<>(), view = new ArrayList<>();
     private EditBox box;
@@ -84,8 +85,9 @@ public class BenchScreen extends Screen {
     private PipBtn allBtn;
     private Net.Detail detail;
 
-    BenchScreen(BlockPos origin, int radius, List<ResourceLocation> ids, List<ResourceLocation> others) {
+    BenchScreen(BlockPos origin, int radius, List<ResourceLocation> ids, List<ResourceLocation> others, boolean pip) {
         super(Component.translatable("gui.zaiabench.title"));
+        this.pip = pip;
         this.origin = origin;
         this.radius = radius;
         fill(ids, others);
@@ -178,6 +180,23 @@ public class BenchScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int btn) {
         if (super.mouseClicked(mx, my, btn)) return true;
+        if (pip && btn == 0 && my >= top + 4 && my < top + 17) {
+            String[] names = {"STAT", "INV", "MAP", "CRAFT"};
+            int tx = left + 9;
+            for (int i = 0; i < names.length; i++) {
+                int tw = font.width(names[i]) + 10;
+                if (mx >= tx && mx < tx + tw) {
+                    switch (i) {
+                        case 0 -> minecraft.setScreen(new zaia.pipboy.PipStatScreen());
+                        case 1 -> minecraft.setScreen(new zaia.pipboy.PipInventoryScreen());
+                        case 2 -> minecraft.setScreen(new zaia.pipboy.PipMapScreen());
+                        default -> { }
+                    }
+                    return true;
+                }
+                tx += tw + 8;
+            }
+        }
         Entry e = cellAt(mx, my);
         if (e != null && btn == 0) { sel = e; detail = null; craftBtn.active = false; query(); return true; }
         return false;
@@ -200,7 +219,16 @@ public class BenchScreen extends Screen {
         g.fill(left, top, left + W, top + H, BG);
         for (int yy = top + 2; yy < top + H - 1; yy += 3) g.fill(left + 1, yy, left + W - 1, yy + 1, 0x14000000);
         g.renderOutline(left, top, W, H, LINE);
-        g.drawString(font, title.getString().toUpperCase(), left + 9, top + 7, G, false);
+        if (pip) {
+            int tx = left + 9;
+            String[] names = {"STAT", "INV", "MAP", "CRAFT"};
+            for (int i = 0; i < names.length; i++) {
+                int tw = font.width(names[i]) + 10;
+                if (i == 3) { g.fill(tx, top + 5, tx + tw, top + 16, G); g.drawString(font, names[i], tx + 5, top + 7, INK, false); }
+                else g.drawString(font, names[i], tx + 5, top + 7, DIM, false);
+                tx += tw + 8;
+            }
+        } else g.drawString(font, title.getString().toUpperCase(), left + 9, top + 7, G, false);
         Ui_line(g, left + 6, top + 16, left + W - 6);
         g.fill(left + 9, top + 19, left + 9 + 148, top + 33, CELLBG);
         g.renderOutline(left + 9, top + 19, 148, 14, box.isFocused() ? G : LINE);

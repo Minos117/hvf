@@ -27,16 +27,18 @@ final class Planner {
     record Step(Rec rec, int crafts) { }
 
     private static RecipeManager cacheKey;
-    private static Map<Item, List<Rec>> cache;
+    private static Map<Item, List<Rec>> cache, cacheSmall;
 
-    static synchronized Map<Item, List<Rec>> index(ServerLevel l) {
+    static synchronized Map<Item, List<Rec>> index(ServerLevel l, boolean small) {
         RecipeManager rm = l.getRecipeManager();
-        if (rm == cacheKey && cache != null) return cache;
+        if (rm != cacheKey) { cache = null; cacheSmall = null; }
+        if (rm == cacheKey && (small ? cacheSmall : cache) != null) return small ? cacheSmall : cache;
         Map<Item, List<Rec>> m = new HashMap<>();
         int skipped = 0, total = 0;
         Map<String, List<String>> why = new LinkedHashMap<>();
         for (CraftingRecipe r : rm.getAllRecipesFor(RecipeType.CRAFTING)) {
             total++;
+            if (small && !r.canCraftInDimensions(2, 2)) continue;
             try {
                 if (r instanceof CustomRecipe) { why.computeIfAbsent("custom", k -> new ArrayList<>()).add(r.getId().toString()); continue; }
                 ItemStack res = r.getResultItem(l.registryAccess());
@@ -65,7 +67,7 @@ final class Planner {
         for (List<Rec> v : m.values()) v.sort(Comparator.comparingInt(x -> x.reqs().stream().mapToInt(Req::n).sum()));
         com.mojang.logging.LogUtils.getLogger().info("[zaiabench] recipes indexed: {} of {} crafting recipes ({} errors), {} result items", m.values().stream().mapToInt(List::size).sum(), total, skipped, m.size());
         cacheKey = rm;
-        cache = m;
+        if (small) cacheSmall = m; else cache = m;
         return m;
     }
 
@@ -92,7 +94,7 @@ final class Planner {
         void reset() { steps.clear(); path.clear(); budget = BUDGET; }
     }
 
-    static Ctx ctx(ServerLevel l, Map<Item, Integer> base) { return new Ctx(index(l), base); }
+    static Ctx ctx(ServerLevel l, Map<Item, Integer> base, boolean small) { return new Ctx(index(l, small), base); }
 
     /** every item that could be made at all from the stock (ignores amounts): forward chaining over all recipes. Used to skip hopeless branches. */
     static Set<Item> reach(Map<Item, List<Rec>> idx, Map<Item, Integer> base) {

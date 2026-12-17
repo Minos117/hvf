@@ -49,7 +49,7 @@ public class PipMapScreen extends Screen {
         switch (key) {
             case 258 -> onClose();
             case 70 -> minecraft.setScreen(new FindScreen());
-            case 67 -> minecraft.setScreen(new PipInventoryScreen());
+            case 67 -> zaia.bench.Bench.openPip();
             case 265 -> panZ -= 16 * sc();
             case 264 -> panZ += 16 * sc();
             case 263 -> panX -= 16 * sc();
@@ -79,6 +79,8 @@ public class PipMapScreen extends Screen {
             int tx = px + 8, w1 = font.width("STAT") + 10, w2 = font.width("INV") + 10;
             if (mx >= tx && mx < tx + w1) { minecraft.setScreen(new PipStatScreen()); return true; }
             if (mx >= tx + w1 + 8 && mx < tx + w1 + 8 + w2) { minecraft.setScreen(new PipInventoryScreen()); return true; }
+            int cx2 = tx + w1 + 8 + w2 + 8 + font.width("MAP") + 10 + 8;
+            if (mx >= cx2 && mx < cx2 + font.width("CRAFT") + 10) { zaia.bench.Bench.openPip(); return true; }
         }
         int fx = mapX + side + 12, fy = py + ph - 40, fw = px + pw - 8 - fx;
         if (mx >= fx && mx < fx + fw && my >= fy && my < fy + 14) { minecraft.setScreen(new FindScreen()); return true; }
@@ -103,7 +105,8 @@ public class PipMapScreen extends Screen {
         int tx = px + 8;
         tx += Ui.tab(g, font, "STAT", tx, py + 6, false) + 8;
         tx += Ui.tab(g, font, "INV", tx, py + 6, false) + 8;
-        Ui.tab(g, font, "MAP", tx, py + 6, true);
+        tx += Ui.tab(g, font, "MAP", tx, py + 6, true) + 8;
+        Ui.tab(g, font, "CRAFT", tx, py + 6, false);
         String pos = (int) pl.getX() + ", " + (int) pl.getY() + ", " + (int) pl.getZ() + "   x" + sc();
         g.drawString(font, pos, px + pw - 8 - font.width(pos), py + 6, Ui.DIM, false);
         Ui.line(g, px + 4, py + 18, px + pw - 4);

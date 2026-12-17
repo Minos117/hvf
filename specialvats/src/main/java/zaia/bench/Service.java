@@ -18,13 +18,18 @@ import java.util.Map;
 
 /** Server side of the workbench: list, plan, craft. */
 final class Service {
+    /** no bench block at the origin = the Pip-Boy CRAFT page: 2x2 recipes only, materials around the player */
+    static boolean pip(ServerPlayer p, BlockPos o) { return !(p.serverLevel().getBlockState(o).getBlock() instanceof BenchBlock); }
+
     static boolean valid(ServerPlayer p, BlockPos o) {
+        if (pip(p, o)) return p.blockPosition().distManhattan(o) <= 4;
         if (p.distanceToSqr(Vec3.atCenterOf(o)) > 100) return false;
         BlockState s = p.serverLevel().getBlockState(o);
-        return s.getBlock() instanceof BenchBlock && s.getValue(BenchBlock.PART) == 0;
+        return s.getValue(BenchBlock.PART) == 0;
     }
 
     private static Storage storage(ServerPlayer p, BlockPos o) {
+        if (pip(p, o)) return Storage.scan(p.serverLevel(), o, null);
         return Storage.scan(p.serverLevel(), o, p.serverLevel().getBlockState(o).getValue(BenchBlock.FACING));
     }
 
@@ -37,7 +42,7 @@ final class Service {
     static List<ResourceLocation> list(ServerPlayer p, BlockPos o, List<ResourceLocation> others) {
         Storage stg = storage(p, o);
         Map<Item, Integer> base = stg.count(p);
-        Planner.Ctx c = Planner.ctx(p.serverLevel(), base);
+        Planner.Ctx c = Planner.ctx(p.serverLevel(), base, pip(p, o));
         List<ResourceLocation> out = new ArrayList<>();
         long t0 = System.nanoTime();
         for (Item it : c.idx.keySet()) {
@@ -74,10 +79,10 @@ final class Service {
         if (it == null || it == Items.AIR) return new Net.Detail(id, 0, 0, none, none, none);
         Map<Item, Integer> base = storage(p, o).count(p);
         int cap = BenchConfig.MAX_UNITS.get();
-        int max = Planner.max(Planner.ctx(p.serverLevel(), base), it, cap);
+        int max = Planner.max(Planner.ctx(p.serverLevel(), base, pip(p, o)), it, cap);
         if (max <= 0) return new Net.Detail(id, 0, 0, none, none, none);
         int u = units < 0 ? max : Math.max(1, Math.min(units, max));
-        Planner.Ctx c = Planner.ctx(p.serverLevel(), base);
+        Planner.Ctx c = Planner.ctx(p.serverLevel(), base, pip(p, o));
         if (!Planner.fresh(c, it, u)) return new Net.Detail(id, 0, max, none, none, none);
         List<Net.Cnt> steps = new ArrayList<>(), uses = new ArrayList<>(), extra = new ArrayList<>();
         for (Planner.Step s : c.steps) steps.add(new Net.Cnt(ForgeRegistries.ITEMS.getKey(s.rec().result()), s.crafts() * s.rec().out()));
@@ -94,9 +99,9 @@ final class Service {
         if (it == null || it == Items.AIR) return;
         Storage st = storage(p, o);
         Map<Item, Integer> base = st.count(p);
-        int max = Planner.max(Planner.ctx(p.serverLevel(), base), it, BenchConfig.MAX_UNITS.get());
+        int max = Planner.max(Planner.ctx(p.serverLevel(), base, pip(p, o)), it, BenchConfig.MAX_UNITS.get());
         int u = units < 0 ? max : Math.min(units, max);
-        Planner.Ctx c = Planner.ctx(p.serverLevel(), base);
+        Planner.Ctx c = Planner.ctx(p.serverLevel(), base, pip(p, o));
         if (u <= 0 || !Planner.fresh(c, it, u)) { p.displayClientMessage(Component.translatable("msg.zaiabench.fail"), true); return; }
         Map<Item, Integer> d = Planner.delta(base, c.st);
         for (var e : d.entrySet()) {

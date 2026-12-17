@@ -144,7 +144,9 @@ public class PipInventoryScreen extends Screen {
             if (mx >= tx && mx < tx + w1) { mc.setScreen(new PipStatScreen()); return true; }
             int mxx = tx + w1 + 8 + font.width("INV") + 10 + 8;
             if (mx >= mxx && mx < mxx + font.width("MAP") + 10) { mc.setScreen(new PipMapScreen()); return true; }
-            int sw = font.width("[Slots view]") + 10;
+            int cxx = mxx + font.width("MAP") + 18;
+            if (mx >= cxx && mx < cxx + font.width("CRAFT") + 10) { zaia.bench.Bench.openPip(); return true; }
+            int sw = font.width("[JEI]") + 10;
             if (mx >= px + pw - sw - 4 && mx < px + pw - 4) { ClientEvents.original(() -> mc.setScreen(new InventoryScreen(player))); return true; }
         }
         int cy = py + 24;
@@ -180,8 +182,9 @@ public class PipInventoryScreen extends Screen {
         int ty = py + 6, tx = px + 8;
         tx += Ui.tab(g, font, "STAT", tx, ty, false) + 8;
         tx += Ui.tab(g, font, "INV", tx, ty, true) + 8;
-        Ui.tab(g, font, "MAP", tx, ty, false);
-        String sv = "[Slots view]";
+        tx += Ui.tab(g, font, "MAP", tx, ty, false) + 8;
+        Ui.tab(g, font, "CRAFT", tx, ty, false);
+        String sv = "[JEI]";
         g.drawString(font, sv, px + pw - font.width(sv) - 8, ty, Ui.DIM, false);
         Ui.line(g, px + 4, py + 18, px + pw - 4);
 

@@ -48,8 +48,8 @@ final class Storage {
     static Storage scan(ServerLevel level, BlockPos origin, Direction facing) {
         Storage st = new Storage();
         int r = BenchConfig.RADIUS.get();
-        Direction right = facing.getCounterClockWise();
-        Vec3 c = Vec3.atCenterOf(origin).add(right.getStepX() * 0.5, 0.5, right.getStepZ() * 0.5);
+        Vec3 c = Vec3.atCenterOf(origin);
+        if (facing != null) { Direction right = facing.getCounterClockWise(); c = c.add(right.getStepX() * 0.5, 0.5, right.getStepZ() * 0.5); }
         double r2 = (double) r * r;
         Set<BlockPos> done = new HashSet<>();
         int x0 = ((int) Math.floor(c.x) - r) >> 4, x1 = ((int) Math.floor(c.x) + r) >> 4;

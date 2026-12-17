@@ -22,6 +22,9 @@ public class Bench {
     public static final RegistryObject<Block> BLOCK = BLOCKS.register("workbench", BenchBlock::new);
     public static final RegistryObject<Item> ITEM = ITEMS.register("workbench", () -> new BlockItem(BLOCK.get(), new Item.Properties()));
 
+    /** client: open the Pip-Boy CRAFT page (2x2 recipes, materials from the chests around you) */
+    public static void openPip() { Net.CH.sendToServer(new Net.PipOpen()); }
+
     public Bench() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, BenchConfig.SPEC);
