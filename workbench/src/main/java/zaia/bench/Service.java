@@ -46,10 +46,13 @@ final class Service {
         }
         var log = com.mojang.logging.LogUtils.getLogger();
         log.info("[zaiabench] sources={} stock={} reachable={} craftable={} took {} ms", stg.sourceCount(), base.size(), c.reach.size(), out.size(), (System.nanoTime() - t0) / 1000000);
+        int armorIdx = 0, armorOk = 0;
+        for (Item it : c.idx.keySet()) if (it instanceof net.minecraft.world.item.ArmorItem) { armorIdx++; if (out.contains(ForgeRegistries.ITEMS.getKey(it))) armorOk++; }
+        log.info("[zaiabench] armor in index={} craftable={}; iron_chestplate indexed={} ; iron_ingot stock={}", armorIdx, armorOk, c.idx.containsKey(Items.IRON_CHESTPLATE), base.getOrDefault(Items.IRON_INGOT, 0));
         int shown = 0;
         for (Item it : c.idx.keySet()) {
             var k = ForgeRegistries.ITEMS.getKey(it);
-            if (k == null || !k.getPath().contains("hammer") || shown++ >= 8) continue;
+            if (k == null || !(k.getPath().contains("hammer") || k.getPath().endsWith("iron_chestplate") || k.getPath().endsWith("iron_helmet") || k.getPath().endsWith("diamond_sword")) || shown++ >= 14) continue;
             StringBuilder sb = new StringBuilder();
             for (Planner.Rec r : c.idx.get(it)) {
                 sb.append(" [");

@@ -20,7 +20,7 @@ import java.util.List;
 
 /** Workbench screen: every craftable item (intermediate steps included), pick one, see the chain and craft it in one click. */
 public class BenchScreen extends Screen {
-    private static final int W = 330, H = 214, COLS = 8, ROWS = 9, CELL = 18;
+    private static final int W = 330, H = 232, GY = 54, COLS = 8, ROWS = 9, CELL = 18;
 
     private static final int G = 0xFF3CF06A, DIM = 0xFF1F9A40, BG = 0xF4050D06, LINE = 0xFF1D5A2A, CELLBG = 0xFF06150A, RED = 0xFFFF5A4A, INK = 0xFF050D06;
 
@@ -52,6 +52,20 @@ public class BenchScreen extends Screen {
     private int left, top, scroll, amount = 1;
     private Entry sel;
     private boolean showAll;
+    private int catSel;
+    private final List<PipBtn> cats = new ArrayList<>();
+    private static final net.minecraft.world.item.Item[] CATICON = {null, Items.IRON_SWORD, Items.IRON_CHESTPLATE, Items.IRON_PICKAXE, Items.STONE, Items.BREAD, Items.REDSTONE};
+
+    static int cat(Item it) {
+        var k = ForgeRegistries.ITEMS.getKey(it);
+        String path = k == null ? "" : k.getPath();
+        if (it instanceof net.minecraft.world.item.SwordItem || it instanceof net.minecraft.world.item.ProjectileWeaponItem || it instanceof net.minecraft.world.item.TridentItem || (k != null && k.getNamespace().equals("tacz"))) return 1;
+        if (it instanceof net.minecraft.world.item.ArmorItem || it instanceof net.minecraft.world.item.ShieldItem) return 2;
+        if (it instanceof net.minecraft.world.item.DiggerItem || it instanceof net.minecraft.world.item.ShearsItem || it instanceof net.minecraft.world.item.FishingRodItem || it instanceof net.minecraft.world.item.FlintAndSteelItem || path.contains("hammer") || path.contains("wrench")) return 3;
+        if (it.isEdible()) return 5;
+        if (it instanceof net.minecraft.world.item.BlockItem) return 4;
+        return 6;
+    }
     private PipBtn allBtn;
     private Net.Detail detail;
 
@@ -91,7 +105,7 @@ public class BenchScreen extends Screen {
     private void refilter() {
         String q = box == null ? "" : box.getValue().trim().toLowerCase();
         view.clear();
-        for (Entry e : all) if ((showAll || e.can()) && (q.isEmpty() || e.name().toLowerCase().contains(q) || e.id().toString().contains(q))) view.add(e);
+        for (Entry e : all) if ((showAll || e.can()) && (catSel == 0 || cat(e.item()) == catSel) && (q.isEmpty() || e.name().toLowerCase().contains(q) || e.id().toString().contains(q))) view.add(e);
         scroll = 0;
     }
 
@@ -108,6 +122,13 @@ public class BenchScreen extends Screen {
         setInitialFocus(box);
         allBtn = new PipBtn(left + W - 9 - 120, top + 3, 120, 12, Component.translatable(showAll ? "gui.zaiabench.only" : "gui.zaiabench.all"), b -> { showAll = !showAll; b.setMessage(Component.translatable(showAll ? "gui.zaiabench.only" : "gui.zaiabench.all")); refilter(); });
         addRenderableWidget(allBtn);
+        cats.clear();
+        for (int i = 0; i < 7; i++) {
+            final int ci = i;
+            PipBtn t = new PipBtn(left + 9 + i * 21, top + 36, 20, 16, i == 0 ? Component.literal("ALL") : Component.empty(), b -> { catSel = ci; refilter(); });
+            cats.add(t);
+            addRenderableWidget(t);
+        }
         int x0 = left + 168, y = top + 42;
         int[] vals = {1, 8, 64, -1};
         String[] txt = {"1", "8", "64", null};
@@ -133,8 +154,8 @@ public class BenchScreen extends Screen {
     private int maxScroll() { return Math.max(0, (view.size() + COLS - 1) / COLS - ROWS); }
 
     private Entry cellAt(double mx, double my) {
-        int c = (int) Math.floor((mx - (left + 9)) / CELL), r = (int) Math.floor((my - (top + 36)) / CELL);
-        if (mx < left + 9 || my < top + 36 || c < 0 || c >= COLS || r < 0 || r >= ROWS) return null;
+        int c = (int) Math.floor((mx - (left + 9)) / CELL), r = (int) Math.floor((my - (top + GY)) / CELL);
+        if (mx < left + 9 || my < top + GY || c < 0 || c >= COLS || r < 0 || r >= ROWS) return null;
         int i = (scroll + r) * COLS + c;
         return i < view.size() ? view.get(i) : null;
     }
@@ -168,8 +189,9 @@ public class BenchScreen extends Screen {
         Ui_line(g, left + 6, top + 16, left + W - 6);
         g.fill(left + 9, top + 19, left + 9 + 148, top + 33, CELLBG);
         g.renderOutline(left + 9, top + 19, 148, 14, box.isFocused() ? G : LINE);
+        for (int i = 0; i < cats.size(); i++) cats.get(i).on = i == catSel;
         for (int i = 0; i < amts.size(); i++) amts.get(i).on = i == 3 ? amount < 0 : amount == AMT[i];
-        int gx = left + 9, gy = top + 36;
+        int gx = left + 9, gy = top + GY;
         g.renderOutline(gx - 1, gy - 1, COLS * CELL + 2, ROWS * CELL + 2, LINE);
         Entry hover = null;
         for (int r = 0; r < ROWS; r++) {
@@ -201,6 +223,7 @@ public class BenchScreen extends Screen {
             g.drawString(font, font.plainSubstrByWidth(sel.name(), 124), x0 + 20, y0, G, false);
         }
         super.render(g, mx, my, pt);
+        for (int i = 1; i < cats.size(); i++) { var t = cats.get(i); g.pose().pushPose(); g.pose().translate(t.getX() + 3, t.getY() + 1, 0); g.pose().scale(0.875f, 0.875f, 1f); g.renderItem(new ItemStack(CATICON[i]), 0, 0); g.pose().popPose(); }
         if (sel == null) g.drawWordWrap(font, Component.translatable("gui.zaiabench.hint", radius), x0, top + 88, 146, DIM);
         else renderInfo(g, x0, top + 84);
         if (hover != null) g.renderTooltip(font, hover.stack(), mx, my);
