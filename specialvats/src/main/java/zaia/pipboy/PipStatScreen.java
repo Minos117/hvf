@@ -95,6 +95,7 @@ public class PipStatScreen extends Screen {
             r.add(new String[]{"Food", player.getFoodData().getFoodLevel() + " / 20"});
             r.add(new String[]{"Armor", String.valueOf(player.getArmorValue())});
             r.add(new String[]{"Carry weight", Ui.weight(Weights.total(player.getInventory()), Ui.maxWeight()).substring(7)});
+            if (d != null) r.add(new String[]{"Radiation", num(d, "rad") + " / 1000"});
             if (d != null) {
                 r.add(new String[]{"Level", String.valueOf(num(d, "level"))});
                 r.add(new String[]{"XP", num(d, "xp") + " / " + (int) call(d, "xpNeed")});

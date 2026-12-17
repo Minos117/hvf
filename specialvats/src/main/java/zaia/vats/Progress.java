@@ -26,7 +26,8 @@ import java.util.UUID;
 public class Progress {
     private static final UUID HP = UUID.fromString("5a1a0000-0000-4000-8000-0000000b0001"),
             AR = UUID.fromString("5a1a0000-0000-4000-8000-0000000b0002"),
-            KB = UUID.fromString("5a1a0000-0000-4000-8000-0000000b0003");
+            KB = UUID.fromString("5a1a0000-0000-4000-8000-0000000b0003"),
+            RAD = UUID.fromString("5a1a0000-0000-4000-8000-0000000b0004");
 
     // ---------- XP / level ----------
     public static void addXp(ServerPlayer p, int base) {
@@ -86,6 +87,7 @@ public class Progress {
         SpecialData d = SpecialData.of(p);
         if (d == null) return;
         set(p, Attributes.MAX_HEALTH, HP, d.hpBonus());
+        set(p, Attributes.MAX_HEALTH, RAD, -d.radPenalty() * (20.0 + d.hpBonus()));
         set(p, Attributes.ARMOR, AR, d.armorBonus());
         set(p, Attributes.KNOCKBACK_RESISTANCE, KB, d.kbRes());
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
@@ -108,6 +110,7 @@ public class Progress {
         SpecialData d = SpecialData.of(p);
         if (d == null) return;
         if (d.ap < 0) apply(p);
+        if (d.rad != d.sentRad) { d.sentRad = d.rad; Net.sendRad(p, d.rad); }
         float max = d.maxAp();
         d.ap = Math.min(max, d.ap + d.apRegenPerTick());
         if (p.tickCount % 100 == 0) apply(p);

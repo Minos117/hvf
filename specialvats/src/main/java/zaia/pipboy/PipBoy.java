@@ -65,8 +65,34 @@ public class PipBoy {
             }
         });
 
+    /** RadAway: hold right click, removes 300 RAD (only when you have some); 2 s cooldown */
+    public static final net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.Item> RADAWAY = ITEMS.register("radaway",
+        () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties().stacksTo(8)) {
+            @Override public int getUseDuration(net.minecraft.world.item.ItemStack s) { return 32; }
+            @Override public net.minecraft.world.item.UseAnim getUseAnimation(net.minecraft.world.item.ItemStack s) { return net.minecraft.world.item.UseAnim.DRINK; }
+            @Override
+            public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(net.minecraft.world.level.Level lv, net.minecraft.world.entity.player.Player p, net.minecraft.world.InteractionHand h) {
+                var d = zaia.vats.SpecialData.of(p);
+                if (d == null || d.rad <= 0 || p.getCooldowns().isOnCooldown(this)) return net.minecraft.world.InteractionResultHolder.fail(p.getItemInHand(h));
+                p.startUsingItem(h);
+                return net.minecraft.world.InteractionResultHolder.consume(p.getItemInHand(h));
+            }
+            @Override
+            public net.minecraft.world.item.ItemStack finishUsingItem(net.minecraft.world.item.ItemStack s, net.minecraft.world.level.Level lv, net.minecraft.world.entity.LivingEntity e) {
+                if (e instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    zaia.vats.Rad.add(sp, -300);
+                    lv.playSound(null, e.getX(), e.getY(), e.getZ(), net.minecraft.sounds.SoundEvents.GENERIC_DRINK, net.minecraft.sounds.SoundSource.PLAYERS, 1f, 0.9f);
+                }
+                if (e instanceof net.minecraft.world.entity.player.Player pl) {
+                    pl.getCooldowns().addCooldown(this, 40);
+                    if (!pl.getAbilities().instabuild) s.shrink(1);
+                }
+                return s;
+            }
+        });
+
     private static void tab(net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) {
-        if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.FOOD_AND_DRINKS) e.accept(SUPER_STIMPAK);
+        if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.FOOD_AND_DRINKS) { e.accept(SUPER_STIMPAK); e.accept(RADAWAY); }
     }
 
     public PipBoy() {

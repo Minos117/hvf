@@ -99,7 +99,10 @@ public final class Hud {
             float hp = pl.getHealth(), max = Math.max(1f, pl.getMaxHealth());
             int col = pl.hasEffect(MobEffects.WITHER) ? 0xFF8A7A7A : pl.hasEffect(MobEffects.POISON) ? 0xFF9AC02B : hp / max < 0.25f ? 0xFFFF5A4A : PIP;
             big(g, font, "HP", 12 + font.width("HP") * 2, by - 5, 2f, col);
-            fbar(g, 12 + font.width("HP") * 2 + 4, by, bw, 6, hp / max, col, false);
+            double pen = d.radPenalty();
+            int hx = 12 + font.width("HP") * 2 + 4;
+            fbar(g, hx, by, bw, 6, (float) (hp / max * (1 - pen)), col, false);
+            if (pen > 0) { int rw = Math.max(1, (int) (bw * pen)); g.fill(hx + bw - rw, by, hx + bw, by + 6, 0xFFC03828); }
             if (!(pl.getVehicle() instanceof LivingEntity)) {
                 var fd = pl.getFoodData();
                 int x0 = 12 + font.width("HP") * 2 + 4;

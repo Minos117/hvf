@@ -27,6 +27,7 @@ public final class Net {
         CH.registerMessage(5, VatsExec.class, VatsExec::enc, VatsExec::dec, VatsExec::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CH.registerMessage(6, VatsStep.class, VatsStep::enc, VatsStep::dec, VatsStep::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CH.registerMessage(7, VatsEnd.class, VatsEnd::enc, VatsEnd::dec, VatsEnd::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(9, Rad.class, Rad::enc, Rad::dec, Rad::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CH.registerMessage(8, VatsShot.class, VatsShot::enc, VatsShot::dec, VatsShot::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
@@ -37,6 +38,8 @@ public final class Net {
         d.sentAp = d.ap;
         CH.send(PacketDistributor.PLAYER.with(() -> p), new Sync(d.v.clone(), d.ranks.clone(), d.locked, open, d.level, d.xp, d.points, d.ap));
     }
+
+    public static void sendRad(ServerPlayer p, int rad) { CH.send(PacketDistributor.PLAYER.with(() -> p), new Rad(rad)); }
 
     public static void sendAp(ServerPlayer p, SpecialData d) {
         d.sentAp = d.ap;
@@ -70,6 +73,15 @@ public final class Net {
         }
         static void handle(Sync m, Supplier<NetworkEvent.Context> c) {
             c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.onSync(m)));
+            c.get().setPacketHandled(true);
+        }
+    }
+
+    public record Rad(int rad) {
+        static void enc(Rad m, FriendlyByteBuf b) { b.writeVarInt(m.rad); }
+        static Rad dec(FriendlyByteBuf b) { return new Rad(b.readVarInt()); }
+        static void handle(Rad m, Supplier<NetworkEvent.Context> c) {
+            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.data.rad = m.rad));
             c.get().setPacketHandled(true);
         }
     }

@@ -23,6 +23,7 @@ public class SpecialVats {
         MinecraftForge.EVENT_BUS.register(new Progress());
         MinecraftForge.EVENT_BUS.register(new MorePerks());
         MinecraftForge.EVENT_BUS.register(new Vats());
+        MinecraftForge.EVENT_BUS.register(new Rad());
         if (ModList.get().isLoaded("tacz")) MinecraftForge.EVENT_BUS.register(new TaczHooks());
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         bus.addListener((RegisterCapabilitiesEvent e) -> e.register(SpecialData.class));

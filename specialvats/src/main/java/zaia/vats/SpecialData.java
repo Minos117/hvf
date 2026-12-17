@@ -20,6 +20,11 @@ public class SpecialData {
     public int level = 1, xp, points;
     public float ap = -1;
     public transient float sentAp = -999;
+    public static final int MAX_RAD = 1000;
+    public int rad;
+    public transient int sentRad = -1;
+    /** share of the maximum health that radiation takes away (up to 90 %) */
+    public double radPenalty() { return 0.9 * Mth.clamp(rad, 0, MAX_RAD) / MAX_RAD; }
 
     public SpecialData() { reset(); }
 
@@ -36,7 +41,7 @@ public class SpecialData {
     public void copyFrom(SpecialData o) {
         System.arraycopy(o.v, 0, v, 0, COUNT);
         System.arraycopy(o.ranks, 0, ranks, 0, ranks.length);
-        locked = o.locked; level = o.level; xp = o.xp; points = o.points; ap = o.ap;
+        rad = o.rad; locked = o.locked; level = o.level; xp = o.xp; points = o.points; ap = o.ap;
     }
 
     public CompoundTag save() {
@@ -46,6 +51,7 @@ public class SpecialData {
         t.putInt("Lv", level); t.putInt("Xp", xp); t.putInt("Pts", points);
         t.putIntArray("Ranks", ranks);
         t.putFloat("Ap", ap);
+        t.putInt("Rad", rad);
         return t;
     }
 
@@ -61,6 +67,7 @@ public class SpecialData {
         int[] r = t.getIntArray("Ranks");
         for (int i = 0; i < ranks.length; i++) ranks[i] = i < r.length ? Mth.clamp(r[i], 0, Perk.MAX_RANK) : 0;
         ap = t.contains("Ap") ? t.getFloat("Ap") : -1;
+        rad = Mth.clamp(t.getInt("Rad"), 0, MAX_RAD);
     }
 
     public static SpecialData of(Player p) { return p.getCapability(CAP).resolve().orElse(null); }
