@@ -12,6 +12,7 @@ final class Ui {
     private Ui() { }
 
     static void panel(GuiGraphics g, int x, int y, int w, int h) {
+        Wrist.frame(g, x, y, w, h);
         g.fill(x, y, x + w, y + h, BG);
         for (int yy = y + 2; yy < y + h - 1; yy += 3) g.fill(x + 1, yy, x + w - 1, yy + 1, 0x14000000);
         g.renderOutline(x, y, w, h, LINE);

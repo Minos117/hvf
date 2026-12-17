@@ -62,35 +62,57 @@ public final class Wrist {
         ps.popPose();
     }
 
-    /** The Pip screens cover the 3D hand, so the raised arm with the Pip-Boy is drawn again on top of the screen, bottom corner. */
-    @SubscribeEvent
-    public static void overGui(net.minecraftforge.client.event.ScreenEvent.Render.Post e) {
+    private static void knob(net.minecraft.client.gui.GuiGraphics g, int cx, int cy, int r) {
+        g.fill(cx - r + 1, cy - r, cx + r - 1, cy + r, 0xFF1B1B17);
+        g.fill(cx - r, cy - r + 1, cx + r, cy + r - 1, 0xFF1B1B17);
+        int q = r - 2;
+        g.fill(cx - q, cy - q + 1, cx + q, cy + q - 1, 0xFF55554A);
+        g.fill(cx - q + 1, cy - q, cx + q - 1, cy + q, 0xFF55554A);
+        g.fill(cx - 1, cy - q, cx + 1, cy, 0xFF9A9A86);
+    }
+
+    /** Fallout-4 style: the Pip-Boy device (metal body, knobs) with the forearm coming up from below, drawn behind the screen panel x,y,w,h. */
+    static void frame(net.minecraft.client.gui.GuiGraphics g, int x, int y, int w, int h) {
         var mc = Minecraft.getInstance();
-        HumanoidArm w = arm();
         var pl = mc.player;
-        if (pl == null || w == null || !PipConfig.WRIST.get() || !isPip(e.getScreen())) return;
+        if (pl == null || !PipConfig.WRIST.get() || !isPip(mc.screen)) return;
         step();
-        if (p <= 0f) return;
-        boolean right = w == HumanoidArm.RIGHT;
-        float eq = 1f - Mth.sin(p * Mth.HALF_PI);
-        var g = e.getGuiGraphics();
+        float lift = Mth.sin(p * Mth.HALF_PI);
+        boolean right = arm() == HumanoidArm.RIGHT;
+        int sh = mc.getWindow().getGuiScaledHeight();
         PoseStack ps = g.pose();
-        float S = Math.max(70f, mc.getWindow().getGuiScaledHeight() * 0.28f);
-        float x = right ? mc.getWindow().getGuiScaledWidth() - S * 0.35f : S * 0.35f;
-        float y = mc.getWindow().getGuiScaledHeight() + S * 0.55f + eq * S * 1.4f;
+        // forearm (player's own skin) with two straps
         ps.pushPose();
-        ps.translate(x, y, 400f);
-        ps.scale(S, S, S);
-        ps.mulPose(Axis.ZP.rotationDegrees(right ? 155f : 205f));
-        com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
-        com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
-        var bs = mc.renderBuffers().bufferSource();
-        var r = (PlayerRenderer) mc.getEntityRenderDispatcher().getRenderer(pl);
-        if (right) r.renderRightHand(ps, bs, 0xF000F0, pl); else r.renderLeftHand(ps, bs, 0xF000F0, pl);
-        draw(ps, bs, 0xF000F0, right, false);
-        bs.endBatch();
+        ps.translate(right ? x + w * 0.74f : x + w * 0.26f, y + h, 0);
+        ps.mulPose(Axis.ZP.rotationDegrees(right ? -8f : 8f));
+        int aw = Math.max(80, w / 3), alen = Math.max(60, sh - (y + h)) + 140;
+        ps.translate(0, (1f - lift) * (alen + 40), 0);
+        g.blit(pl.getSkinTextureLocation(), -aw / 2, -30, aw, alen, 44f, 22f, 4, 10, 64, 64);
+        for (int k = 0; k < 2; k++) {
+            int yy = 14 + k * 26;
+            g.fill(-aw / 2 - 3, yy, aw / 2 + 3, yy + 10, 0xFF3B2A1C);
+            g.fill(-aw / 2 - 3, yy, aw / 2 + 3, yy + 2, 0xFF5A4330);
+        }
         ps.popPose();
-        com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+        // device body
+        int m = 9, e = 32;
+        int bx = x - m, by = y - m, bw = w + 2 * m + e, bh = h + 2 * m;
+        g.fill(bx + 3, by, bx + bw - 3, by + bh, 0xFF1B1B17);
+        g.fill(bx, by + 3, bx + bw, by + bh - 3, 0xFF1B1B17);
+        g.fill(bx + 3, by + 1, bx + bw - 3, by + bh - 1, 0xFF3A3A32);
+        g.fill(bx + 1, by + 3, bx + bw - 1, by + bh - 3, 0xFF3A3A32);
+        g.fill(bx + 3, by + 1, bx + bw - 3, by + 2, 0xFF5E5E52);
+        g.fill(bx + 1, by + 3, bx + 2, by + bh - 3, 0xFF5E5E52);
+        g.fill(x - 4, y - 4, x + w + 4, y + h + 4, 0xFF0B0B09);        // dark bezel around the glass
+        g.renderOutline(x - 4, y - 4, w + 8, h + 8, 0xFF24241E);
+        for (int[] b : new int[][]{{bx + 5, by + 3}, {bx + bw - 8, by + 3}, {bx + 5, by + bh - 6}, {bx + bw - 8, by + bh - 6}}) g.fill(b[0], b[1], b[0] + 3, b[1] + 3, 0xFF8A8A78);
+        g.drawString(mc.font, "PIP-BOY 3000", x + 2, by + 1, 0xFF8A8A78, false);
+        int kx = x + w + m + e / 2 - 3;
+        knob(g, kx, y + 22, 9);
+        knob(g, kx, y + 56, 7);
+        knob(g, kx, y + 82, 7);
+        knob(g, kx, y + h - 40, 11);
+        g.fill(kx - 3, y + 110, kx + 3, y + h - 70, 0xFF1B1B17);
     }
 
     @SubscribeEvent
