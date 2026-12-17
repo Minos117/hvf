@@ -1,6 +1,7 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
+  "stone": "zaiacrusher:block/cs_stonebrick",
   "side": "zaiacrusher:block/lava_furnace_side",
   "top": "zaiacrusher:block/lava_furnace_top",
   "dark": "zaiacrusher:block/cs_dark",
@@ -1037,7 +1038,7 @@
   {
    "from": [
     10.5,
-    17.3,
+    16.5,
     10.5
    ],
    "to": [
@@ -1047,22 +1048,22 @@
    ],
    "faces": {
     "north": {
-     "texture": "#dark"
+     "texture": "#stone"
     },
     "south": {
-     "texture": "#dark"
+     "texture": "#stone"
     },
     "east": {
-     "texture": "#dark"
+     "texture": "#stone"
     },
     "west": {
-     "texture": "#dark"
+     "texture": "#stone"
     },
     "up": {
-     "texture": "#dark"
+     "texture": "#stone"
     },
     "down": {
-     "texture": "#dark"
+     "texture": "#stone"
     }
    }
   },

@@ -1395,7 +1395,7 @@
   {
    "from": [
     13.7,
-    13.2,
+    12.5,
     0.4
    ],
    "to": [
@@ -1405,22 +1405,22 @@
    ],
    "faces": {
     "north": {
-     "texture": "#dark"
+     "texture": "#cobble"
     },
     "south": {
-     "texture": "#dark"
+     "texture": "#cobble"
     },
     "east": {
-     "texture": "#dark"
+     "texture": "#cobble"
     },
     "west": {
-     "texture": "#dark"
+     "texture": "#cobble"
     },
     "up": {
-     "texture": "#dark"
+     "texture": "#cobble"
     },
     "down": {
-     "texture": "#dark"
+     "texture": "#cobble"
     }
    }
   },
