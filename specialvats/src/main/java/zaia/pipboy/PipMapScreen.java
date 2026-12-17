@@ -75,6 +75,13 @@ public class PipMapScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int b) {
+        if (my >= py + 4 && my < py + 16) {
+            int tx = px + 8, w1 = font.width("STAT") + 10, w2 = font.width("INV") + 10;
+            if (mx >= tx && mx < tx + w1) { minecraft.setScreen(new PipStatScreen()); return true; }
+            if (mx >= tx + w1 + 8 && mx < tx + w1 + 8 + w2) { minecraft.setScreen(new PipInventoryScreen()); return true; }
+        }
+        int fx = mapX + side + 12, fy = py + ph - 40, fw = px + pw - 8 - fx;
+        if (mx >= fx && mx < fx + fw && my >= fy && my < fy + 14) { minecraft.setScreen(new FindScreen()); return true; }
         if (mx >= mapX && mx < mapX + side && my >= mapY && my < mapY + side) {
             var m = near(mx, my);
             if (b == 1) { if (m != null) { Marks.remove(m); sel = 0; } return true; }
@@ -93,7 +100,10 @@ public class PipMapScreen extends Screen {
         renderBackground(g);
         Ui.panel(g, px, py, pw, ph);
         var pl = minecraft.player;
-        g.drawString(font, "MAP", px + 8, py + 6, Ui.G, false);
+        int tx = px + 8;
+        tx += Ui.tab(g, font, "STAT", tx, py + 6, false) + 8;
+        tx += Ui.tab(g, font, "INV", tx, py + 6, false) + 8;
+        Ui.tab(g, font, "MAP", tx, py + 6, true);
         String pos = (int) pl.getX() + ", " + (int) pl.getY() + ", " + (int) pl.getZ() + "   x" + sc();
         g.drawString(font, pos, px + pw - 8 - font.width(pos), py + 6, Ui.DIM, false);
         Ui.line(g, px + 4, py + 18, px + pw - 4);
@@ -119,7 +129,7 @@ public class PipMapScreen extends Screen {
         // mark list
         int lx = mapX + side + 12, lw = px + pw - 8 - lx;
         g.drawString(font, "MARKS", lx + 3, py + 22, Ui.G, false);
-        int rows = Math.max(3, (ph - 60) / Ui.ROW);
+        int rows = Math.max(3, (ph - 82) / Ui.ROW);
         int first = Math.max(0, Math.min(sel - rows / 2, Math.max(0, l.size() - rows)));
         for (int r = 0; r < rows && first + r < l.size(); r++) {
             var m = l.get(first + r);
@@ -127,6 +137,11 @@ public class PipMapScreen extends Screen {
             Ui.row(g, font, lx, py + 36 + r * Ui.ROW, lw, (Marks.isActive(m) ? "> " : "") + m.name, d + "m", first + r == sel, false);
         }
         if (l.isEmpty()) g.drawString(font, "(click the map)", lx + 3, py + 36, Ui.DIM, false);
+        int fx = lx, fy = py + ph - 40, fw = px + pw - 8 - lx;
+        boolean fh = mx >= fx && mx < fx + fw && my >= fy && my < fy + 14;
+        g.fill(fx, fy, fx + fw, fy + 14, fh ? Ui.G : Ui.BG);
+        g.renderOutline(fx, fy, fw, 14, Ui.G);
+        g.drawCenteredString(font, "FIND PLACE [F]", fx + fw / 2, fy + 3, fh ? 0xFF050D06 : Ui.G);
         var hover = near(mx, my);
         if (hover != null) g.renderTooltip(font, Component.literal(hover.name + "  " + hover.x + ", " + hover.z), mx, my);
         Ui.line(g, px + 4, py + ph - 19, px + pw - 4);

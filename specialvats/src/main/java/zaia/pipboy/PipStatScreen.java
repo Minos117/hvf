@@ -76,6 +76,8 @@ public class PipStatScreen extends Screen {
         if (my >= ty - 2 && my < ty + 10) {
             int tx = px + 8 + font.width("STAT") + 18;
             if (mx >= tx && mx < tx + font.width("INV") + 10) { Minecraft.getInstance().setScreen(new PipInventoryScreen()); return true; }
+            int mxx = tx + font.width("INV") + 18;
+            if (mx >= mxx && mx < mxx + font.width("MAP") + 10) { Minecraft.getInstance().setScreen(new PipMapScreen()); return true; }
         }
         int cy = py + 24;
         if (my >= cy - 2 && my < cy + 10) for (int i = 0; i < SUB.length; i++)
@@ -121,7 +123,8 @@ public class PipStatScreen extends Screen {
         Ui.panel(g, px, py, pw, ph);
         int ty = py + 6, tx = px + 8;
         tx += Ui.tab(g, font, "STAT", tx, ty, true) + 8;
-        Ui.tab(g, font, "INV", tx, ty, false);
+        tx += Ui.tab(g, font, "INV", tx, ty, false) + 8;
+        Ui.tab(g, font, "MAP", tx, ty, false);
         Ui.line(g, px + 4, py + 18, px + pw - 4);
         int cx = px + 8, cy = py + 24;
         for (int i = 0; i < SUB.length; i++) {
@@ -152,7 +155,7 @@ public class PipStatScreen extends Screen {
         Ui.line(g, px + 4, fy - 3, px + pw - 4);
         double cur = Weights.total(player.getInventory()), max = Ui.maxWeight();
         g.drawString(font, Ui.weight(cur, max), px + 8, fy, cur > max ? Ui.RED : Ui.G, false);
-        String hint = "A/D page  W/S select  C MAP  Tab close";
+        String hint = "A/D page  W/S select  C next  Tab close";
         g.drawString(font, hint, px + pw - font.width(hint) - 8, fy, Ui.DIM, false);
         super.render(g, mx, my, pt);
     }

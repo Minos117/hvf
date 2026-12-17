@@ -112,6 +112,42 @@ public final class ClientEvents {
         if (PipConfig.HIDE_HOTBAR.get() && mc.screen == null && mc.player != null) e.setCanceled(true);
     }
 
+    /** number keys 1-9 would still change the held slot while the hotbar is hidden */
+    @SubscribeEvent
+    public static void noNumberKeys(net.minecraftforge.event.TickEvent.ClientTickEvent ev) {
+        var mc = Minecraft.getInstance();
+        if (ev.phase != net.minecraftforge.event.TickEvent.Phase.START || mc.player == null || mc.options == null || !PipConfig.HIDE_HOTBAR.get()) return;
+        for (var k : mc.options.keyHotbarSlots) { if (k.isDefault()) { while (k.consumeClick()) { } k.setDown(false); } }
+    }
+
+    /** held item at the bottom right: durability for tools and armour, otherwise the amount in the inventory */
+    @SubscribeEvent
+    public static void held(RenderGuiOverlayEvent.Post e) {
+        if (e.getOverlay() != VanillaGuiOverlay.CROSSHAIR.type()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
+        var st = mc.player.getMainHandItem();
+        if (st.isEmpty()) return;
+        String t;
+        int col = Ui.G;
+        if (st.isDamageableItem()) {
+            int left = st.getMaxDamage() - st.getDamageValue();
+            t = left + "/" + st.getMaxDamage();
+            if (left * 5 <= st.getMaxDamage()) col = Ui.RED;
+        } else if (st.getMaxStackSize() > 1) {
+            int n = 0;
+            for (var s : mc.player.getInventory().items) if (net.minecraft.world.item.ItemStack.isSameItemSameTags(s, st)) n += s.getCount();
+            for (var s : mc.player.getInventory().offhand) if (net.minecraft.world.item.ItemStack.isSameItemSameTags(s, st)) n += s.getCount();
+            t = "x" + n;
+        } else return;
+        GuiGraphics g = e.getGuiGraphics();
+        int w = mc.font.width(t) + 24, x = g.guiWidth() - w - 8, y = g.guiHeight() - 30;
+        g.fill(x, y, x + w, y + 20, 0xB0050D06);
+        g.renderOutline(x, y, w, 20, Ui.LINE);
+        g.renderItem(st, x + 2, y + 2);
+        g.drawString(mc.font, t, x + 22, y + 6, col, false);
+    }
+
     @SubscribeEvent
     public static void noHotbar(RenderGuiOverlayEvent.Pre e) {
         if (PipConfig.HIDE_HOTBAR.get() && e.getOverlay() == VanillaGuiOverlay.HOTBAR.type()) e.setCanceled(true);
