@@ -20,7 +20,7 @@ import java.util.List;
 
 /** Workbench screen: every craftable item (intermediate steps included), pick one, see the chain and craft it in one click. */
 public class BenchScreen extends Screen {
-    private static final int W = 330, H = 232, GY = 54, COLS = 8, ROWS = 9, CELL = 18;
+    private static final int W = 330, H = 232, GY = 70, COLS = 8, ROWS = 8, CELL = 18;
 
     private static final int G = 0xFF3CF06A, DIM = 0xFF1F9A40, BG = 0xF4050D06, LINE = 0xFF1D5A2A, CELLBG = 0xFF06150A, RED = 0xFFFF5A4A, INK = 0xFF050D06;
 
@@ -54,17 +54,32 @@ public class BenchScreen extends Screen {
     private boolean showAll;
     private int catSel;
     private final List<PipBtn> cats = new ArrayList<>();
-    private static final net.minecraft.world.item.Item[] CATICON = {null, Items.IRON_SWORD, Items.IRON_CHESTPLATE, Items.IRON_PICKAXE, Items.STONE, Items.BREAD, Items.REDSTONE};
+    private static final net.minecraft.world.item.Item[] CATICON = {null, Items.IRON_SWORD, Items.CROSSBOW, Items.ARROW, Items.IRON_CHESTPLATE, Items.IRON_PICKAXE, Items.STONE_BRICKS, Items.RED_BED, Items.IRON_INGOT, Items.BREAD, Items.REDSTONE, Items.CHEST, Items.STICK};
+    private static final String[] CATNAME = {"ALL", "Melee", "Guns / Bows", "Ammo", "Armor", "Tools", "Building", "Decor", "Materials", "Food / Potions", "Redstone / Transport", "Machines / Storage", "Misc"};
+
+    private static boolean has(String p, String... w) { for (String x : w) if (p.contains(x)) return true; return false; }
 
     static int cat(Item it) {
         var k = ForgeRegistries.ITEMS.getKey(it);
-        String path = k == null ? "" : k.getPath();
-        if (it instanceof net.minecraft.world.item.SwordItem || it instanceof net.minecraft.world.item.ProjectileWeaponItem || it instanceof net.minecraft.world.item.TridentItem || (k != null && k.getNamespace().equals("tacz"))) return 1;
-        if (it instanceof net.minecraft.world.item.ArmorItem || it instanceof net.minecraft.world.item.ShieldItem) return 2;
-        if (it instanceof net.minecraft.world.item.DiggerItem || it instanceof net.minecraft.world.item.ShearsItem || it instanceof net.minecraft.world.item.FishingRodItem || it instanceof net.minecraft.world.item.FlintAndSteelItem || path.contains("hammer") || path.contains("wrench")) return 3;
-        if (it.isEdible()) return 5;
-        if (it instanceof net.minecraft.world.item.BlockItem) return 4;
-        return 6;
+        String ns = k == null ? "" : k.getNamespace(), p = k == null ? "" : k.getPath();
+        boolean tacz = ns.equals("tacz");
+        if (it instanceof net.minecraft.world.item.ArmorItem || it instanceof net.minecraft.world.item.ShieldItem || it instanceof net.minecraft.world.item.ElytraItem) return 4;
+        if (it instanceof net.minecraft.world.item.ArrowItem || has(p, "arrow", "ammo", "bullet", "magazine", "cartridge", "shell") && !has(p, "shelf", "shell_")) return 3;
+        if (tacz && has(p, "attachment", "scope", "muzzle", "grip", "stock", "laser")) return 3;
+        if (it instanceof net.minecraft.world.item.ProjectileWeaponItem || it instanceof net.minecraft.world.item.TridentItem || tacz) return 2;
+        if (it instanceof net.minecraft.world.item.SwordItem || it instanceof net.minecraft.world.item.AxeItem && has(p, "battle", "war") || has(p, "dagger", "katana", "spear", "mace", "knife", "scythe", "blade")) return 1;
+        if (it instanceof net.minecraft.world.item.DiggerItem || it instanceof net.minecraft.world.item.ShearsItem || it instanceof net.minecraft.world.item.FishingRodItem || it instanceof net.minecraft.world.item.FlintAndSteelItem || it instanceof net.minecraft.world.item.BrushItem || has(p, "hammer", "wrench", "compass", "clock", "spyglass", "bucket", "lead")) return 5;
+        if (it.isEdible() || has(p, "potion", "stew", "soup", "milk", "honey_bottle")) return 9;
+        boolean block = it instanceof net.minecraft.world.item.BlockItem;
+        if (has(p, "ingot", "nugget", "gem", "dust", "plate", "raw_", "sheet", "wire", "gear", "rod", "string", "leather", "powder", "crystal", "shard", "scrap", "coal", "charcoal", "diamond", "emerald", "quartz", "clay_ball", "brick", "feather", "bone", "slime", "paper", "stick", "flint", "dye", "fragment", "essence", "ore") && !block) return 8;
+        if (block && has(p, "ore", "raw_") && !has(p, "store", "core", "more")) return 8;
+        if (has(p, "redstone", "piston", "repeater", "comparator", "observer", "dropper", "dispenser", "hopper", "rail", "minecart", "lever", "button", "pressure_plate", "tripwire", "target", "lamp", "daylight", "note_block", "tnt", "pipe", "valve", "boat", "saddle", "elytra")) return 10;
+        if (has(p, "chest", "barrel", "furnace", "smoker", "blast", "crafting", "anvil", "grindstone", "loom", "cartography", "smithing", "stonecutter", "enchant", "brewing", "cauldron", "beacon", "bench", "crusher", "hammer", "sieve", "machine", "generator", "press", "shulker", "workbench", "table", "composter", "lectern", "fletching", "jukebox")) return 11;
+        if (block) {
+            if (has(p, "wool", "carpet", "glass", "banner", "bed", "flower", "sapling", "leaves", "vine", "fern", "grass", "mushroom", "coral", "lantern", "torch", "candle", "pot", "sign", "painting", "frame", "head", "skull", "terracotta", "concrete", "tulip", "orchid", "rose", "lily", "bush", "moss", "cactus", "kelp", "seagrass", "lichen", "azalea", "dripleaf", "sea_pickle", "amethyst", "shelf", "bookshelf", "chain", "bars", "door", "trapdoor", "fence", "gate", "ladder", "scaffolding")) return 7;
+            return 6;
+        }
+        return 12;
     }
     private PipBtn allBtn;
     private Net.Detail detail;
@@ -123,9 +138,9 @@ public class BenchScreen extends Screen {
         allBtn = new PipBtn(left + W - 9 - 120, top + 3, 120, 12, Component.translatable(showAll ? "gui.zaiabench.only" : "gui.zaiabench.all"), b -> { showAll = !showAll; b.setMessage(Component.translatable(showAll ? "gui.zaiabench.only" : "gui.zaiabench.all")); refilter(); });
         addRenderableWidget(allBtn);
         cats.clear();
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < CATICON.length; i++) {
             final int ci = i;
-            PipBtn t = new PipBtn(left + 9 + i * 21, top + 36, 20, 16, i == 0 ? Component.literal("ALL") : Component.empty(), b -> { catSel = ci; refilter(); });
+            PipBtn t = new PipBtn(left + 9 + (i % 7) * 21, top + 36 + (i / 7) * 17, 20, 16, i == 0 ? Component.literal("ALL") : Component.empty(), b -> { catSel = ci; refilter(); });
             cats.add(t);
             addRenderableWidget(t);
         }
@@ -226,6 +241,7 @@ public class BenchScreen extends Screen {
         for (int i = 1; i < cats.size(); i++) { var t = cats.get(i); g.pose().pushPose(); g.pose().translate(t.getX() + 3, t.getY() + 1, 0); g.pose().scale(0.875f, 0.875f, 1f); g.renderItem(new ItemStack(CATICON[i]), 0, 0); g.pose().popPose(); }
         if (sel == null) g.drawWordWrap(font, Component.translatable("gui.zaiabench.hint", radius), x0, top + 88, 146, DIM);
         else renderInfo(g, x0, top + 84);
+        for (int i = 0; i < cats.size(); i++) { var t = cats.get(i); if (mx >= t.getX() && mx < t.getX() + t.getWidth() && my >= t.getY() && my < t.getY() + t.getHeight()) g.renderTooltip(font, Component.literal(CATNAME[i]), mx, my); }
         if (hover != null) g.renderTooltip(font, hover.stack(), mx, my);
     }
 
