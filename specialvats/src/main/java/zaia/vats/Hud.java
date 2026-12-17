@@ -24,8 +24,9 @@ public final class Hud {
     @SubscribeEvent
     public static void hideVanilla(RenderGuiOverlayEvent.Pre e) {
         Minecraft mc = Minecraft.getInstance();
-        if (!survival(mc)) return;
         var id = e.getOverlay();
+        if (mc.player != null && id.id().equals(TACZ_HUD)) { e.setCanceled(true); return; }
+        if (!survival(mc)) return;
         if (id == VanillaGuiOverlay.PLAYER_HEALTH.type() || id == VanillaGuiOverlay.EXPERIENCE_BAR.type() || id == VanillaGuiOverlay.ARMOR_LEVEL.type()) e.setCanceled(true);
         else if (id == VanillaGuiOverlay.FOOD_LEVEL.type() && !(mc.player.getVehicle() instanceof LivingEntity)) e.setCanceled(true);
     }
@@ -39,82 +40,138 @@ public final class Hud {
 
     private static final int PIP = 0xFF3CF06A, PIPD = 0xFF1F9A40, FRAME = 0xFF0A2410;
 
-    private static void fbar(GuiGraphics g, int x, int y, int w, int hh, float frac, int col) {
-        g.fill(x - 1, y - 1, x + w + 1, y + hh + 1, FRAME);
-        g.renderOutline(x - 1, y - 1, w + 2, hh + 2, PIPD);
-        g.fill(x, y, x + w, y + hh, 0xFF06150A);
-        g.fill(x, y, x + (int) (w * Math.min(1f, Math.max(0f, frac))), y + hh, col);
-    }
 
     private static String dir(float yaw) {
         String[] n = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
         return n[Math.floorMod(Math.round(yaw / 45f), 8)];
     }
 
-    /** Fallout 4 style HUD: health and AP bottom left, compass with enemy dots on top. TACZ's own ammo HUD (bottom right) is left alone. */
+    private static final net.minecraft.resources.ResourceLocation TACZ_HUD = new net.minecraft.resources.ResourceLocation("tacz", "tac_gun_hud_overlay");
+
+    /** text drawn at scale k, right edge at xr */
+    private static void big(GuiGraphics g, net.minecraft.client.gui.Font font, String t, int xr, int y, float k, int col) {
+        g.pose().pushPose();
+        g.pose().translate(xr, y, 0);
+        g.pose().scale(k, k, 1f);
+        g.drawString(font, t, -font.width(t), 0, col, false);
+        g.pose().popPose();
+    }
+
+    /** bar with a small notch at each end, Fallout 4 style */
+    private static void fbar(GuiGraphics g, int x, int y, int w, int hh, float frac, int col, boolean rightToLeft) {
+        g.fill(x, y, x + w, y + hh, 0x80000000);
+        int f = (int) (w * Math.min(1f, Math.max(0f, frac)));
+        if (rightToLeft) g.fill(x + w - f, y, x + w, y + hh, col); else g.fill(x, y, x + f, y + hh, col);
+        g.fill(x, y + hh, x + w, y + hh + 1, PIPD);
+        g.fill(x, y - 2, x + 1, y + hh + 1, PIPD);
+        g.fill(x + w - 1, y - 2, x + w, y + hh + 1, PIPD);
+    }
+
+    /** {top, bottom, color} for the counter above the AP bar: gun magazine/reserve, tool durability, or stack in hand/in inventory */
+    private static String[] counter(Minecraft mc) {
+        var pl = mc.player;
+        if (net.minecraftforge.fml.ModList.get().isLoaded("tacz")) {
+            int[] c = FalloutAmmo.count(pl);
+            if (c != null) return new String[] {String.format("%03d", c[0]), c[1] < 0 ? "INF" : String.format("%03d", c[1]), c[0] <= 0 ? "R" : "G"};
+        }
+        var st = pl.getMainHandItem();
+        if (st.isEmpty()) return null;
+        if (st.isDamageableItem()) {
+            int left = st.getMaxDamage() - st.getDamageValue();
+            return new String[] {String.valueOf(left), String.valueOf(st.getMaxDamage()), left * 5 <= st.getMaxDamage() ? "R" : "G"};
+        }
+        if (st.getMaxStackSize() > 1) {
+            int n = 0;
+            for (var s : pl.getInventory().items) if (net.minecraft.world.item.ItemStack.isSameItemSameTags(s, st)) n += s.getCount();
+            for (var s : pl.getInventory().offhand) if (net.minecraft.world.item.ItemStack.isSameItemSameTags(s, st)) n += s.getCount();
+            return new String[] {String.valueOf(st.getCount()), String.valueOf(n), "G"};
+        }
+        return null;
+    }
+
+    /** Fallout 4 style HUD: HP bar bottom left, AP bar bottom right with the ammo counter above it, compass at the bottom centre, target health on top */
     private static void fo4(GuiGraphics g, net.minecraft.client.gui.Font font, Minecraft mc, SpecialData d, int w, int h) {
         var pl = mc.player;
-        int bw = Math.max(40, Math.min(120, (w / 2 - 91 - 12 - 8 - 14) / 2));      // both bars must end left of the hotbar
+        int bw = Math.max(50, Math.min(150, (int) (w * 0.2f)));
+        bw = Math.min(bw, w / 2 - 110 - 36);
+        int by = h - 22;
         if (survival(mc)) {
-            float hp = pl.getHealth(), max = Math.max(1f, pl.getMaxHealth()), abs = pl.getAbsorptionAmount();
-            int x = 12, y = h - 30;
+            float hp = pl.getHealth(), max = Math.max(1f, pl.getMaxHealth());
             int col = pl.hasEffect(MobEffects.WITHER) ? 0xFF8A7A7A : pl.hasEffect(MobEffects.POISON) ? 0xFF9AC02B : hp / max < 0.25f ? 0xFFFF5A4A : PIP;
-            g.drawString(font, "HP " + (int) Math.ceil(hp) + " / " + (int) max + (abs > 0 ? " +" + (int) Math.ceil(abs) : ""), x, y - 10, col, true);
-            fbar(g, x, y, bw, 8, hp / max, col);
-            int ar = pl.getArmorValue();
-            if (ar > 0) { String dr = "DR " + ar; g.drawString(font, dr, x + bw - font.width(dr), y - 10, PIPD, true); }      // armor as a number, the armor icons are hidden
+            big(g, font, "HP", 12 + font.width("HP") * 2, by - 5, 2f, col);
+            fbar(g, 12 + font.width("HP") * 2 + 4, by, bw, 6, hp / max, col, false);
             if (!(pl.getVehicle() instanceof LivingEntity)) {
                 var fd = pl.getFoodData();
-                fbar(g, x, y + 13, bw, 3, fd.getFoodLevel() / 20f, pl.hasEffect(MobEffects.HUNGER) ? 0xFF9AC02B : PIPD);
+                int x0 = 12 + font.width("HP") * 2 + 4;
+                g.fill(x0, by + 9, x0 + bw, by + 11, 0x80000000);
+                g.fill(x0, by + 9, x0 + (int) (bw * fd.getFoodLevel() / 20f), by + 11, pl.hasEffect(MobEffects.HUNGER) ? 0xFF9AC02B : PIPD);
             }
         }
+        int ax = w - 12 - font.width("AP") * 2 - 4;
         if (d.locked) {
             float apMax = Math.max(1f, d.maxAp());
-            int x = 12 + bw + 14, y = h - 30;
-            g.drawString(font, "AP " + (int) d.ap + " / " + (int) apMax, x, y - 10, PIP, true);
-            fbar(g, x, y, bw, 8, d.ap / apMax, PIP);
-            if (ClientHooks.vats && !ClientHooks.queue.isEmpty()) {      // AP the queued shots will use, shown as an orange slice at the end of the bar
+            fbar(g, ax - bw, by, bw, 6, d.ap / apMax, PIP, true);
+            if (ClientHooks.vats && !ClientHooks.queue.isEmpty()) {
                 int c = Math.min((int) d.ap, ClientHooks.queuedCost());
-                int x1 = x + (int) (bw * (d.ap - c) / apMax), x2 = x + (int) (bw * d.ap / apMax);
-                g.fill(x1, y, x2, y + 8, 0xFFE8A030);
+                int x2 = ax - (int) (bw * (1 - d.ap / apMax)), x1 = x2 - (int) (bw * c / apMax);
+                g.fill(x1, by, x2, by + 6, 0xFFE8A030);
             }
-            int spend = ClientHooks.vats ? (int) (bw * Math.min(1f, ClientHooks.queuedCost() / apMax)) : 0, full = (int) (bw * Math.min(1f, d.ap / apMax));
-            if (spend > 0) g.fill(Math.max(x, x + full - spend), y, x + full, y + 8, 0xFFE0A030);
-            g.drawString(font, "LV " + d.level, x + bw - font.width("LV " + d.level), y - 10, PIPD, true);
-            if (d.level < SpecialData.MAX_LEVEL) fbar(g, x, y + 13, bw, 3, (float) d.xp / Math.max(1, d.xpNeed()), PIPD);
+            big(g, font, "AP", w - 12, by - 5, 2f, PIP);
+            if (d.level < SpecialData.MAX_LEVEL) { g.fill(ax - bw, by + 9, ax, by + 11, 0x80000000); g.fill(ax - (int) (bw * (float) d.xp / Math.max(1, d.xpNeed())), by + 9, ax, by + 11, PIPD); }
+            String lv = "LV " + d.level;
+            g.drawString(font, lv, ax - font.width(lv), by - 12, PIPD, true);
         }
-        // compass: heading strip with the nearest hostile mobs as red marks
-        int cw = 220, cx = w / 2 - cw / 2, cy = 8;
-        g.fill(cx, cy, cx + cw, cy + 13, 0x88000000);
-        g.fill(cx, cy + 13, cx + cw, cy + 14, PIPD);
+        // ammo / durability / stack counter above the AP bar: 012 over a line over 106
+        String[] c = counter(mc);
+        if (c != null) {
+            int col = c[2].equals("R") ? 0xFFFF5A4A : PIP, xr = w - 14, w2 = Math.max(font.width(c[0]), font.width(c[1])) * 2;
+            big(g, font, c[0], xr, h - 78, 2f, col);
+            g.fill(xr - Math.max(w2, 36), h - 59, xr, h - 58, col);
+            big(g, font, c[1], xr, h - 55, 2f, col);
+        }
+        // compass at the bottom centre: ticks every 15 degrees, letters every 45, hostile mobs as red marks
+        int cw = 190, cx = w / 2 - cw / 2, cy = h - 22;
+        g.fill(cx, cy, cx + cw, cy + 1, PIPD);
+        g.fill(cx, cy - 3, cx + 1, cy + 1, PIPD);
+        g.fill(cx + cw - 1, cy - 3, cx + cw, cy + 1, PIPD);
         float yaw = net.minecraft.util.Mth.wrapDegrees(pl.getYRot());
         for (int a = -90; a <= 90; a += 15) {
             float ang = Math.round(yaw / 15f) * 15f + a;
             int px = (int) (w / 2 + (ang - yaw) * (cw / 180f));
-            if (px < cx + 2 || px > cx + cw - 2) continue;
+            if (px < cx + 3 || px > cx + cw - 3) continue;
             boolean card = Math.floorMod(Math.round(ang), 45) == 0;
-            if (card) g.drawCenteredString(font, dir(ang), px, cy + 3, PIP);
-            else g.fill(px, cy + 8, px + 1, cy + 12, PIPD);
+            g.fill(px, cy - (card ? 5 : 3), px + 1, cy, card ? PIP : PIPD);
+            if (card) g.drawCenteredString(font, dir(ang), px, cy - 15, PIP);
         }
-        g.fill(w / 2, cy + 14, w / 2 + 1, cy + 18, PIP);
+        g.fill(w / 2 - 1, cy + 2, w / 2 + 2, cy + 3, PIP);
+        g.fill(w / 2, cy + 3, w / 2 + 1, cy + 4, PIP);
+        g.drawCenteredString(font, dir(yaw), w / 2, cy + 6, PIP);
         if (mc.level != null) {
             for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, pl.getBoundingBox().inflate(40), x -> x instanceof net.minecraft.world.entity.monster.Enemy && x.isAlive())) {
                 double dx = e.getX() - pl.getX(), dz = e.getZ() - pl.getZ();
-                float bearing = (float) Math.toDegrees(Math.atan2(-dx, dz));
-                float rel = net.minecraft.util.Mth.wrapDegrees(bearing - yaw);
+                float rel = net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz)) - yaw);
                 if (Math.abs(rel) > 90) continue;
                 int px = (int) (w / 2 + rel * (cw / 180f));
-                g.fill(px - 1, cy + 14, px + 2, cy + 17, 0xFFFF5A4A);
+                g.fill(px - 1, cy - 8, px + 2, cy - 5, 0xFFFF5A4A);
             }
         }
         var nav = zaia.pipboy.Marks.active();
-        if (nav != null) {          // navigation target: yellow diamond on the compass (at the edge when it is behind), name and distance below
+        if (nav != null) {
             double dx = nav.x + 0.5 - pl.getX(), dz = nav.z + 0.5 - pl.getZ();
             float rel = net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz)) - yaw);
             int dpx = (int) (w / 2 + Math.max(-90, Math.min(90, rel)) * (cw / 180f));
-            g.fill(dpx - 1, cy + 14, dpx + 2, cy + 20, 0xFFFFD84A);
-            g.fill(dpx - 2, cy + 16, dpx + 3, cy + 18, 0xFFFFD84A);
-            g.drawCenteredString(font, nav.name + "  " + (int) Math.hypot(dx, dz) + " m", w / 2, cy + 24, 0xFFFFD84A);
+            g.fill(dpx - 2, cy - 7, dpx + 3, cy - 5, 0xFFFFD84A);
+            g.fill(dpx - 1, cy - 9, dpx + 2, cy - 7, 0xFFFFD84A);
+            g.drawCenteredString(font, nav.name + "  " + (int) Math.hypot(dx, dz) + " m", w / 2, cy - 28, 0xFFFFD84A);
+        }
+        // target under the crosshair: name and a red health bar on top, like Fallout 4
+        if (!ClientHooks.vats && mc.crosshairPickEntity instanceof LivingEntity t && t != pl && t.isAlive() && !t.isInvisible()) {
+            String n = t.getDisplayName().getString().toUpperCase(java.util.Locale.ROOT);
+            g.drawCenteredString(font, n, w / 2, 12, 0xFFFF5A4A);
+            int tw = 120, tx = w / 2 - tw / 2;
+            g.fill(tx, 24, tx + tw, 28, 0x80000000);
+            g.fill(tx, 24, tx + (int) (tw * Math.min(1f, t.getHealth() / Math.max(1f, t.getMaxHealth()))), 28, 0xFFFF5A4A);
+            g.fill(tx, 28, tx + tw, 29, 0xFFFF5A4A);
         }
     }
 

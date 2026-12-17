@@ -120,34 +120,6 @@ public final class ClientEvents {
         for (var k : mc.options.keyHotbarSlots) { if (k.isDefault()) { while (k.consumeClick()) { } k.setDown(false); } }
     }
 
-    /** held item at the bottom right: durability for tools and armour, otherwise the amount in the inventory */
-    @SubscribeEvent
-    public static void held(RenderGuiOverlayEvent.Post e) {
-        if (e.getOverlay() != VanillaGuiOverlay.CROSSHAIR.type()) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
-        var st = mc.player.getMainHandItem();
-        if (st.isEmpty()) return;
-        String t;
-        int col = Ui.G;
-        if (st.isDamageableItem()) {
-            int left = st.getMaxDamage() - st.getDamageValue();
-            t = left + "/" + st.getMaxDamage();
-            if (left * 5 <= st.getMaxDamage()) col = Ui.RED;
-        } else if (st.getMaxStackSize() > 1) {
-            int n = 0;
-            for (var s : mc.player.getInventory().items) if (net.minecraft.world.item.ItemStack.isSameItemSameTags(s, st)) n += s.getCount();
-            for (var s : mc.player.getInventory().offhand) if (net.minecraft.world.item.ItemStack.isSameItemSameTags(s, st)) n += s.getCount();
-            t = "x" + n;
-        } else return;
-        GuiGraphics g = e.getGuiGraphics();
-        int w = mc.font.width(t) + 24, x = g.guiWidth() - w - 8, y = g.guiHeight() - 30;
-        g.fill(x, y, x + w, y + 20, 0xB0050D06);
-        g.renderOutline(x, y, w, 20, Ui.LINE);
-        g.renderItem(st, x + 2, y + 2);
-        g.drawString(mc.font, t, x + 22, y + 6, col, false);
-    }
-
     @SubscribeEvent
     public static void noHotbar(RenderGuiOverlayEvent.Pre e) {
         if (PipConfig.HIDE_HOTBAR.get() && e.getOverlay() == VanillaGuiOverlay.HOTBAR.type()) e.setCanceled(true);
@@ -190,13 +162,15 @@ public final class ClientEvents {
         }
         if (verb == null) return;
         String key = mc.options.keyUse.isDefault() ? "RMB" : mc.options.keyUse.getTranslatedKeyMessage().getString();
-        String t = verb + "  " + name;
         GuiGraphics g = e.getGuiGraphics();
-        int kw = mc.font.width(key) + 6, w = g.guiWidth(), h = g.guiHeight(), tw = mc.font.width(t) + kw + 12, x = w / 2 - tw / 2, y = h / 2 + 16;
-        g.fill(x, y, x + tw, y + 14, 0xB0050D06);
-        g.renderOutline(x, y, tw, 14, Ui.LINE);
-        g.fill(x + 3, y + 2, x + 3 + kw, y + 12, Ui.G);
-        g.drawCenteredString(mc.font, key, x + 3 + kw / 2, y + 3, 0xFF050D06);
-        g.drawString(mc.font, t, x + kw + 8, y + 3, Ui.G, false);
+        String title = name.toUpperCase(java.util.Locale.ROOT), act = key + ") " + verb.toUpperCase(java.util.Locale.ROOT);
+        int w = g.guiWidth(), h = g.guiHeight(), bw = Math.max(110, mc.font.width(title) + 24), x = w / 2 + 30, y = h / 2 - 14;
+        g.drawString(mc.font, title, x + (bw - mc.font.width(title)) / 2, y, Ui.G, true);
+        int by = y + 12;
+        g.fill(x, by, x + bw, by + 1, Ui.G); g.fill(x, by + 14, x + bw, by + 15, Ui.G);
+        g.fill(x, by, x + 1, by + 4, Ui.G); g.fill(x + bw - 1, by, x + bw, by + 4, Ui.G);
+        g.fill(x, by + 11, x + 1, by + 15, Ui.G); g.fill(x + bw - 1, by + 11, x + bw, by + 15, Ui.G);
+        g.fill(x + 1, by + 1, x + bw - 1, by + 14, 0x66000000);
+        g.drawString(mc.font, act, x + (bw - mc.font.width(act)) / 2, by + 19, Ui.G, true);
     }
 }
