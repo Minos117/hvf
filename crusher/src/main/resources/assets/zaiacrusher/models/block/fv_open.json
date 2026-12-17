@@ -1,115 +1,114 @@
 {
+ "parent": "minecraft:block/block",
  "textures": {
-  "body": "zaiacrusher:block/fp_body",
-  "ring": "zaiacrusher:block/fp_ring",
-  "cap": "zaiacrusher:block/fp_cap",
-  "end": "zaiacrusher:block/fp_end",
-  "vo": "zaiacrusher:block/fp_valve",
-  "vc": "zaiacrusher:block/fp_valve_off",
+  "pipe": "zaiacrusher:block/fp_body",
+  "node": "zaiacrusher:block/fp_node",
+  "fl": "zaiacrusher:block/fp_flange",
   "pull": "zaiacrusher:block/fp_pull",
   "push": "zaiacrusher:block/fp_push",
-  "particle": "#body"
+  "off": "zaiacrusher:block/fp_off",
+  "ring": "zaiacrusher:block/fp_ring",
+  "cap": "zaiacrusher:block/fp_cap",
+  "vo": "zaiacrusher:block/fp_valve",
+  "vc": "zaiacrusher:block/fp_valve_off",
+  "particle": "#pipe"
  },
  "elements": [
   {
    "from": [
     6,
     6,
-    0
+    0.6
    ],
    "to": [
     10,
     10,
-    16
+    15.4
    ],
    "faces": {
     "north": {
-     "texture": "#end"
+     "texture": "#pipe"
     },
     "south": {
-     "texture": "#end"
+     "texture": "#pipe"
     },
     "up": {
-     "texture": "#body"
+     "texture": "#pipe"
     },
     "down": {
-     "texture": "#body"
+     "texture": "#pipe"
     },
     "east": {
-     "texture": "#body",
+     "texture": "#pipe",
      "rotation": 90
     },
     "west": {
-     "texture": "#body",
+     "texture": "#pipe",
      "rotation": 90
     }
    }
   },
   {
    "from": [
-    5,
-    5,
+    4.8,
+    4.8,
     0
    ],
    "to": [
-    11,
-    11,
-    1.3
+    11.2,
+    11.2,
+    0.6
    ],
    "faces": {
     "north": {
-     "texture": "#ring"
+     "texture": "#fl"
     },
     "south": {
-     "texture": "#ring"
-    },
-    "up": {
-     "texture": "#ring"
-    },
-    "down": {
-     "texture": "#ring"
+     "texture": "#fl"
     },
     "east": {
-     "texture": "#ring",
-     "rotation": 90
+     "texture": "#fl"
     },
     "west": {
-     "texture": "#ring",
-     "rotation": 90
+     "texture": "#fl"
+    },
+    "up": {
+     "texture": "#fl"
+    },
+    "down": {
+     "texture": "#fl"
     }
    }
   },
   {
    "from": [
-    5,
-    5,
-    14.7
+    4.8,
+    4.8,
+    15.4
    ],
    "to": [
-    11,
-    11,
+    11.2,
+    11.2,
     16
    ],
    "faces": {
-    "south": {
-     "texture": "#ring"
-    },
     "north": {
-     "texture": "#ring"
+     "texture": "#fl"
     },
-    "up": {
-     "texture": "#ring"
-    },
-    "down": {
-     "texture": "#ring"
+    "south": {
+     "texture": "#fl"
     },
     "east": {
-     "texture": "#ring",
-     "rotation": 90
+     "texture": "#fl"
     },
     "west": {
-     "texture": "#ring",
-     "rotation": 90
+     "texture": "#fl"
+    },
+    "up": {
+     "texture": "#fl"
+    },
+    "down": {
+     "texture": "#fl"
     }
    }
   },

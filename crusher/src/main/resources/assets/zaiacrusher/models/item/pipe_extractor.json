@@ -2,7 +2,10 @@
  "parent": "minecraft:block/block",
  "textures": {
   "pipe": "zaiacrusher:block/pipe",
+  "node": "zaiacrusher:block/pipe_node",
+  "fl": "zaiacrusher:block/pipe_flange",
   "ext": "zaiacrusher:block/pipe_ext",
+  "extnode": "zaiacrusher:block/pipe_extnode",
   "pull": "zaiacrusher:block/pipe_pull",
   "push": "zaiacrusher:block/pipe_push",
   "off": "zaiacrusher:block/pipe_off",
@@ -11,23 +14,23 @@
  "elements": [
   {
    "from": [
-    6.5,
-    6.5,
-    0
+    0.6,
+    6,
+    6
    ],
    "to": [
-    9.5,
-    9.5,
-    16
+    15.4,
+    10,
+    10
    ],
    "faces": {
     "north": {
      "texture": "#pipe"
     },
-    "east": {
+    "south": {
      "texture": "#pipe"
     },
-    "south": {
+    "east": {
      "texture": "#pipe"
     },
     "west": {
@@ -43,65 +46,97 @@
   },
   {
    "from": [
-    5.5,
-    5.5,
-    5.5
+    0,
+    4.8,
+    4.8
    ],
    "to": [
-    10.5,
-    10.5,
-    10.5
+    0.6,
+    11.2,
+    11.2
    ],
    "faces": {
     "north": {
-     "texture": "#ext"
-    },
-    "east": {
-     "texture": "#ext"
+     "texture": "#fl"
     },
     "south": {
-     "texture": "#ext"
+     "texture": "#fl"
+    },
+    "east": {
+     "texture": "#fl"
     },
     "west": {
-     "texture": "#ext"
+     "texture": "#fl"
     },
     "up": {
-     "texture": "#ext"
+     "texture": "#fl"
     },
     "down": {
-     "texture": "#ext"
+     "texture": "#fl"
     }
    }
   },
   {
    "from": [
-    5.5,
-    5.5,
-    0
+    15.4,
+    4.8,
+    4.8
    ],
    "to": [
-    10.5,
-    10.5,
-    2.5
+    16,
+    11.2,
+    11.2
    ],
    "faces": {
     "north": {
-     "texture": "#pull"
-    },
-    "east": {
-     "texture": "#pull"
+     "texture": "#fl"
     },
     "south": {
-     "texture": "#pull"
+     "texture": "#fl"
+    },
+    "east": {
+     "texture": "#fl"
     },
     "west": {
-     "texture": "#pull"
+     "texture": "#fl"
     },
     "up": {
-     "texture": "#pull"
+     "texture": "#fl"
     },
     "down": {
-     "texture": "#pull"
+     "texture": "#fl"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    5,
+    5
+   ],
+   "to": [
+    11,
+    11,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#extnode"
+    },
+    "south": {
+     "texture": "#extnode"
+    },
+    "east": {
+     "texture": "#extnode"
+    },
+    "west": {
+     "texture": "#extnode"
+    },
+    "up": {
+     "texture": "#extnode"
+    },
+    "down": {
+     "texture": "#extnode"
     }
    }
   }

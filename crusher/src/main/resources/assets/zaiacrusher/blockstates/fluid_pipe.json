@@ -1,318 +1,219 @@
 {
  "multipart": [
   {
-   "when": {
-    "axis": "z"
-   },
    "apply": {
-    "model": "zaiacrusher:block/fp_body"
+    "model": "zaiacrusher:block/fp_core"
    }
   },
   {
    "when": {
-    "axis": "z",
-    "neg": "none"
+    "north": "conn"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_none_n"
+    "model": "zaiacrusher:block/fp_arm"
    }
   },
   {
    "when": {
-    "axis": "z",
-    "pos": "none"
+    "north": "push"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_none_s"
+    "model": "zaiacrusher:block/fp_arm_push"
    }
   },
   {
    "when": {
-    "axis": "z",
-    "neg": "conn"
+    "north": "pull"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_conn_n"
+    "model": "zaiacrusher:block/fp_arm_pull"
    }
   },
   {
    "when": {
-    "axis": "z",
-    "pos": "conn"
+    "north": "off"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_conn_s"
+    "model": "zaiacrusher:block/fp_arm_off"
    }
   },
   {
    "when": {
-    "axis": "z",
-    "neg": "pull"
+    "east": "conn"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_pull_n"
+    "model": "zaiacrusher:block/fp_arm",
+    "y": 90
    }
   },
   {
    "when": {
-    "axis": "z",
-    "pos": "pull"
+    "east": "push"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_pull_s"
+    "model": "zaiacrusher:block/fp_arm_push",
+    "y": 90
    }
   },
   {
    "when": {
-    "axis": "z",
-    "neg": "push"
+    "east": "pull"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_push_n"
+    "model": "zaiacrusher:block/fp_arm_pull",
+    "y": 90
    }
   },
   {
    "when": {
-    "axis": "z",
-    "pos": "push"
+    "east": "off"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_push_s"
+    "model": "zaiacrusher:block/fp_arm_off",
+    "y": 90
    }
   },
   {
    "when": {
-    "axis": "z",
-    "neg": "off"
+    "south": "conn"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_off_n"
+    "model": "zaiacrusher:block/fp_arm",
+    "y": 180
    }
   },
   {
    "when": {
-    "axis": "z",
-    "pos": "off"
+    "south": "push"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_off_s"
+    "model": "zaiacrusher:block/fp_arm_push",
+    "y": 180
    }
   },
   {
    "when": {
-    "axis": "x"
+    "south": "pull"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_body",
+    "model": "zaiacrusher:block/fp_arm_pull",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "south": "off"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/fp_arm_off",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "west": "conn"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/fp_arm",
     "y": 270
    }
   },
   {
    "when": {
-    "axis": "x",
-    "neg": "none"
+    "west": "push"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_none_n",
+    "model": "zaiacrusher:block/fp_arm_push",
     "y": 270
    }
   },
   {
    "when": {
-    "axis": "x",
-    "pos": "none"
+    "west": "pull"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_none_s",
+    "model": "zaiacrusher:block/fp_arm_pull",
     "y": 270
    }
   },
   {
    "when": {
-    "axis": "x",
-    "neg": "conn"
+    "west": "off"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_conn_n",
+    "model": "zaiacrusher:block/fp_arm_off",
     "y": 270
    }
   },
   {
    "when": {
-    "axis": "x",
-    "pos": "conn"
+    "up": "conn"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_conn_s",
-    "y": 270
+    "model": "zaiacrusher:block/fp_arm",
+    "x": 270
    }
   },
   {
    "when": {
-    "axis": "x",
-    "neg": "pull"
+    "up": "push"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_pull_n",
-    "y": 270
+    "model": "zaiacrusher:block/fp_arm_push",
+    "x": 270
    }
   },
   {
    "when": {
-    "axis": "x",
-    "pos": "pull"
+    "up": "pull"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_pull_s",
-    "y": 270
+    "model": "zaiacrusher:block/fp_arm_pull",
+    "x": 270
    }
   },
   {
    "when": {
-    "axis": "x",
-    "neg": "push"
+    "up": "off"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_push_n",
-    "y": 270
+    "model": "zaiacrusher:block/fp_arm_off",
+    "x": 270
    }
   },
   {
    "when": {
-    "axis": "x",
-    "pos": "push"
+    "down": "conn"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_push_s",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "axis": "x",
-    "neg": "off"
-   },
-   "apply": {
-    "model": "zaiacrusher:block/fp_end_off_n",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "axis": "x",
-    "pos": "off"
-   },
-   "apply": {
-    "model": "zaiacrusher:block/fp_end_off_s",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "axis": "y"
-   },
-   "apply": {
-    "model": "zaiacrusher:block/fp_body",
+    "model": "zaiacrusher:block/fp_arm",
     "x": 90
    }
   },
   {
    "when": {
-    "axis": "y",
-    "neg": "none"
+    "down": "push"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_none_n",
+    "model": "zaiacrusher:block/fp_arm_push",
     "x": 90
    }
   },
   {
    "when": {
-    "axis": "y",
-    "pos": "none"
+    "down": "pull"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_none_s",
+    "model": "zaiacrusher:block/fp_arm_pull",
     "x": 90
    }
   },
   {
    "when": {
-    "axis": "y",
-    "neg": "conn"
+    "down": "off"
    },
    "apply": {
-    "model": "zaiacrusher:block/fp_end_conn_n",
-    "x": 90
-   }
-  },
-  {
-   "when": {
-    "axis": "y",
-    "pos": "conn"
-   },
-   "apply": {
-    "model": "zaiacrusher:block/fp_end_conn_s",
-    "x": 90
-   }
-  },
-  {
-   "when": {
-    "axis": "y",
-    "neg": "pull"
-   },
-   "apply": {
-    "model": "zaiacrusher:block/fp_end_pull_n",
-    "x": 90
-   }
-  },
-  {
-   "when": {
-    "axis": "y",
-    "pos": "pull"
-   },
-   "apply": {
-    "model": "zaiacrusher:block/fp_end_pull_s",
-    "x": 90
-   }
-  },
-  {
-   "when": {
-    "axis": "y",
-    "neg": "push"
-   },
-   "apply": {
-    "model": "zaiacrusher:block/fp_end_push_n",
-    "x": 90
-   }
-  },
-  {
-   "when": {
-    "axis": "y",
-    "pos": "push"
-   },
-   "apply": {
-    "model": "zaiacrusher:block/fp_end_push_s",
-    "x": 90
-   }
-  },
-  {
-   "when": {
-    "axis": "y",
-    "neg": "off"
-   },
-   "apply": {
-    "model": "zaiacrusher:block/fp_end_off_n",
-    "x": 90
-   }
-  },
-  {
-   "when": {
-    "axis": "y",
-    "pos": "off"
-   },
-   "apply": {
-    "model": "zaiacrusher:block/fp_end_off_s",
+    "model": "zaiacrusher:block/fp_arm_off",
     "x": 90
    }
   }

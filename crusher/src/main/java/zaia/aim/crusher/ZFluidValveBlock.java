@@ -20,18 +20,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Valve: a straight piece of the fluid line that can be opened and closed (right click, or the Pipe Wrench). */
 public class ZFluidValveBlock extends Block implements ZLine {
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<Direction.Axis> AXIS = net.minecraft.world.level.block.state.properties.EnumProperty.create("axis", Direction.Axis.class);
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
     private static final VoxelShape[] SHAPE = {
             Block.box(0, 4.5, 4.5, 16, 14.5, 11.5), Block.box(4.5, 0, 4.5, 11.5, 16, 11.5), Block.box(4.5, 4.5, 0, 11.5, 14.5, 16)};
 
     public ZFluidValveBlock() {
         super(Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.5f).sound(SoundType.COPPER).noOcclusion());
-        registerDefaultState(stateDefinition.any().setValue(ZFluidPipeBlock.AXIS, Direction.Axis.Z).setValue(OPEN, true));
+        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Z).setValue(OPEN, true));
     }
 
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(ZFluidPipeBlock.AXIS, OPEN); }
-    @Override public VoxelShape getShape(BlockState s, BlockGetter g, BlockPos p, CollisionContext c) { return SHAPE[s.getValue(ZFluidPipeBlock.AXIS).ordinal()]; }
-    @Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(ZFluidPipeBlock.AXIS, ZFluidPipeBlock.placeAxis(c)); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(AXIS, OPEN); }
+    @Override public VoxelShape getShape(BlockState s, BlockGetter g, BlockPos p, CollisionContext c) { return SHAPE[s.getValue(AXIS).ordinal()]; }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(AXIS, c.getClickedFace().getAxis()); }
 
     BlockState toggle(BlockState s) { return s.setValue(OPEN, !s.getValue(OPEN)); }
 

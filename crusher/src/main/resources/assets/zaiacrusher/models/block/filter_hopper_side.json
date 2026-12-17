@@ -1,6 +1,7 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
+  "filt": "zaiacrusher:block/cs_filter",
   "iron": "zaiacrusher:block/cs_iron",
   "dark": "zaiacrusher:block/cs_dark",
   "cu": "zaiacrusher:block/cs_cu",
@@ -21,7 +22,13 @@
    ],
    "faces": {
     "north": {
-     "texture": "#iron"
+     "texture": "#filt",
+     "uv": [
+      0,
+      5,
+      16,
+      11
+     ]
     },
     "south": {
      "texture": "#iron"
@@ -56,7 +63,13 @@
      "texture": "#iron"
     },
     "south": {
-     "texture": "#iron"
+     "texture": "#filt",
+     "uv": [
+      0,
+      5,
+      16,
+      11
+     ]
     },
     "east": {
      "texture": "#iron"
@@ -94,7 +107,13 @@
      "texture": "#iron"
     },
     "west": {
-     "texture": "#iron"
+     "texture": "#filt",
+     "uv": [
+      0,
+      5,
+      16,
+      11
+     ]
     },
     "up": {
      "texture": "#iron"
@@ -123,7 +142,13 @@
      "texture": "#iron"
     },
     "east": {
-     "texture": "#iron"
+     "texture": "#filt",
+     "uv": [
+      0,
+      5,
+      16,
+      11
+     ]
     },
     "west": {
      "texture": "#iron"

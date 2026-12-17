@@ -1,14 +1,14 @@
 {
+ "parent": "minecraft:block/block",
  "textures": {
   "pipe": "zaiacrusher:block/pipe",
-  "ext": "zaiacrusher:block/pipe_ext",
   "node": "zaiacrusher:block/pipe_node",
+  "fl": "zaiacrusher:block/pipe_flange",
+  "ext": "zaiacrusher:block/pipe_ext",
   "extnode": "zaiacrusher:block/pipe_extnode",
   "pull": "zaiacrusher:block/pipe_pull",
   "push": "zaiacrusher:block/pipe_push",
   "off": "zaiacrusher:block/pipe_off",
-  "brass": "zaiacrusher:block/pipe_brass",
-  "valve": "zaiacrusher:block/pipe_valve",
   "particle": "#pipe"
  },
  "elements": [
@@ -73,38 +73,6 @@
     },
     "down": {
      "texture": "#ext"
-    }
-   }
-  },
-  {
-   "from": [
-    5.2,
-    11.1,
-    5.2
-   ],
-   "to": [
-    10.8,
-    11.5,
-    10.8
-   ],
-   "faces": {
-    "north": {
-     "texture": "#brass"
-    },
-    "south": {
-     "texture": "#brass"
-    },
-    "east": {
-     "texture": "#brass"
-    },
-    "west": {
-     "texture": "#brass"
-    },
-    "up": {
-     "texture": "#brass"
-    },
-    "down": {
-     "texture": "#brass"
     }
    }
   }

@@ -1,0 +1,50 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "pipe": "zaiacrusher:block/fp_body",
+  "node": "zaiacrusher:block/fp_node",
+  "fl": "zaiacrusher:block/fp_flange",
+  "pull": "zaiacrusher:block/fp_pull",
+  "push": "zaiacrusher:block/fp_push",
+  "off": "zaiacrusher:block/fp_off",
+  "ring": "zaiacrusher:block/fp_ring",
+  "cap": "zaiacrusher:block/fp_cap",
+  "vo": "zaiacrusher:block/fp_valve",
+  "vc": "zaiacrusher:block/fp_valve_off",
+  "particle": "#pipe"
+ },
+ "elements": [
+  {
+   "from": [
+    5.4,
+    5.4,
+    5.4
+   ],
+   "to": [
+    10.6,
+    10.6,
+    10.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#node"
+    },
+    "south": {
+     "texture": "#node"
+    },
+    "east": {
+     "texture": "#node"
+    },
+    "west": {
+     "texture": "#node"
+    },
+    "up": {
+     "texture": "#node"
+    },
+    "down": {
+     "texture": "#node"
+    }
+   }
+  }
+ ]
+}

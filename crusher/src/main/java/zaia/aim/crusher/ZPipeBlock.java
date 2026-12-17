@@ -24,8 +24,8 @@ import java.util.Map;
 /** Item pipe: connects to neighbouring pipes and inventories. Sides are set with the Pipe Wrench. */
 public class ZPipeBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
     public static final EnumProperty<ZPipeMode>[] SIDE = sides();
-    private static final VoxelShape CORE = Block.box(5, 5, 5, 11, 11, 11);
-    private static final VoxelShape[] ARM = new VoxelShape[6];
+    static final VoxelShape CORE = Block.box(5, 5, 5, 11, 11, 11);
+    static final VoxelShape[] ARM = new VoxelShape[6];
     static {
         ARM[Direction.NORTH.get3DDataValue()] = Block.box(5.5, 5.5, 0, 10.5, 10.5, 5);
         ARM[Direction.SOUTH.get3DDataValue()] = Block.box(5.5, 5.5, 11, 10.5, 10.5, 16);
