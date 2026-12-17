@@ -40,7 +40,7 @@ final class Planner {
             try {
                 if (r instanceof CustomRecipe) { why.computeIfAbsent("custom", k -> new ArrayList<>()).add(r.getId().toString()); continue; }
                 ItemStack res = r.getResultItem(l.registryAccess());
-                if (res.isEmpty() || res.hasTag()) { why.computeIfAbsent(res.isEmpty() ? "emptyResult" : "resultHasTag", k -> new ArrayList<>()).add(r.getId() + "=" + res.getItem() + " " + res.getTag()); continue; }
+                if (res.isEmpty() || !Storage.plainTag(res)) { why.computeIfAbsent(res.isEmpty() ? "emptyResult" : "resultHasTag", k -> new ArrayList<>()).add(r.getId() + "=" + res.getItem() + " " + res.getTag()); continue; }
                 LinkedHashMap<List<Item>, Integer> g = new LinkedHashMap<>();
                 boolean bad = false;
                 for (Ingredient ing : r.getIngredients()) {

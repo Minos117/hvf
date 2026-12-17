@@ -28,7 +28,7 @@ import org.joml.Vector3f;
 public class GodEnchantedBlock extends BaseEntityBlock {
     private static final VoxelShape SHAPE = Shapes.or(
             box(0, 0, 0, 16, 11, 16), box(3, 11, 3, 13, 16, 13),
-            box(0, 11, 0, 4, 15, 4), box(12, 11, 0, 16, 15, 4), box(0, 11, 12, 4, 15, 16), box(12, 11, 12, 16, 15, 16));
+            box(0, 11, 0, 3.5, 20, 3.5), box(12.5, 11, 0, 16, 20, 3.5), box(0, 11, 12.5, 3.5, 20, 16), box(12.5, 11, 12.5, 16, 20, 16));
     private static final DustParticleOptions PURPLE = new DustParticleOptions(new Vector3f(0.72f, 0.3f, 1f), 1.0f);
 
     public GodEnchantedBlock() {

@@ -36,7 +36,14 @@ final class Storage {
 
     int sourceCount() { return chests.size(); }
 
-    static boolean usable(ItemStack s) { return !s.isEmpty() && !s.hasTag() && !s.isDamaged(); }
+    /** no NBT, or only a harmless {Damage:0} (some mods stamp it on every tool/armor) */
+    static boolean plainTag(ItemStack s) {
+        if (!s.hasTag()) return true;
+        var t = s.getTag();
+        return t.size() == 1 && t.contains("Damage") && t.getInt("Damage") == 0;
+    }
+
+    static boolean usable(ItemStack s) { return !s.isEmpty() && plainTag(s) && !s.isDamaged(); }
 
     static Storage scan(ServerLevel level, BlockPos origin, Direction facing) {
         Storage st = new Storage();
