@@ -6,5 +6,7 @@
  "block.zaiacrusher.item_pipe": "ท่อหิน ZAIA",
  "block.zaiacrusher.pipe_extractor": "ท่อดูดกรองไอเท็ม ZAIA",
  "item.zaiacrusher.pipe_wrench": "ประแจปรับท่อ ZAIA",
- "block.zaiacrusher.lava_furnace": "เตาเผาลาวา ZAIA"
+ "block.zaiacrusher.lava_furnace": "เตาเผาลาวา ZAIA",
+ "block.zaiacrusher.fluid_pipe": "ท่อของเหลว ZAIA",
+ "block.zaiacrusher.fluid_valve": "วาล์วเปิดปิดท่อของเหลว ZAIA"
 }

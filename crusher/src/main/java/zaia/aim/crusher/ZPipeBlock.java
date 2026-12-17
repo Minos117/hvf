@@ -60,7 +60,7 @@ public class ZPipeBlock extends Block implements net.minecraft.world.level.block
 
     public static boolean hasInventory(LevelAccessor l, BlockPos p, Direction side) {
         BlockEntity be = l.getBlockEntity(p);
-        return be != null && !(be instanceof ZExtractorBE) && (be.getCapability(ForgeCapabilities.ITEM_HANDLER, side).isPresent() || be.getCapability(ForgeCapabilities.FLUID_HANDLER, side).isPresent());
+        return be != null && !(be instanceof ZExtractorBE) && (be.getCapability(ForgeCapabilities.ITEM_HANDLER, side).isPresent());
     }
 
     public ZPipeMode computeSide(LevelAccessor l, BlockPos pos, Direction dir, ZPipeMode cur) {

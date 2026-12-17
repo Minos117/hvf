@@ -19,8 +19,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 
@@ -35,7 +33,7 @@ import java.util.Map;
  * finds the nearest connected inventory that accepts them and sends them there, taking 4 ticks per pipe.
  */
 public class ZExtractorBE extends BlockEntity implements MenuProvider {
-    static final int INTERVAL = 10, AMOUNT = 8, PER_PIPE = 4, MAX_PIPES = 160, FLUID_MB = 1000;
+    static final int INTERVAL = 10, AMOUNT = 8, PER_PIPE = 4, MAX_PIPES = 160;
 
     final SimpleContainer filter = new SimpleContainer(9);
     boolean whitelist;
@@ -88,7 +86,6 @@ public class ZExtractorBE extends BlockEntity implements MenuProvider {
         for (Direction d : Direction.values()) {
             if (s.getValue(ZPipeBlock.SIDE[d.get3DDataValue()]) != ZPipeMode.PULL) continue;
             be.pull(sl, pos, d);
-            be.pullFluid(sl, pos, d);
         }
     }
 
@@ -113,54 +110,6 @@ public class ZExtractorBE extends BlockEntity implements MenuProvider {
             flights.add(f);
             setChanged();
             return;                                           // one transfer per side per cycle
-        }
-    }
-
-    private static IFluidHandler fluids(Level l, BlockPos p, Direction side) {
-        if (!l.isLoaded(p)) return null;
-        BlockEntity be = l.getBlockEntity(p);
-        return be == null ? null : be.getCapability(ForgeCapabilities.FLUID_HANDLER, side).orElse(null);
-    }
-
-    /** fluids move at once (no travel time): out of a tank, or a source block in the world, into the nearest tank that takes them */
-    private void pullFluid(ServerLevel l, BlockPos pos, Direction d) {
-        BlockPos src = pos.relative(d);
-        IFluidHandler h = fluids(l, src, d.getOpposite());
-        FluidStack avail = FluidStack.EMPTY;
-        boolean world = false;
-        if (h != null) avail = h.drain(FLUID_MB, IFluidHandler.FluidAction.SIMULATE);
-        else {
-            BlockState bs = l.getBlockState(src);
-            var fs = bs.getFluidState();
-            if (bs.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock && fs.isSource()) { avail = new FluidStack(fs.getType(), 1000); world = true; }
-        }
-        if (avail.isEmpty()) return;
-        Map<BlockPos, Integer> seen = new HashMap<>();
-        ArrayDeque<BlockPos> q = new ArrayDeque<>();
-        seen.put(pos, 0);
-        q.add(pos);
-        while (!q.isEmpty() && seen.size() < MAX_PIPES) {
-            BlockPos p = q.poll();
-            if (!l.isLoaded(p)) continue;
-            BlockState bs = l.getBlockState(p);
-            if (!(bs.getBlock() instanceof ZPipeBlock)) continue;
-            for (Direction dd : Direction.values()) {
-                ZPipeMode m = bs.getValue(ZPipeBlock.SIDE[dd.get3DDataValue()]);
-                if (m != ZPipeMode.CONN && m != ZPipeMode.PUSH) continue;
-                BlockPos n = p.relative(dd);
-                if (l.getBlockState(n).getBlock() instanceof ZPipeBlock) {
-                    if (!seen.containsKey(n)) { seen.put(n, seen.get(p) + 1); q.add(n); }
-                } else if (!n.equals(src)) {
-                    IFluidHandler dh = fluids(l, n, dd.getOpposite());
-                    if (dh == null) continue;
-                    int fit = dh.fill(avail, IFluidHandler.FluidAction.SIMULATE);
-                    if (fit <= 0 || (world && fit < 1000)) continue;
-                    int n2 = dh.fill(avail, IFluidHandler.FluidAction.EXECUTE);
-                    if (world) l.setBlock(src, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-                    else if (n2 > 0) h.drain(new FluidStack(avail, n2), IFluidHandler.FluidAction.EXECUTE);
-                    return;
-                }
-            }
         }
     }
 

@@ -1,0 +1,46 @@
+package zaia.aim.crusher;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/** Valve: a straight piece of the fluid line that can be opened and closed (right click, or the Pipe Wrench). */
+public class ZFluidValveBlock extends Block implements ZLine {
+    public static final BooleanProperty OPEN = BooleanProperty.create("open");
+    private static final VoxelShape[] SHAPE = {
+            Block.box(0, 4, 4, 16, 14, 12), Block.box(4, 0, 4, 12, 16, 12), Block.box(4, 4, 0, 12, 14, 16)};
+
+    public ZFluidValveBlock() {
+        super(Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.5f).sound(SoundType.COPPER).noOcclusion());
+        registerDefaultState(stateDefinition.any().setValue(ZFluidPipeBlock.AXIS, Direction.Axis.Z).setValue(OPEN, true));
+    }
+
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(ZFluidPipeBlock.AXIS, OPEN); }
+    @Override public VoxelShape getShape(BlockState s, BlockGetter g, BlockPos p, CollisionContext c) { return SHAPE[s.getValue(ZFluidPipeBlock.AXIS).ordinal()]; }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext c) { return defaultBlockState().setValue(ZFluidPipeBlock.AXIS, ZFluidPipeBlock.placeAxis(c)); }
+
+    BlockState toggle(BlockState s) { return s.setValue(OPEN, !s.getValue(OPEN)); }
+
+    @Override
+    public InteractionResult use(BlockState s, Level l, BlockPos p, Player pl, InteractionHand h, BlockHitResult r) {
+        if (!l.isClientSide) {
+            l.setBlock(p, toggle(s), 3);
+            l.playSound(null, p, net.minecraft.sounds.SoundEvents.LEVER_CLICK, net.minecraft.sounds.SoundSource.BLOCKS, 0.5f, s.getValue(OPEN) ? 0.5f : 0.6f);
+        }
+        return InteractionResult.sidedSuccess(l.isClientSide);
+    }
+}

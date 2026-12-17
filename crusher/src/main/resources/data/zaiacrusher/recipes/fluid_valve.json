@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "zaiacrusher:fluid_pipe"}, {"item": "minecraft:lever"}], "result": {"item": "zaiacrusher:fluid_valve"}}

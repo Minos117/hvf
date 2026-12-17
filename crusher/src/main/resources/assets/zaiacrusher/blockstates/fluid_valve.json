@@ -1,0 +1,26 @@
+{
+ "variants": {
+  "axis=z,open=true": {
+   "model": "zaiacrusher:block/fv_open"
+  },
+  "axis=z,open=false": {
+   "model": "zaiacrusher:block/fv_closed"
+  },
+  "axis=x,open=true": {
+   "model": "zaiacrusher:block/fv_open",
+   "y": 270
+  },
+  "axis=x,open=false": {
+   "model": "zaiacrusher:block/fv_closed",
+   "y": 270
+  },
+  "axis=y,open=true": {
+   "model": "zaiacrusher:block/fv_open",
+   "x": 90
+  },
+  "axis=y,open=false": {
+   "model": "zaiacrusher:block/fv_closed",
+   "x": 90
+  }
+ }
+}

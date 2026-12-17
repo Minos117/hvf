@@ -1,0 +1,46 @@
+{
+ "textures": {
+  "body": "zaiacrusher:block/fp_body",
+  "ring": "zaiacrusher:block/fp_ring",
+  "cap": "zaiacrusher:block/fp_cap",
+  "vo": "zaiacrusher:block/fp_valve",
+  "vc": "zaiacrusher:block/fp_valve_off",
+  "pull": "zaiacrusher:block/fp_pull",
+  "push": "zaiacrusher:block/fp_push",
+  "particle": "#body"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    4,
+    13.5
+   ],
+   "to": [
+    12,
+    12,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#push"
+    },
+    "east": {
+     "texture": "#push"
+    },
+    "south": {
+     "texture": "#push"
+    },
+    "west": {
+     "texture": "#push"
+    },
+    "up": {
+     "texture": "#push"
+    },
+    "down": {
+     "texture": "#push"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,174 @@
+{
+ "textures": {
+  "body": "zaiacrusher:block/fp_body",
+  "ring": "zaiacrusher:block/fp_ring",
+  "cap": "zaiacrusher:block/fp_cap",
+  "vo": "zaiacrusher:block/fp_valve",
+  "vc": "zaiacrusher:block/fp_valve_off",
+  "pull": "zaiacrusher:block/fp_pull",
+  "push": "zaiacrusher:block/fp_push",
+  "particle": "#body"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    5,
+    5
+   ],
+   "to": [
+    16,
+    11,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#body"
+    },
+    "east": {
+     "texture": "#body"
+    },
+    "south": {
+     "texture": "#body"
+    },
+    "west": {
+     "texture": "#body"
+    },
+    "up": {
+     "texture": "#body"
+    },
+    "down": {
+     "texture": "#body"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    4,
+    4
+   ],
+   "to": [
+    11,
+    12,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#ring"
+    },
+    "east": {
+     "texture": "#ring"
+    },
+    "south": {
+     "texture": "#ring"
+    },
+    "west": {
+     "texture": "#ring"
+    },
+    "up": {
+     "texture": "#ring"
+    },
+    "down": {
+     "texture": "#ring"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    12,
+    7.5
+   ],
+   "to": [
+    8.5,
+    13,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#ring"
+    },
+    "east": {
+     "texture": "#ring"
+    },
+    "south": {
+     "texture": "#ring"
+    },
+    "west": {
+     "texture": "#ring"
+    },
+    "up": {
+     "texture": "#ring"
+    },
+    "down": {
+     "texture": "#ring"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    13,
+    7.5
+   ],
+   "to": [
+    11,
+    14,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#vo"
+    },
+    "east": {
+     "texture": "#vo"
+    },
+    "south": {
+     "texture": "#vo"
+    },
+    "west": {
+     "texture": "#vo"
+    },
+    "up": {
+     "texture": "#vo"
+    },
+    "down": {
+     "texture": "#vo"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    13,
+    5
+   ],
+   "to": [
+    8.5,
+    14,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#vo"
+    },
+    "east": {
+     "texture": "#vo"
+    },
+    "south": {
+     "texture": "#vo"
+    },
+    "west": {
+     "texture": "#vo"
+    },
+    "up": {
+     "texture": "#vo"
+    },
+    "down": {
+     "texture": "#vo"
+    }
+   }
+  }
+ ]
+}

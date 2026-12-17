@@ -51,6 +51,13 @@ public class ZaiaCrusher {
     public static final RegistryObject<BlockEntityType<ZAutoBE.LavaFurnace>> FURNACE_BE = BLOCK_ENTITIES.register("lava_furnace",
             () -> BlockEntityType.Builder.of(ZAutoBE.LavaFurnace::new, FURNACE.get()).build(null));
 
+    public static final RegistryObject<Block> FPIPE = BLOCKS.register("fluid_pipe", ZFluidPipeBlock::new);
+    public static final RegistryObject<Item> FPIPE_ITEM = ITEMS.register("fluid_pipe", () -> new BlockItem(FPIPE.get(), new Item.Properties()));
+    public static final RegistryObject<Block> FVALVE = BLOCKS.register("fluid_valve", ZFluidValveBlock::new);
+    public static final RegistryObject<Item> FVALVE_ITEM = ITEMS.register("fluid_valve", () -> new BlockItem(FVALVE.get(), new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<ZFluidPipeBE>> FPIPE_BE = BLOCK_ENTITIES.register("fluid_pipe",
+            () -> BlockEntityType.Builder.of(ZFluidPipeBE::new, FPIPE.get()).build(null));
+
     public static final RegistryObject<Block> PIPE = BLOCKS.register("item_pipe", ZPipeBlock::new);
     public static final RegistryObject<Item> PIPE_ITEM = ITEMS.register("item_pipe", () -> new BlockItem(PIPE.get(), new Item.Properties()));
     public static final RegistryObject<Block> EXTRACTOR = BLOCKS.register("pipe_extractor", ZPipeBlock.Extractor::new);
@@ -69,7 +76,7 @@ public class ZaiaCrusher {
         BLOCK_ENTITIES.register(bus);
         MENUS.register(bus);
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(CRUSHER_ITEM); e.accept(FHOPPER_ITEM); e.accept(HAMMER_ITEM); e.accept(SIEVE_ITEM); e.accept(PIPE_ITEM); e.accept(EXTRACTOR_ITEM); e.accept(WRENCH); e.accept(FURNACE_ITEM); }
+            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(CRUSHER_ITEM); e.accept(FHOPPER_ITEM); e.accept(HAMMER_ITEM); e.accept(SIEVE_ITEM); e.accept(PIPE_ITEM); e.accept(EXTRACTOR_ITEM); e.accept(WRENCH); e.accept(FURNACE_ITEM); e.accept(FPIPE_ITEM); e.accept(FVALVE_ITEM); }
         });
     }
 }
