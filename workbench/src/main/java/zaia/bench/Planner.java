@@ -34,12 +34,13 @@ final class Planner {
         if (rm == cacheKey && cache != null) return cache;
         Map<Item, List<Rec>> m = new HashMap<>();
         int skipped = 0, total = 0;
+        Map<String, List<String>> why = new LinkedHashMap<>();
         for (CraftingRecipe r : rm.getAllRecipesFor(RecipeType.CRAFTING)) {
             total++;
             try {
-                if (r instanceof CustomRecipe) continue;
+                if (r instanceof CustomRecipe) { why.computeIfAbsent("custom", k -> new ArrayList<>()).add(r.getId().toString()); continue; }
                 ItemStack res = r.getResultItem(l.registryAccess());
-                if (res.isEmpty() || res.hasTag()) continue;
+                if (res.isEmpty() || res.hasTag()) { why.computeIfAbsent(res.isEmpty() ? "emptyResult" : "resultHasTag", k -> new ArrayList<>()).add(r.getId() + "=" + res.getItem() + " " + res.getTag()); continue; }
                 LinkedHashMap<List<Item>, Integer> g = new LinkedHashMap<>();
                 boolean bad = false;
                 for (Ingredient ing : r.getIngredients()) {
@@ -50,11 +51,16 @@ final class Planner {
                     if (opts.isEmpty() || opts.size() > 4096) { bad = true; break; }
                     g.merge(opts, 1, Integer::sum);
                 }
-                if (bad || g.isEmpty()) continue;
+                if (bad || g.isEmpty()) { why.computeIfAbsent(bad ? "badIngredient" : "noIngredients", k -> new ArrayList<>()).add(r.getId().toString()); continue; }
                 List<Req> reqs = new ArrayList<>();
                 for (var e : g.entrySet()) reqs.add(new Req(e.getKey().toArray(new Item[0]), e.getValue()));
                 m.computeIfAbsent(res.getItem(), k -> new ArrayList<>()).add(new Rec(res.getItem(), res.getCount(), reqs));
             } catch (Exception ex) { skipped++; }
+        }
+        for (var e : why.entrySet()) {
+            List<String> pri = new ArrayList<>();
+            for (String x : e.getValue()) if (x.contains("sword") || x.contains("chestplate") || x.contains("helmet") || x.contains("pickaxe")) pri.add(x);
+            com.mojang.logging.LogUtils.getLogger().info("[zaiabench] skipped {}: {} total; gear examples: {}", e.getKey(), e.getValue().size(), pri.size() > 8 ? pri.subList(0, 8) : pri);
         }
         for (List<Rec> v : m.values()) v.sort(Comparator.comparingInt(x -> x.reqs().stream().mapToInt(Req::n).sum()));
         com.mojang.logging.LogUtils.getLogger().info("[zaiabench] recipes indexed: {} of {} crafting recipes ({} errors), {} result items", m.values().stream().mapToInt(List::size).sum(), total, skipped, m.size());
