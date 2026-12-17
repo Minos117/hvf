@@ -102,9 +102,6 @@
     "west": {
      "texture": "#log"
     },
-    "up": {
-     "texture": "#log"
-    },
     "down": {
      "texture": "#log"
     }

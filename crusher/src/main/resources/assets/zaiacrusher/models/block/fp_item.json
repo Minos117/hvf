@@ -122,22 +122,10 @@
     10.4
    ],
    "faces": {
-    "north": {
-     "texture": "#node"
-    },
-    "south": {
-     "texture": "#node"
-    },
     "east": {
      "texture": "#node"
     },
     "west": {
-     "texture": "#node"
-    },
-    "up": {
-     "texture": "#node"
-    },
-    "down": {
      "texture": "#node"
     }
    }
