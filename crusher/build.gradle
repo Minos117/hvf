@@ -1,5 +1,5 @@
 plugins { id 'java'; id 'net.minecraftforge.gradle' version '[6.0,6.2)' }
-version = "1.10.4"; group = 'zaia.aim'
+version = "1.10.5"; group = 'zaia.aim'
 base { archivesName = 'zaia_ore_crusher-1.20.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft { mappings channel: 'official', version: '1.20.1' }

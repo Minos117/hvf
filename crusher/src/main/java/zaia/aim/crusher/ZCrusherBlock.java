@@ -32,6 +32,7 @@ public class ZCrusherBlock extends BaseEntityBlock {
 
     @Override
     public InteractionResult use(BlockState s, Level l, BlockPos p, Player pl, InteractionHand h, BlockHitResult r) {
+        if (net.minecraftforge.fluids.FluidUtil.interactWithFluidHandler(pl, h, l, p, r.getDirection())) return InteractionResult.sidedSuccess(l.isClientSide);
         if (l.isClientSide) return InteractionResult.SUCCESS;
         if (l.getBlockEntity(p) instanceof ZCrusherBE be) pl.openMenu(be);
         return InteractionResult.CONSUME;

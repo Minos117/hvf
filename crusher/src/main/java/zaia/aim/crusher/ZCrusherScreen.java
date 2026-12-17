@@ -50,6 +50,10 @@ public class ZCrusherScreen extends AbstractContainerScreen<ZCrusherMenu> {
         g.fill(x + 8, y + 17, x + 14, y + 69, 0xFF373737);
         int h = 52 * rf / ZCrusherBE.CAP;
         g.fill(x + 9, y + 68 - h, x + 13, y + 68, 0xFFD02828);
+        int tm = menu.data.get(5), tc = Math.max(1, menu.data.get(6)), kind = menu.data.get(7);
+        g.fill(x + 16, y + 17, x + 22, y + 69, 0xFF373737);
+        int th = 50 * tm / tc;
+        if (th > 0) g.fill(x + 17, y + 68 - th, x + 21, y + 68, kind == 1 ? 0xFFE8601C : 0xFF3A2A14);
     }
 
     @Override
@@ -64,6 +68,8 @@ public class ZCrusherScreen extends AbstractContainerScreen<ZCrusherMenu> {
         super.render(g, mx, my, pt);
         if (mx >= leftPos + 8 && mx < leftPos + 14 && my >= topPos + 17 && my < topPos + 69)
             g.renderTooltip(font, Component.literal(menu.data.get(2) + " / " + ZCrusherBE.CAP + " RF"), mx, my);
+        else if (mx >= leftPos + 16 && mx < leftPos + 22 && my >= topPos + 17 && my < topPos + 69)
+            g.renderTooltip(font, Component.literal(menu.data.get(5) + " / " + menu.data.get(6) + " mB fuel"), mx, my);
         else renderTooltip(g, mx, my);
     }
 }

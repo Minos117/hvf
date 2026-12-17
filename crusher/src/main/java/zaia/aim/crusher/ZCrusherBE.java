@@ -48,11 +48,21 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
     final SimpleContainer filter = new SimpleContainer(9);
     { filter.addListener(c -> setChanged()); }
     private final Energy energy = new Energy();
+    final net.minecraftforge.fluids.capability.templates.FluidTank tank = new net.minecraftforge.fluids.capability.templates.FluidTank(ZConfig.tankMb(), fs -> ZConfig.fluidFuel(fs.getFluid()) > 0) { @Override protected void onContentsChanged() { setChanged(); } };
+    private final LazyOptional<net.minecraftforge.fluids.capability.IFluidHandler> fluidCap = LazyOptional.of(() -> new net.minecraftforge.fluids.capability.IFluidHandler() {
+        @Override public int getTanks() { return 1; }
+        @Override public net.minecraftforge.fluids.FluidStack getFluidInTank(int t) { return tank.getFluid(); }
+        @Override public int getTankCapacity(int t) { return tank.getCapacity(); }
+        @Override public boolean isFluidValid(int t, net.minecraftforge.fluids.FluidStack st) { return tank.isFluidValid(st); }
+        @Override public int fill(net.minecraftforge.fluids.FluidStack st, FluidAction a) { return tank.fill(st, a); }
+        @Override public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.fluids.FluidStack st, FluidAction a) { return net.minecraftforge.fluids.FluidStack.EMPTY; }
+        @Override public net.minecraftforge.fluids.FluidStack drain(int n, FluidAction a) { return net.minecraftforge.fluids.FluidStack.EMPTY; }
+    });
     private final LazyOptional<EnergyStorage> energyCap = LazyOptional.of(() -> energy);
     final ContainerData data = new ContainerData() {
-        @Override public int get(int i) { return switch (i) { case 0 -> progress; case 1 -> burn; case 2 -> energy.getEnergyStored(); case 3 -> working; default -> whitelist ? 1 : 0; }; }
+        @Override public int get(int i) { return switch (i) { case 0 -> progress; case 1 -> burn; case 2 -> energy.getEnergyStored(); case 3 -> working; case 4 -> whitelist ? 1 : 0; case 5 -> tank.getFluidAmount(); case 6 -> tank.getCapacity(); default -> tank.isEmpty() ? 0 : net.minecraftforge.registries.ForgeRegistries.FLUIDS.getKey(tank.getFluid().getFluid()).getPath().contains("lava") ? 1 : 2; }; }
         @Override public void set(int i, int v) { if (i == 4) { whitelist = v != 0; setChanged(); } }
-        @Override public int getCount() { return 5; }
+        @Override public int getCount() { return 8; }
     };
 
     static final class Energy extends EnergyStorage {
@@ -133,6 +143,10 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
         if (ok) {
             if (be.energy.getEnergyStored() >= RF_PER_TICK) { be.energy.use(RF_PER_TICK); powered = true; be.viaCoal = false; }
             else {
+                if (be.burn <= 0 && be.tank.getFluidAmount() >= 100) {
+                    int tpb = ZConfig.fluidFuel(be.tank.getFluid().getFluid());
+                    if (tpb > 0) { be.tank.drain(100, net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE); be.burn = Math.max(1, Math.round((tpb / 10f) / Math.max(1, ZConfig.coalTicks()) * CRUSHES_PER_COAL)); be.setChanged(); }
+                }
                 if (be.burn <= 0 && isFuel(be.items.get(1))) { be.items.get(1).shrink(1); be.burn = CRUSHES_PER_COAL; be.setChanged(); }
                 if (be.burn > 0) { powered = true; be.viaCoal = true; }
             }
@@ -180,6 +194,7 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
         t.putInt("Progress", progress);
         t.putInt("Burn", burn);
         t.putInt("Energy", energy.getEnergyStored());
+        t.put("Tank", tank.writeToNBT(new CompoundTag()));
         t.put("Filter", filter.createTag());
         t.putBoolean("White", whitelist);
     }
@@ -192,6 +207,7 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
         progress = t.getInt("Progress");
         burn = t.getInt("Burn");
         energy.put(t.getInt("Energy"));
+        tank.readFromNBT(t.getCompound("Tank"));
         if (t.contains("Filter")) filter.fromTag(t.getList("Filter", 10));
         whitelist = t.getBoolean("White");
     }
@@ -199,6 +215,7 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
     @Override
     public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (!remove && cap == ForgeCapabilities.ENERGY) return energyCap.cast();
+        if (!remove && cap == ForgeCapabilities.FLUID_HANDLER) return fluidCap.cast();
         if (!remove && cap == ForgeCapabilities.ITEM_HANDLER) {
             return (side == Direction.DOWN ? handlers[0] : side == null || side == Direction.UP ? handlers[1] : handlers[2]).cast();
         }
@@ -210,5 +227,6 @@ public class ZCrusherBE extends BaseContainerBlockEntity implements WorldlyConta
         super.invalidateCaps();
         for (var h : handlers) h.invalidate();
         energyCap.invalidate();
+        fluidCap.invalidate();
     }
 }

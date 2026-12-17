@@ -21,7 +21,7 @@ public class ZCrusherMenu extends AbstractContainerMenu {
     final ContainerData data;
 
     /** client side */
-    public ZCrusherMenu(int id, Inventory inv) { this(id, inv, new SimpleContainer(4), new SimpleContainer(9), new SimpleContainerData(5)); }
+    public ZCrusherMenu(int id, Inventory inv) { this(id, inv, new SimpleContainer(4), new SimpleContainer(9), new SimpleContainerData(8)); }
 
     public ZCrusherMenu(int id, Inventory inv, Container box, Container filter, ContainerData data) {
         super(ZaiaCrusher.CRUSHER_MENU.get(), id);
