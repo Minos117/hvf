@@ -44,7 +44,7 @@ public class ZFluidPipeBlock extends Block implements EntityBlock {
     public VoxelShape getShape(BlockState s, BlockGetter g, BlockPos p, CollisionContext c) {
         return shapes.computeIfAbsent(s, st -> {
             VoxelShape v = ZPipeBlock.CORE;
-            for (Direction d : Direction.values()) if (st.getValue(SIDE[d.get3DDataValue()]) != ZPipeMode.NONE) v = Shapes.or(v, ZPipeBlock.ARM[d.get3DDataValue()]);
+            for (Direction d : Direction.values()) if (st.getValue(SIDE[d.get3DDataValue()]) != ZPipeMode.NONE && st.getValue(SIDE[d.get3DDataValue()]) != ZPipeMode.OFF) v = Shapes.or(v, ZPipeBlock.ARM[d.get3DDataValue()]);
             return v;
         });
     }

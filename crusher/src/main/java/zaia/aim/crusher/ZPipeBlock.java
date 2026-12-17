@@ -100,7 +100,7 @@ public class ZPipeBlock extends Block implements net.minecraft.world.level.block
     public VoxelShape getShape(BlockState s, BlockGetter g, BlockPos p, CollisionContext c) {
         return shapes.computeIfAbsent(s, st -> {
             VoxelShape v = CORE;
-            for (Direction d : Direction.values()) if (st.getValue(SIDE[d.get3DDataValue()]) != ZPipeMode.NONE) v = Shapes.or(v, ARM[d.get3DDataValue()]);
+            for (Direction d : Direction.values()) if (st.getValue(SIDE[d.get3DDataValue()]) != ZPipeMode.NONE && st.getValue(SIDE[d.get3DDataValue()]) != ZPipeMode.OFF) v = Shapes.or(v, ARM[d.get3DDataValue()]);
             return v;
         });
     }
