@@ -199,6 +199,15 @@ public final class ClientForge {
         if (!ClientHooks.firing) ClientHooks.lockPart = VatsPart.of(ClientHooks.lockPart.ordinal() + (e.getScrollDelta() > 0 ? -1 : 1));
     }
 
+    /** no walking, jumping or sprinting while aiming in VATS (time is slowed, the player stands still) */
+    @SubscribeEvent
+    public static void freeze(net.minecraftforge.client.event.MovementInputUpdateEvent e) {
+        if (!ClientHooks.vats && !ClientHooks.firing) return;
+        var in = e.getInput();
+        in.forwardImpulse = 0; in.leftImpulse = 0; in.up = false; in.down = false; in.left = false; in.right = false; in.jumping = false; in.shiftKeyDown = false;
+        e.getEntity().setSprinting(false);
+    }
+
     /** click the SPECIAL strip in the inventory to open the perk screen */
     @SubscribeEvent
     public static void click(ScreenEvent.MouseButtonPressed.Pre e) {

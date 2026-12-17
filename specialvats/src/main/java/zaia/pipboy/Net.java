@@ -32,6 +32,15 @@ public final class Net {
             b -> { int n = Math.min(b.readVarInt(), 4096); java.util.List<String> l = new java.util.ArrayList<>(); for (int i = 0; i < n; i++) l.add(b.readUtf(256)); return new Structs(l); },
             (m, c) -> { c.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> () -> FindClient.structs = m.ids())); c.get().setPacketHandled(true); },
             Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(4, Peek.Req.class, Peek::enc, Peek::decReq,
+            (m, c) -> { c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null) Peek.reply(p, m.pos()); }); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(5, Peek.Res.class, Peek::encRes, Peek::decRes,
+            (m, c) -> { c.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> () -> Peek.onRes(m))); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(6, Peek.Take.class, Peek::encTake, Peek::decTake,
+            (m, c) -> { c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null) Peek.take(p, m.pos(), m.slot()); }); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     public static void toClient(ServerPlayer p, Object msg) { CH.send(PacketDistributor.PLAYER.with(() -> p), msg); }

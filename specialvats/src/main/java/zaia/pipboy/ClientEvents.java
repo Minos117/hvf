@@ -16,7 +16,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = "pipboy", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ClientEvents {
     // ---- Fallout 4 key layout: read from the raw keyboard each tick, nothing is written to options.txt (remove the mod and the keys are the old ones) ----
-    private static boolean eWas, tabWas, hWas;
+    private static boolean eWas, tabWas, hWas, rWas;
 
     /** a key pressed inside a Pip-Boy screen must not also trigger the in-game action once the screen has closed */
     static void openPip() {
@@ -50,7 +50,14 @@ public final class ClientEvents {
         long w = mc.getWindow().getWindow();
         boolean e = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 69), tab = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 258), h = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 72);
         var o = mc.options;
-        if (mc.screen != null) { eWas = e; tabWas = tab; hWas = h; return; }
+        if (mc.screen != null) { eWas = e; tabWas = tab; hWas = h; rWas = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 82); return; }
+        Peek.tick(mc);
+        boolean r = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 82);
+        if (Peek.pos != null) {
+            if (e && !eWas) Peek.takeSelected();
+            if (r && !rWas) Peek.openLooked();
+        }
+        rWas = r;
         // Tab = Pip-Boy (the old E and the player list are switched off)
         if (o.keyInventory.isDefault()) {
             while (o.keyInventory.consumeClick()) { }
@@ -109,6 +116,7 @@ public final class ClientEvents {
     @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGH)
     public static void noWheel(net.minecraftforge.client.event.InputEvent.MouseScrollingEvent e) {
         var mc = Minecraft.getInstance();
+        if (mc.screen == null && mc.player != null && Peek.active()) { Peek.scroll(e.getScrollDelta()); e.setCanceled(true); return; }
         if (PipConfig.HIDE_HOTBAR.get() && mc.screen == null && mc.player != null) e.setCanceled(true);
     }
 
@@ -143,6 +151,7 @@ public final class ClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.options.hideGui || mc.screen != null || mc.player.isSpectator() || mc.hitResult == null) return;
         String verb = null, name = null;
+        boolean peek = false;
         if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b && b.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
             var st = mc.level.getBlockState(b.getBlockPos());
             var bl = st.getBlock();
@@ -153,6 +162,7 @@ public final class ClientEvents {
             else if (st.getMenuProvider(mc.level, b.getBlockPos()) != null || bl instanceof net.minecraft.world.level.block.BaseEntityBlock) verb = "Open";
             else if (bl instanceof net.minecraft.world.level.block.CraftingTableBlock || bl instanceof net.minecraft.world.level.block.AnvilBlock || bl instanceof net.minecraft.world.level.block.NoteBlock || bl instanceof net.minecraft.world.level.block.CakeBlock) verb = "Use";
             if (verb != null) name = bl.getName().getString();
+            peek = "Open".equals(verb) && Peek.active() && b.getBlockPos().equals(Peek.pos);
         } else if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult er && er.getEntity() != mc.player) {
             var en = er.getEntity();
             if (en instanceof net.minecraft.world.entity.item.ItemEntity ie) { verb = "Take"; name = ie.getItem().getHoverName().getString(); }
@@ -167,10 +177,24 @@ public final class ClientEvents {
         int w = g.guiWidth(), h = g.guiHeight(), bw = Math.max(110, mc.font.width(title) + 24), x = w / 2 + 30, y = h / 2 - 14;
         g.drawString(mc.font, title, x + (bw - mc.font.width(title)) / 2, y, Ui.G, true);
         int by = y + 12;
-        g.fill(x, by, x + bw, by + 1, Ui.G); g.fill(x, by + 14, x + bw, by + 15, Ui.G);
+        int rows = peek ? Peek.items.size() : 0, bh = peek ? rows * 11 + 6 : 15;
+        g.fill(x, by, x + bw, by + 1, Ui.G); g.fill(x, by + bh - 1, x + bw, by + bh, Ui.G);
         g.fill(x, by, x + 1, by + 4, Ui.G); g.fill(x + bw - 1, by, x + bw, by + 4, Ui.G);
-        g.fill(x, by + 11, x + 1, by + 15, Ui.G); g.fill(x + bw - 1, by + 11, x + bw, by + 15, Ui.G);
-        g.fill(x + 1, by + 1, x + bw - 1, by + 14, 0x66000000);
-        g.drawString(mc.font, act, x + (bw - mc.font.width(act)) / 2, by + 19, Ui.G, true);
+        g.fill(x, by + bh - 4, x + 1, by + bh, Ui.G); g.fill(x + bw - 1, by + bh - 4, x + bw, by + bh, Ui.G);
+        g.fill(x + 1, by + 1, x + bw - 1, by + bh - 1, 0x66000000);
+        if (peek) {
+            for (int i = 0; i < rows; i++) {
+                var sl = Peek.items.get(i).stack();
+                boolean on = i == Math.min(Peek.sel, rows - 1);
+                int ry = by + 3 + i * 11;
+                if (on) g.fill(x + 3, ry - 1, x + bw - 3, ry + 10, Ui.G);
+                String cnt = sl.getCount() > 1 ? "x" + sl.getCount() : "";
+                String nm = mc.font.plainSubstrByWidth(sl.getHoverName().getString(), bw - 12 - mc.font.width(cnt) - 6);
+                g.drawString(mc.font, nm, x + 6, ry + 1, on ? 0xFF050D06 : Ui.G, false);
+                if (!cnt.isEmpty()) g.drawString(mc.font, cnt, x + bw - 6 - mc.font.width(cnt), ry + 1, on ? 0xFF050D06 : Ui.G, false);
+            }
+            act = "E) TAKE   R) OPEN";
+        }
+        g.drawString(mc.font, act, x + (bw - mc.font.width(act)) / 2, by + bh + 4, Ui.G, true);
     }
 }
