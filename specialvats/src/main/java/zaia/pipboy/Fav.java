@@ -15,18 +15,20 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 12 favourite items: 3 each on top, right, bottom and left of the quick menu (F). Saved per player machine in config/pipboy-favorites.txt. */
+/** 12 favourite items: 3 each on top, right, bottom and left of the quick menu (F). Saved per world in config/pipboy-favorites/<world>.txt. */
 final class Fav {
     static final ItemStack[] SLOT = new ItemStack[12];
-    private static boolean loaded;
 
     private Fav() { }
 
-    private static Path file() { return FMLPaths.CONFIGDIR.get().resolve("pipboy-favorites.txt"); }
+    private static String loadedKey;
+
+    private static Path file() { return WorldKey.file("favorites", "txt"); }
 
     static void load() {
-        if (loaded) return;
-        loaded = true;
+        String k = WorldKey.key();
+        if (k.equals(loadedKey)) return;
+        loadedKey = k;
         java.util.Arrays.fill(SLOT, ItemStack.EMPTY);
         try {
             List<String> l = Files.exists(file()) ? Files.readAllLines(file()) : List.of();

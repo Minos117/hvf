@@ -17,15 +17,19 @@ public final class Marks {
 
     public static final List<Mk> ALL = new ArrayList<>();
     private static Mk active;
-    private static boolean loaded;
 
     private Marks() { }
 
-    private static Path file() { return FMLPaths.CONFIGDIR.get().resolve("pipboy-marks.txt"); }
+    private static String loadedKey;
+
+    private static Path file() { return WorldKey.file("marks", "txt"); }
 
     public static void load() {
-        if (loaded) return;
-        loaded = true;
+        String k = WorldKey.key();
+        if (k.equals(loadedKey)) return;
+        loadedKey = k;
+        ALL.clear();
+        active = null;
         try {
             if (!Files.exists(file())) return;
             for (String l : Files.readAllLines(file())) {
