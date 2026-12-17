@@ -3,6 +3,7 @@
   "body": "zaiacrusher:block/fp_body",
   "ring": "zaiacrusher:block/fp_ring",
   "cap": "zaiacrusher:block/fp_cap",
+  "end": "zaiacrusher:block/fp_end",
   "vo": "zaiacrusher:block/fp_valve",
   "vc": "zaiacrusher:block/fp_valve_off",
   "pull": "zaiacrusher:block/fp_pull",

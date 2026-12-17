@@ -3,6 +3,7 @@
   "body": "zaiacrusher:block/fp_body",
   "ring": "zaiacrusher:block/fp_ring",
   "cap": "zaiacrusher:block/fp_cap",
+  "end": "zaiacrusher:block/fp_end",
   "vo": "zaiacrusher:block/fp_valve",
   "vc": "zaiacrusher:block/fp_valve_off",
   "pull": "zaiacrusher:block/fp_pull",
@@ -25,10 +26,10 @@
     "north": {
      "texture": "#body"
     },
-    "east": {
+    "south": {
      "texture": "#body"
     },
-    "south": {
+    "east": {
      "texture": "#body"
     },
     "west": {
@@ -39,6 +40,102 @@
     },
     "down": {
      "texture": "#body"
+    }
+   }
+  },
+  {
+   "from": [
+    2.5,
+    4,
+    4
+   ],
+   "to": [
+    3.5,
+    12,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#ring"
+    },
+    "south": {
+     "texture": "#ring"
+    },
+    "east": {
+     "texture": "#ring"
+    },
+    "west": {
+     "texture": "#ring"
+    },
+    "up": {
+     "texture": "#ring"
+    },
+    "down": {
+     "texture": "#ring"
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    4,
+    4
+   ],
+   "to": [
+    13.5,
+    12,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#ring"
+    },
+    "south": {
+     "texture": "#ring"
+    },
+    "east": {
+     "texture": "#ring"
+    },
+    "west": {
+     "texture": "#ring"
+    },
+    "up": {
+     "texture": "#ring"
+    },
+    "down": {
+     "texture": "#ring"
+    }
+   }
+  },
+  {
+   "from": [
+    6.8,
+    4.5,
+    4.5
+   ],
+   "to": [
+    9.2,
+    11.5,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#ring"
+    },
+    "south": {
+     "texture": "#ring"
+    },
+    "east": {
+     "texture": "#ring"
+    },
+    "west": {
+     "texture": "#ring"
+    },
+    "up": {
+     "texture": "#ring"
+    },
+    "down": {
+     "texture": "#ring"
     }
    }
   }
