@@ -10,5 +10,40 @@
   "push": "zaiacrusher:block/fp_push",
   "particle": "#body"
  },
- "elements": []
+ "elements": [
+  {
+   "from": [
+    5,
+    5,
+    14.7
+   ],
+   "to": [
+    11,
+    11,
+    16
+   ],
+   "faces": {
+    "south": {
+     "texture": "#end"
+    },
+    "north": {
+     "texture": "#ring"
+    },
+    "up": {
+     "texture": "#ring"
+    },
+    "down": {
+     "texture": "#ring"
+    },
+    "east": {
+     "texture": "#ring",
+     "rotation": 90
+    },
+    "west": {
+     "texture": "#ring",
+     "rotation": 90
+    }
+   }
+  }
+ ]
 }

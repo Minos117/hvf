@@ -22,7 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class ZFluidValveBlock extends Block implements ZLine {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
     private static final VoxelShape[] SHAPE = {
-            Block.box(0, 4, 4, 16, 14, 12), Block.box(4, 0, 4, 12, 16, 12), Block.box(4, 4, 0, 12, 14, 16)};
+            Block.box(0, 4.5, 4.5, 16, 14.5, 11.5), Block.box(4.5, 0, 4.5, 11.5, 16, 11.5), Block.box(4.5, 4.5, 0, 11.5, 14.5, 16)};
 
     public ZFluidValveBlock() {
         super(Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.5f).sound(SoundType.COPPER).noOcclusion());

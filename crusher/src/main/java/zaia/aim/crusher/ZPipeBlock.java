@@ -27,12 +27,12 @@ public class ZPipeBlock extends Block implements net.minecraft.world.level.block
     private static final VoxelShape CORE = Block.box(5, 5, 5, 11, 11, 11);
     private static final VoxelShape[] ARM = new VoxelShape[6];
     static {
-        ARM[Direction.NORTH.get3DDataValue()] = Block.box(5, 5, 0, 11, 11, 5);
-        ARM[Direction.SOUTH.get3DDataValue()] = Block.box(5, 5, 11, 11, 11, 16);
-        ARM[Direction.WEST.get3DDataValue()] = Block.box(0, 5, 5, 5, 11, 11);
-        ARM[Direction.EAST.get3DDataValue()] = Block.box(11, 5, 5, 16, 11, 11);
-        ARM[Direction.DOWN.get3DDataValue()] = Block.box(5, 0, 5, 11, 5, 11);
-        ARM[Direction.UP.get3DDataValue()] = Block.box(5, 11, 5, 11, 16, 11);
+        ARM[Direction.NORTH.get3DDataValue()] = Block.box(5.5, 5.5, 0, 10.5, 10.5, 5);
+        ARM[Direction.SOUTH.get3DDataValue()] = Block.box(5.5, 5.5, 11, 10.5, 10.5, 16);
+        ARM[Direction.WEST.get3DDataValue()] = Block.box(0, 5.5, 5.5, 5, 10.5, 10.5);
+        ARM[Direction.EAST.get3DDataValue()] = Block.box(11, 5.5, 5.5, 16, 10.5, 10.5);
+        ARM[Direction.DOWN.get3DDataValue()] = Block.box(5.5, 0, 5.5, 10.5, 5, 10.5);
+        ARM[Direction.UP.get3DDataValue()] = Block.box(5.5, 11, 5.5, 10.5, 16, 10.5);
     }
     private final Map<BlockState, VoxelShape> shapes = new java.util.concurrent.ConcurrentHashMap<>();
 

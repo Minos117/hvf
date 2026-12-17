@@ -13,20 +13,20 @@
  "elements": [
   {
    "from": [
-    4.3,
-    4.3,
-    14.4
+    5,
+    5,
+    14.7
    ],
    "to": [
-    11.7,
-    11.7,
+    11,
+    11,
     16
    ],
    "faces": {
-    "north": {
+    "south": {
      "texture": "#ring"
     },
-    "south": {
+    "north": {
      "texture": "#ring"
     },
     "up": {
