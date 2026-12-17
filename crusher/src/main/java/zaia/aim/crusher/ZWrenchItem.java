@@ -33,11 +33,11 @@ public class ZWrenchItem extends Item {
         Direction d = c.getClickedFace();
         if (m > 0.26) d = m == ax ? (v.x > 0 ? Direction.EAST : Direction.WEST) : m == ay ? (v.y > 0 ? Direction.UP : Direction.DOWN) : (v.z > 0 ? Direction.SOUTH : Direction.NORTH);
         BlockState n;
-        if (s.getBlock() instanceof ZFluidValveBlock v) n = v.toggle(s);
+        if (s.getBlock() instanceof ZFluidValveBlock valve) n = valve.toggle(s);
         else if (s.getBlock() instanceof ZFluidPipeBlock fp) {
-            var ax = s.getValue(ZFluidPipeBlock.AXIS);
-            double along = ax == net.minecraft.core.Direction.Axis.X ? v.x : ax == net.minecraft.core.Direction.Axis.Y ? v.y : v.z;
-            n = fp.cycle(s, l, pos, net.minecraft.core.Direction.fromAxisAndDirection(ax, along >= 0 ? net.minecraft.core.Direction.AxisDirection.POSITIVE : net.minecraft.core.Direction.AxisDirection.NEGATIVE));
+            var fax = s.getValue(ZFluidPipeBlock.AXIS);
+            double along = fax == net.minecraft.core.Direction.Axis.X ? v.x : fax == net.minecraft.core.Direction.Axis.Y ? v.y : v.z;
+            n = fp.cycle(s, l, pos, net.minecraft.core.Direction.fromAxisAndDirection(fax, along >= 0 ? net.minecraft.core.Direction.AxisDirection.POSITIVE : net.minecraft.core.Direction.AxisDirection.NEGATIVE));
         }
         else n = ((ZPipeBlock) s.getBlock()).cycle(s, l, pos, d);
         if (n != s) {
