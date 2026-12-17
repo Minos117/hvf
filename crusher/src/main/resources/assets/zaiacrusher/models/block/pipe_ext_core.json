@@ -5,19 +5,20 @@
   "pull": "zaiacrusher:block/pipe_pull",
   "push": "zaiacrusher:block/pipe_push",
   "off": "zaiacrusher:block/pipe_off",
+  "brass": "zaiacrusher:block/pipe_brass",
   "particle": "#pipe"
  },
  "elements": [
   {
    "from": [
-    5.5,
-    5.5,
-    5.5
+    4.5,
+    4.5,
+    4.5
    ],
    "to": [
-    10.5,
-    10.5,
-    10.5
+    11.5,
+    11.5,
+    11.5
    ],
    "faces": {
     "north": {
@@ -42,14 +43,46 @@
   },
   {
    "from": [
-    6,
-    6,
-    6
+    5.5,
+    5.5,
+    5.5
    ],
    "to": [
-    10,
-    10,
-    10
+    10.5,
+    10.5,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#brass"
+    },
+    "east": {
+     "texture": "#brass"
+    },
+    "south": {
+     "texture": "#brass"
+    },
+    "west": {
+     "texture": "#brass"
+    },
+    "up": {
+     "texture": "#brass"
+    },
+    "down": {
+     "texture": "#brass"
+    }
+   }
+  },
+  {
+   "from": [
+    6.5,
+    6.5,
+    4.4
+   ],
+   "to": [
+    9.5,
+    9.5,
+    11.6
    ],
    "faces": {
     "north": {

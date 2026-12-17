@@ -50,10 +50,6 @@ public class ZaiaCrusher {
     public static final RegistryObject<Item> FURNACE_ITEM = ITEMS.register("lava_furnace", () -> new BlockItem(FURNACE.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<ZAutoBE.LavaFurnace>> FURNACE_BE = BLOCK_ENTITIES.register("lava_furnace",
             () -> BlockEntityType.Builder.of(ZAutoBE.LavaFurnace::new, FURNACE.get()).build(null));
-    public static final RegistryObject<Block> PUMP = BLOCKS.register("fluid_pump", ZPumpBlock::new);
-    public static final RegistryObject<Item> PUMP_ITEM = ITEMS.register("fluid_pump", () -> new BlockItem(PUMP.get(), new Item.Properties()));
-    public static final RegistryObject<BlockEntityType<ZPumpBE>> PUMP_BE = BLOCK_ENTITIES.register("fluid_pump",
-            () -> BlockEntityType.Builder.of(ZPumpBE::new, PUMP.get()).build(null));
 
     public static final RegistryObject<Block> PIPE = BLOCKS.register("item_pipe", ZPipeBlock::new);
     public static final RegistryObject<Item> PIPE_ITEM = ITEMS.register("item_pipe", () -> new BlockItem(PIPE.get(), new Item.Properties()));
@@ -73,7 +69,7 @@ public class ZaiaCrusher {
         BLOCK_ENTITIES.register(bus);
         MENUS.register(bus);
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(CRUSHER_ITEM); e.accept(FHOPPER_ITEM); e.accept(HAMMER_ITEM); e.accept(SIEVE_ITEM); e.accept(PIPE_ITEM); e.accept(EXTRACTOR_ITEM); e.accept(WRENCH); e.accept(FURNACE_ITEM); e.accept(PUMP_ITEM); }
+            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(CRUSHER_ITEM); e.accept(FHOPPER_ITEM); e.accept(HAMMER_ITEM); e.accept(SIEVE_ITEM); e.accept(PIPE_ITEM); e.accept(EXTRACTOR_ITEM); e.accept(WRENCH); e.accept(FURNACE_ITEM); }
         });
     }
 }

@@ -1,12 +1,1 @@
-{
- "values": [
-  "zaiacrusher:ore_crusher",
-  "zaiacrusher:filter_hopper",
-  "zaiacrusher:auto_hammer",
-  "zaiacrusher:auto_sieve",
-  "zaiacrusher:item_pipe",
-  "zaiacrusher:pipe_extractor",
-  "zaiacrusher:lava_furnace",
-  "zaiacrusher:fluid_pump"
- ]
-}
+{"values": ["zaiacrusher:ore_crusher", "zaiacrusher:filter_hopper", "zaiacrusher:auto_hammer", "zaiacrusher:auto_sieve", "zaiacrusher:item_pipe", "zaiacrusher:pipe_extractor", "zaiacrusher:lava_furnace"]}

@@ -6,6 +6,5 @@
  "block.zaiacrusher.item_pipe": "ZAIA Stone Pipe",
  "block.zaiacrusher.pipe_extractor": "ZAIA Filter Extractor Pipe",
  "item.zaiacrusher.pipe_wrench": "ZAIA Pipe Wrench",
- "block.zaiacrusher.lava_furnace": "ZAIA Lava Furnace",
- "block.zaiacrusher.fluid_pump": "ZAIA Suction Pipe"
+ "block.zaiacrusher.lava_furnace": "ZAIA Lava Furnace"
 }
