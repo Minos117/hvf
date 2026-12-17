@@ -14,14 +14,14 @@
  "elements": [
   {
    "from": [
-    4.8,
-    4.8,
-    4.8
+    5,
+    5,
+    5
    ],
    "to": [
-    11.2,
-    11.2,
-    11.2
+    11,
+    11,
+    11
    ],
    "faces": {
     "north": {
@@ -41,38 +41,6 @@
     },
     "down": {
      "texture": "#extnode"
-    }
-   }
-  },
-  {
-   "from": [
-    5.6,
-    5.6,
-    5.6
-   ],
-   "to": [
-    10.4,
-    10.4,
-    10.4
-   ],
-   "faces": {
-    "north": {
-     "texture": "#ext"
-    },
-    "south": {
-     "texture": "#ext"
-    },
-    "east": {
-     "texture": "#ext"
-    },
-    "west": {
-     "texture": "#ext"
-    },
-    "up": {
-     "texture": "#ext"
-    },
-    "down": {
-     "texture": "#ext"
     }
    }
   }
