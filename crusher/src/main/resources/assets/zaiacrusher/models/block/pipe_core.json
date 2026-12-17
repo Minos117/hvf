@@ -6,6 +6,7 @@
   "push": "zaiacrusher:block/pipe_push",
   "off": "zaiacrusher:block/pipe_off",
   "brass": "zaiacrusher:block/pipe_brass",
+  "valve": "zaiacrusher:block/pipe_valve",
   "particle": "#pipe"
  },
  "elements": [

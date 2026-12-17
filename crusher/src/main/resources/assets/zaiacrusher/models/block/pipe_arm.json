@@ -6,6 +6,7 @@
   "push": "zaiacrusher:block/pipe_push",
   "off": "zaiacrusher:block/pipe_off",
   "brass": "zaiacrusher:block/pipe_brass",
+  "valve": "zaiacrusher:block/pipe_valve",
   "particle": "#pipe"
  },
  "elements": [
@@ -70,6 +71,134 @@
     },
     "down": {
      "texture": "#brass"
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    5.5,
+    0
+   ],
+   "to": [
+    10.5,
+    10.5,
+    1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#brass"
+    },
+    "east": {
+     "texture": "#brass"
+    },
+    "south": {
+     "texture": "#brass"
+    },
+    "west": {
+     "texture": "#brass"
+    },
+    "up": {
+     "texture": "#brass"
+    },
+    "down": {
+     "texture": "#brass"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    10,
+    2.5
+   ],
+   "to": [
+    8.5,
+    11,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#brass"
+    },
+    "east": {
+     "texture": "#brass"
+    },
+    "south": {
+     "texture": "#brass"
+    },
+    "west": {
+     "texture": "#brass"
+    },
+    "up": {
+     "texture": "#brass"
+    },
+    "down": {
+     "texture": "#brass"
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    11,
+    2.5
+   ],
+   "to": [
+    10.5,
+    11.8,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#valve"
+    },
+    "east": {
+     "texture": "#valve"
+    },
+    "south": {
+     "texture": "#valve"
+    },
+    "west": {
+     "texture": "#valve"
+    },
+    "up": {
+     "texture": "#valve"
+    },
+    "down": {
+     "texture": "#valve"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    11,
+    0.5
+   ],
+   "to": [
+    8.5,
+    11.8,
+    5.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#valve"
+    },
+    "east": {
+     "texture": "#valve"
+    },
+    "south": {
+     "texture": "#valve"
+    },
+    "west": {
+     "texture": "#valve"
+    },
+    "up": {
+     "texture": "#valve"
+    },
+    "down": {
+     "texture": "#valve"
     }
    }
   }

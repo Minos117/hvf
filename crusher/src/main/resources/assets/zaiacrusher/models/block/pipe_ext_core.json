@@ -6,6 +6,7 @@
   "push": "zaiacrusher:block/pipe_push",
   "off": "zaiacrusher:block/pipe_off",
   "brass": "zaiacrusher:block/pipe_brass",
+  "valve": "zaiacrusher:block/pipe_valve",
   "particle": "#pipe"
  },
  "elements": [
@@ -54,22 +55,22 @@
    ],
    "faces": {
     "north": {
-     "texture": "#brass"
+     "texture": "#pipe"
     },
     "east": {
-     "texture": "#brass"
+     "texture": "#pipe"
     },
     "south": {
-     "texture": "#brass"
+     "texture": "#pipe"
     },
     "west": {
-     "texture": "#brass"
+     "texture": "#pipe"
     },
     "up": {
-     "texture": "#brass"
+     "texture": "#pipe"
     },
     "down": {
-     "texture": "#brass"
+     "texture": "#pipe"
     }
    }
   },

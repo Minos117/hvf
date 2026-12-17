@@ -6,6 +6,7 @@
   "push": "zaiacrusher:block/pipe_push",
   "off": "zaiacrusher:block/pipe_off",
   "brass": "zaiacrusher:block/pipe_brass",
+  "valve": "zaiacrusher:block/pipe_valve",
   "particle": "#pipe"
  },
  "elements": [
@@ -22,22 +23,22 @@
    ],
    "faces": {
     "north": {
-     "texture": "#pipe"
+     "texture": "#ext"
     },
     "east": {
-     "texture": "#pipe"
+     "texture": "#ext"
     },
     "south": {
-     "texture": "#pipe"
+     "texture": "#ext"
     },
     "west": {
-     "texture": "#pipe"
+     "texture": "#ext"
     },
     "up": {
-     "texture": "#pipe"
+     "texture": "#ext"
     },
     "down": {
-     "texture": "#pipe"
+     "texture": "#ext"
     }
    }
   },
@@ -51,6 +52,102 @@
     11,
     11,
     3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#brass"
+    },
+    "east": {
+     "texture": "#brass"
+    },
+    "south": {
+     "texture": "#brass"
+    },
+    "west": {
+     "texture": "#brass"
+    },
+    "up": {
+     "texture": "#brass"
+    },
+    "down": {
+     "texture": "#brass"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    10,
+    2.5
+   ],
+   "to": [
+    8.5,
+    11,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#brass"
+    },
+    "east": {
+     "texture": "#brass"
+    },
+    "south": {
+     "texture": "#brass"
+    },
+    "west": {
+     "texture": "#brass"
+    },
+    "up": {
+     "texture": "#brass"
+    },
+    "down": {
+     "texture": "#brass"
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    11,
+    2.5
+   ],
+   "to": [
+    10.5,
+    11.8,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#off"
+    },
+    "east": {
+     "texture": "#off"
+    },
+    "south": {
+     "texture": "#off"
+    },
+    "west": {
+     "texture": "#off"
+    },
+    "up": {
+     "texture": "#off"
+    },
+    "down": {
+     "texture": "#off"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    11,
+    0.5
+   ],
+   "to": [
+    8.5,
+    11.8,
+    5.5
    ],
    "faces": {
     "north": {
