@@ -22,7 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Medieval wooden enchanting desk: same screen as the altar, but you pay experience levels. */
 public class PoorEnchantedBlock extends Block {
-    private static final VoxelShape SHAPE = Shapes.or(box(0, 12, 0, 16, 15, 16), box(1, 0, 1, 5, 12, 5), box(11, 0, 1, 15, 12, 5), box(1, 0, 11, 5, 12, 15), box(11, 0, 11, 15, 12, 15));
+    private static final VoxelShape SHAPE = Shapes.or(box(0, 9.6, 0, 16, 14.25, 16), box(1, 0, 1, 4, 9.6, 4), box(12, 0, 1, 15, 9.6, 4), box(1, 0, 12, 4, 9.6, 15), box(12, 0, 12, 15, 9.6, 15), box(2, 14, 2, 14, 17.5, 14));
 
     public PoorEnchantedBlock() {
         super(Properties.of().mapColor(MapColor.WOOD).strength(2.5f, 6f).sound(SoundType.WOOD).lightLevel(s -> 5).noOcclusion());
