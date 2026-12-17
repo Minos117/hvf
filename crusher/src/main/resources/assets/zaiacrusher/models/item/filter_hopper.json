@@ -1,1 +1,1 @@
-{"parent": "minecraft:item/generated", "textures": {"layer0": "minecraft:item/hopper"}}
+{"parent": "zaiacrusher:block/filter_hopper"}

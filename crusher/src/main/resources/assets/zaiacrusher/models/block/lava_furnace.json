@@ -3,10 +3,10 @@
  "textures": {
   "side": "zaiacrusher:block/lava_furnace_side",
   "top": "zaiacrusher:block/lava_furnace_top",
-  "dark": "minecraft:block/polished_blackstone",
-  "brick": "minecraft:block/polished_blackstone_bricks",
-  "iron": "minecraft:block/iron_block",
-  "cu": "minecraft:block/copper_block",
+  "dark": "zaiacrusher:block/cs_dark",
+  "brick": "zaiacrusher:block/cs_dbrick",
+  "iron": "zaiacrusher:block/cs_iron",
+  "cu": "zaiacrusher:block/cs_cu",
   "particle": "#side"
  },
  "elements": [

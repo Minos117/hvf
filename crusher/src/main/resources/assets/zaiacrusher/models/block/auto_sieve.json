@@ -1,18 +1,18 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "cobble": "minecraft:block/stone_bricks",
-  "planks": "minecraft:block/oak_planks",
-  "log": "minecraft:block/stripped_oak_log",
-  "stone": "minecraft:block/polished_andesite",
-  "iron": "minecraft:block/iron_block",
-  "dark": "minecraft:block/polished_blackstone",
-  "cu": "minecraft:block/copper_block",
+  "cobble": "zaiacrusher:block/cs_stonebrick",
+  "planks": "zaiacrusher:block/cs_planks",
+  "log": "zaiacrusher:block/cs_log",
+  "stone": "zaiacrusher:block/cs_andesite",
+  "iron": "zaiacrusher:block/cs_iron",
+  "dark": "zaiacrusher:block/cs_dark",
+  "cu": "zaiacrusher:block/cs_cu",
   "ember": "zaiacrusher:block/auto_ember",
   "coal": "zaiacrusher:block/auto_coal_top",
   "mesh": "zaiacrusher:block/auto_mesh_top",
   "plate": "zaiacrusher:block/pipe_extnode",
-  "black": "minecraft:block/black_concrete",
+  "black": "zaiacrusher:block/cs_black",
   "particle": "#cobble"
  },
  "elements": [
