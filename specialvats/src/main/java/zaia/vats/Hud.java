@@ -20,14 +20,19 @@ public final class Hud {
         return mc.player != null && mc.gameMode != null && mc.gameMode.canHurtPlayer();
     }
 
-    private static java.lang.reflect.Field jadeShown; private static boolean jadeTried;
-    /** Jade's tooltip overlaps the target bar: keep Jade's "shown" flag off (reflection, no dependency) */
+    private static java.lang.reflect.Method jadeInst; private static java.lang.reflect.Field jadeTip; private static boolean jadeTried;
+    /** Jade's tooltip overlaps the target bar: clear Jade's tooltip renderer every frame (reflection, no dependency) */
     private static void killJade() {
         if (!jadeTried) {
             jadeTried = true;
-            try { if (net.minecraftforge.fml.ModList.get().isLoaded("jade")) jadeShown = Class.forName("snownee.jade.overlay.OverlayRenderer").getField("shown"); } catch (Throwable t) { jadeShown = null; }
+            try {
+                if (net.minecraftforge.fml.ModList.get().isLoaded("jade")) {
+                    Class<?> c = Class.forName("snownee.jade.overlay.WailaTickHandler");
+                    jadeInst = c.getMethod("instance"); jadeTip = c.getField("tooltipRenderer");
+                }
+            } catch (Throwable t) { jadeInst = null; jadeTip = null; }
         }
-        if (jadeShown != null) try { jadeShown.setBoolean(null, false); } catch (Throwable t) { jadeShown = null; }
+        if (jadeInst != null) try { jadeTip.set(jadeInst.invoke(null), null); } catch (Throwable t) { jadeInst = null; }
     }
 
     /** hide the rows of hearts and drumsticks; they are drawn as bars below */
