@@ -63,8 +63,8 @@ public final class ClientEvents {
         jWas = j;
         boolean z = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 90);
         if (z && !zWas && mc.player != null && mc.getConnection() != null) { // Z = weapon to the left hand (empty main hand), Z again = back
-            boolean m = mc.player.getMainHandItem().isEmpty(), o = mc.player.getOffhandItem().isEmpty();
-            if (m != o) mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundPlayerActionPacket(net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND, net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.DOWN));
+            boolean mEmpty = mc.player.getMainHandItem().isEmpty(), oEmpty = mc.player.getOffhandItem().isEmpty();
+            if (mEmpty != oEmpty) mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundPlayerActionPacket(net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND, net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.DOWN));
         }
         zWas = z;
         // Tab = Pip-Boy (the old E and the player list are switched off)
