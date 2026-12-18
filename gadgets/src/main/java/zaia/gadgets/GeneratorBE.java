@@ -20,8 +20,12 @@ public class GeneratorBE extends SlotBE {
             if (got > 0) { be.buf.e += got; be.setChanged(); }
         }
         if (be.buf.e <= 0) return;
-        for (Direction d : Direction.values()) {
-            BlockEntity n = l.getBlockEntity(p.relative(d));
+        BlockPos q = p.relative(s.getValue(GeneratorBlock.FACING).getCounterClockWise());
+        BlockPos[] bases = {p, q};
+        for (BlockPos base : bases) for (Direction d : Direction.values()) {
+            BlockPos np = base.relative(d);
+            if (np.equals(p) || np.equals(q)) continue;
+            BlockEntity n = l.getBlockEntity(np);
             if (n == null) continue;
             var c = n.getCapability(ForgeCapabilities.ENERGY, d.getOpposite()).resolve();
             if (c.isEmpty() || !c.get().canReceive()) continue;

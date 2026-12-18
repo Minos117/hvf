@@ -1,0 +1,1 @@
+{"loader": "forge:obj", "model": "zaiagadgets:models/block/generator_west.obj", "flip_v": true, "automatic_culling": false, "textures": {"particle": "zaiagadgets:block/generator", "tex": "zaiagadgets:block/generator"}}

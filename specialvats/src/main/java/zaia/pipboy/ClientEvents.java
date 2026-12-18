@@ -17,6 +17,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class ClientEvents {
     // ---- Fallout 4 key layout: read from the raw keyboard each tick, nothing is written to options.txt (remove the mod and the keys are the old ones) ----
     private static boolean eWas, tabWas, hWas, rWas, jWas, zWas;
+    private static int holsterFrom = -1;
 
     /** a key pressed inside a Pip-Boy screen must not also trigger the in-game action once the screen has closed */
     static void openPip() {
@@ -62,9 +63,11 @@ public final class ClientEvents {
         if (j && !jWas) mc.setScreen(new RecipeScreen()); // J = recipe browser (works in every game mode)
         jWas = j;
         boolean z = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 90);
-        if (z && !zWas && mc.player != null && mc.getConnection() != null) { // Z = weapon to the left hand (empty main hand), Z again = back
-            boolean mEmpty = mc.player.getMainHandItem().isEmpty(), oEmpty = mc.player.getOffhandItem().isEmpty();
-            if (mEmpty != oEmpty) mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundPlayerActionPacket(net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND, net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.DOWN));
+        if (z && !zWas && mc.player != null) { // Z = put the weapon away (selects an empty hotbar slot), Z again = take it back
+            var inv = mc.player.getInventory();
+            if (!inv.getSelected().isEmpty()) {
+                for (int i = 0; i < 9; i++) if (inv.getItem(i).isEmpty()) { holsterFrom = inv.selected; inv.selected = i; break; }
+            } else if (holsterFrom >= 0 && holsterFrom < 9) { inv.selected = holsterFrom; holsterFrom = -1; }
         }
         zWas = z;
         // Tab = Pip-Boy (the old E and the player list are switched off)

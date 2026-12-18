@@ -1,20 +1,28 @@
 {
  "variants": {
-  "facing=south": {
-   "model": "zaiagadgets:block/generator",
-   "y": 0
+  "facing=south,part=0": {
+   "model": "zaiagadgets:block/generator_south"
   },
-  "facing=west": {
-   "model": "zaiagadgets:block/generator",
-   "y": 90
+  "facing=south,part=1": {
+   "model": "zaiagadgets:block/empty"
   },
-  "facing=north": {
-   "model": "zaiagadgets:block/generator",
-   "y": 180
+  "facing=west,part=0": {
+   "model": "zaiagadgets:block/generator_west"
   },
-  "facing=east": {
-   "model": "zaiagadgets:block/generator",
-   "y": 270
+  "facing=west,part=1": {
+   "model": "zaiagadgets:block/empty"
+  },
+  "facing=north,part=0": {
+   "model": "zaiagadgets:block/generator_north"
+  },
+  "facing=north,part=1": {
+   "model": "zaiagadgets:block/empty"
+  },
+  "facing=east,part=0": {
+   "model": "zaiagadgets:block/generator_east"
+  },
+  "facing=east,part=1": {
+   "model": "zaiagadgets:block/empty"
   }
  }
 }
