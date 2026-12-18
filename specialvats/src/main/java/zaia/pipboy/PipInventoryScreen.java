@@ -62,8 +62,13 @@ public class PipInventoryScreen extends Screen {
             ItemStack s = get(inv, i);
             if (!s.isEmpty() && Cat.values()[cat].match(s)) list.add(new Ent(i, s));
         }
-        list.sort(Comparator.<Ent, Boolean>comparing(e -> !equipped(e.inv)).thenComparing(e -> e.st.getHoverName().getString()));
-        if (keep != null) for (int i = 0; i < list.size(); i++) if (list.get(i).inv == keep.inv) { sel = i; break; }
+        list.sort(Comparator.<Ent, String>comparing(e -> e.st.getHoverName().getString()).thenComparing(e -> e.inv));
+        if (keep != null) {
+            int at = -1;
+            for (int i = 0; i < list.size(); i++) if (list.get(i).inv == keep.inv && ItemStack.isSameItemSameTags(list.get(i).st, keep.st)) { at = i; break; }
+            if (at < 0) for (int i = 0; i < list.size(); i++) if (ItemStack.isSameItemSameTags(list.get(i).st, keep.st)) { at = i; break; }
+            if (at >= 0) sel = at;
+        }
         sel = Math.max(0, Math.min(sel, Math.max(0, list.size() - 1)));
         fixScroll();
     }

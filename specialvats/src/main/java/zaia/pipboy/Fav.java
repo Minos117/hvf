@@ -58,7 +58,7 @@ final class Fav {
         save();
     }
 
-    private static final String[] VOLATILE = {"Damage", "RepairCost", "GunCurrentAmmoCount", "GunFireMode", "HasBulletInBarrel", "DummyAmmoAmount", "MaxDummyAmmoAmount", "display"};
+    private static final String[] VOLATILE = {"Damage", "RepairCost", "Enchantments", "GunCurrentAmmoCount", "GunFireMode", "HasBulletInBarrel", "DummyAmmoAmount", "MaxDummyAmmoAmount", "display"};
 
     /** same favourite? Ammo in the magazine, durability etc. change all the time, so they are ignored; a TACZ gun is identified by its GunId */
     static boolean same(ItemStack a, ItemStack b) {

@@ -109,12 +109,12 @@ public class FavScreen extends Screen {
                 g.pose().popPose();
                 if (!have) g.fill(p[0] + 1, p[1] + 1, p[0] + B - 1, p[1] + B - 1, 0xAA000000);
                 else if (s.isStackable()) g.drawString(font, String.valueOf(Fav.count(inv, s)), p[0] + B - 2 - font.width(String.valueOf(Fav.count(inv, s))), p[1] + B - 9, on ? 0xFF050D06 : 0xFF3CF06A, false);
-            } else g.drawCenteredString(font, label(i), p[0] + B / 2, p[1] + B / 2 - 4, on ? 0xFF050D06 : 0xFF1F9A40);
+            }
         }
         for (int i = 0; i < 12; i++) {
-            if (Fav.SLOT[i].isEmpty()) continue;
             int[] p = pos(i);
-            g.drawString(font, label(i), p[0] + 2, p[1] + 2, i == sel ? 0xFF050D06 : 0xFF1F9A40, false);
+            String lb = label(i);
+            g.drawString(font, lb, p[0] + B - 3 - font.width(lb), p[1] + 3, i == sel ? 0xFF050D06 : 0xFF3CF06A, false);
         }
         ItemStack s = Fav.SLOT[sel];
         String head = !assign.isEmpty() ? "Put " + assign.getHoverName().getString() + " here" : s.isEmpty() ? "Empty" : s.getHoverName().getString() + (Fav.find(inv, s) < 0 ? " (not in inventory)" : "");
