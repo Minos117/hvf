@@ -2,6 +2,7 @@ package zaia.pipboy;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -29,6 +30,9 @@ public class RecipeScreen extends Screen {
     private static RecipeManager cacheKey;
     private static Map<Item, List<Recipe<?>>> made = new HashMap<>(), used = new HashMap<>();
     private static List<Item> all = List.of();
+    private static List<String> mods = List.of();
+    private int modIdx = -1; // -1 = every mod
+    private Button modBtn;
 
     private EditBox box;
     private List<Item> view = List.of();
@@ -61,8 +65,35 @@ public class RecipeScreen extends Screen {
             } catch (Throwable ignored) { }
         }
         List<Item> l = new ArrayList<>(items);
-        l.sort(Comparator.comparing(i -> String.valueOf(ForgeRegistries.ITEMS.getKey(i))));
+        // grouped by mod (minecraft first), inside a mod in registration order like JEI
+        l.sort(Comparator.<Item, String>comparing(i -> { String n = ns(i); return n.equals("minecraft") ? "" : n; }).thenComparingInt(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(i)));
         all = l;
+        java.util.TreeSet<String> ms = new java.util.TreeSet<>();
+        for (Item i : l) ms.add(ns(i));
+        List<String> ml = new ArrayList<>();
+        if (ms.remove("minecraft")) ml.add("minecraft");
+        ml.addAll(ms);
+        mods = ml;
+    }
+
+    private static String ns(Item i) { ResourceLocation k = ForgeRegistries.ITEMS.getKey(i); return k == null ? "?" : k.getNamespace(); }
+
+    private boolean cheats() { var p = minecraft.player; return p != null && (p.isCreative() || p.hasPermissions(2)); }
+
+    private void give(Item it, int n) {
+        var p = minecraft.player;
+        if (p == null || !cheats()) return;
+        ItemStack st = new ItemStack(it, Math.max(1, Math.min(n, it.getMaxStackSize())));
+        if (p.isCreative()) {
+            var inv = p.getInventory();
+            int slot = inv.getFreeSlot();
+            if (slot < 0 || slot >= 36) return;
+            inv.setItem(slot, st);
+            minecraft.getConnection().send(new net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket(slot < 9 ? 36 + slot : slot, st));
+        } else {
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(it);
+            if (k != null) minecraft.getConnection().sendCommand("give @s " + k + " " + st.getCount());
+        }
     }
 
     @Override
@@ -73,7 +104,8 @@ public class RecipeScreen extends Screen {
         rx = lx + lw + 8; ry = 40; rw = width - rx - m; rh = height - ry - m;
         cols = Math.max(1, (lw - 6) / 18);
         rows = Math.max(1, (height - ly - m - 4) / 18);
-        box = new EditBox(font, lx + 2, 22, lw - 4, 14, Component.literal("search"));
+        box = new EditBox(font, lx + 2, 22, lw - 112, 14, Component.literal("search"));
+        modBtn = addRenderableWidget(Button.builder(modText(), b -> { modIdx = modIdx + 1 >= mods.size() ? -1 : modIdx + 1; listScroll = 0; b.setMessage(modText()); refilter(); }).bounds(lx + lw - 106, 21, 106, 16).build());
         box.setHint(Component.literal("Search item / mod..."));
         box.setResponder(s -> { listScroll = 0; refilter(); });
         addRenderableWidget(box);
@@ -81,10 +113,14 @@ public class RecipeScreen extends Screen {
         refilter();
     }
 
+    private Component modText() { return Component.literal("MOD: " + (modIdx < 0 ? "all" : mods.get(modIdx))); }
+
     private void refilter() {
         String q = box == null ? "" : box.getValue().toLowerCase().trim();
         List<Item> v = new ArrayList<>();
+        String mf = modIdx < 0 || modIdx >= mods.size() ? null : mods.get(modIdx);
         for (Item i : all) {
+            if (mf != null && !ns(i).equals(mf)) continue;
             if (!q.isEmpty()) {
                 ResourceLocation k = ForgeRegistries.ITEMS.getKey(i);
                 String id = k == null ? "" : k.toString();
@@ -115,7 +151,7 @@ public class RecipeScreen extends Screen {
         renderBackground(g);
         Ui.panel(g, 4, 4, width - 8, height - 8);
         g.drawString(font, "RECIPES  (" + view.size() + " items)", 10, 9, Ui.G, false);
-        String hint = "Click item = recipes | right click / BACK = previous | Esc = close";
+        String hint = "Click = recipes | right click / BACK = previous" + (cheats() ? " | Shift+click = give stack | middle click = give 1" : "") + " | Esc = close";
         g.drawString(font, hint, width - 12 - font.width(hint), 9, Ui.DIM, false);
         hover = ItemStack.EMPTY;
         // item list
@@ -224,7 +260,12 @@ public class RecipeScreen extends Screen {
             recScroll = 0;
             return true;
         }
-        if (!hover.isEmpty()) { select(hover.getItem(), true); return true; }
+        if (!hover.isEmpty()) {
+            if (button == 2) { give(hover.getItem(), 1); return true; }
+            if (hasShiftDown() && cheats()) { give(hover.getItem(), 64); return true; }
+            select(hover.getItem(), true);
+            return true;
+        }
         return false;
     }
 
