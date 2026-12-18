@@ -68,7 +68,11 @@ public final class MirageClient {
 
         @SubscribeEvent
         public static void clientSetup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) {
-            e.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(Reg.DRONE_MENU.get(), DroneScreen::new));
+            e.enqueueWork(() -> {
+                net.minecraft.client.gui.screens.MenuScreens.register(Reg.DRONE_MENU.get(), DroneScreen::new);
+                net.minecraft.client.gui.screens.MenuScreens.register(Reg.GENERATOR_MENU.get(), PowerScreen::new);
+                net.minecraft.client.gui.screens.MenuScreens.register(Reg.CHARGER_MENU.get(), PowerScreen::new);
+            });
         }
 
     }

@@ -46,26 +46,19 @@ public class GeneratorBlock extends BaseEntityBlock {
     @Override
     public InteractionResult use(BlockState s, Level l, BlockPos p, Player pl, InteractionHand h, BlockHitResult r) {
         if (l.isClientSide) return InteractionResult.SUCCESS;
-        if (!(l.getBlockEntity(p) instanceof GeneratorBE be) || h != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        ItemStack held = pl.getItemInHand(h);
-        if (held.getItem() instanceof FusionCoreItem && be.core.isEmpty()) {
-            be.core = held.split(1);
-            be.setChanged();
-            pl.displayClientMessage(Component.translatable("msg.zaiagadgets.core_in"), true);
-        } else if (held.isEmpty() && !be.core.isEmpty()) {
-            ItemHandlerHelper.giveItemToPlayer(pl, be.core);
-            be.core = ItemStack.EMPTY;
-            be.setChanged();
-        } else {
-            pl.displayClientMessage(be.core.isEmpty() ? Component.translatable("msg.zaiagadgets.no_core")
-                    : Component.translatable("msg.zaiagadgets.gen_status", Charge.percent(be.core), be.buf.e, GConfig.GEN_OUT.get()), true);
+        BlockPos lo = p;
+        if (pl instanceof net.minecraft.server.level.ServerPlayer sp && l.getBlockEntity(lo) instanceof GeneratorBE be) {
+            net.minecraftforge.network.NetworkHooks.openScreen(sp, new net.minecraft.world.MenuProvider() {
+                @Override public Component getDisplayName() { return Component.translatable(getDescriptionId()); }
+                @Override public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int id, net.minecraft.world.entity.player.Inventory inv, Player pp) { return new PowerMenu(Reg.GENERATOR_MENU.get(), id, inv, be, be.data()); }
+            }, lo);
         }
         return InteractionResult.CONSUME;
     }
 
     @Override
     public void onRemove(BlockState s, Level l, BlockPos p, BlockState n, boolean moved) {
-        if (!s.is(n.getBlock()) && l.getBlockEntity(p) instanceof GeneratorBE be && !be.core.isEmpty()) Containers.dropItemStack(l, p.getX(), p.getY(), p.getZ(), be.core);
+        if (!s.is(n.getBlock()) && l.getBlockEntity(p) instanceof GeneratorBE be ) Containers.dropContents(l, p, be);
         super.onRemove(s, l, p, n, moved);
     }
 }

@@ -89,25 +89,18 @@ public class ChargerBlock extends BaseEntityBlock {
     public InteractionResult use(BlockState s, Level l, BlockPos p, Player pl, InteractionHand h, BlockHitResult r) {
         if (l.isClientSide) return InteractionResult.SUCCESS;
         BlockPos lo = s.getValue(HALF) == DoubleBlockHalf.UPPER ? p.below() : p;
-        if (!(l.getBlockEntity(lo) instanceof ChargerBE be) || h != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        ItemStack held = pl.getItemInHand(h);
-        if (Charge.is(held) && be.item.isEmpty()) {
-            be.item = held.split(1);
-            be.setChanged();
-        } else if (held.isEmpty() && !be.item.isEmpty()) {
-            ItemHandlerHelper.giveItemToPlayer(pl, be.item);
-            be.item = ItemStack.EMPTY;
-            be.setChanged();
-        } else {
-            pl.displayClientMessage(be.item.isEmpty() ? Component.translatable("msg.zaiagadgets.chg_empty")
-                    : Component.translatable("msg.zaiagadgets.chg_status", Charge.percent(be.item), be.buf.e), true);
+        if (pl instanceof net.minecraft.server.level.ServerPlayer sp && l.getBlockEntity(lo) instanceof ChargerBE be) {
+            net.minecraftforge.network.NetworkHooks.openScreen(sp, new net.minecraft.world.MenuProvider() {
+                @Override public Component getDisplayName() { return Component.translatable(getDescriptionId()); }
+                @Override public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int id, net.minecraft.world.entity.player.Inventory inv, Player pp) { return new PowerMenu(Reg.CHARGER_MENU.get(), id, inv, be, be.data()); }
+            }, lo);
         }
         return InteractionResult.CONSUME;
     }
 
     @Override
     public void onRemove(BlockState s, Level l, BlockPos p, BlockState n, boolean moved) {
-        if (!s.is(n.getBlock()) && l.getBlockEntity(p) instanceof ChargerBE be && !be.item.isEmpty()) Containers.dropItemStack(l, p.getX(), p.getY(), p.getZ(), be.item);
+        if (!s.is(n.getBlock()) && l.getBlockEntity(p) instanceof ChargerBE be ) Containers.dropContents(l, p, be);
         super.onRemove(s, l, p, n, moved);
     }
 }

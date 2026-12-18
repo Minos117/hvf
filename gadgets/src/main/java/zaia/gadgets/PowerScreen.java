@@ -1,0 +1,41 @@
+package zaia.gadgets;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+
+public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
+    private static final ResourceLocation BG = new ResourceLocation("textures/gui/container/hopper.png");
+
+    public PowerScreen(PowerMenu m, Inventory inv, Component title) {
+        super(m, inv, title);
+        imageHeight = 133;
+        inventoryLabelY = imageHeight - 94;
+    }
+
+    @Override protected void renderBg(GuiGraphics g, float pt, int mx, int my) { g.blit(BG, leftPos, topPos, 0, 0, imageWidth, imageHeight); }
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int mx, int my) {
+        super.renderLabels(g, mx, my);
+        if (menu.slots() == 1) {
+            g.drawString(font, Component.translatable("gui.zaiagadgets.p.core"), 8, 24, 0x404040, false);
+            g.drawString(font, menu.data.get(1) + "%", 104, 24, 0x206020, false);
+        } else {
+            g.drawString(font, Component.translatable("gui.zaiagadgets.p.core"), 38 - font.width(Component.translatable("gui.zaiagadgets.p.core")) + 20, 8, 0x404040, false);
+            g.drawString(font, Component.translatable("gui.zaiagadgets.p.battery"), 94, 8, 0x404040, false);
+            g.drawString(font, menu.data.get(1) + "%", 66, 40, 0x206020, false);
+            g.drawString(font, menu.data.get(2) + "%", 102, 40, 0x206020, false);
+        }
+        g.drawString(font, Component.translatable("gui.zaiagadgets.p.buffer", menu.data.get(0)), 8, 40, 0x404040, false);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float pt) {
+        renderBackground(g);
+        super.render(g, mx, my, pt);
+        renderTooltip(g, mx, my);
+    }
+}

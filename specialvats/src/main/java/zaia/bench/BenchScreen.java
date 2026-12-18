@@ -44,7 +44,7 @@ public class BenchScreen extends Screen {
     private record Entry(Item item, ItemStack stack, String name, ResourceLocation id, boolean can) { }
 
     final BlockPos origin;
-    private final boolean pip;
+    private final boolean pip, cook;
     private final int radius;
     private final List<Entry> all = new ArrayList<>(), view = new ArrayList<>();
     private EditBox box;
@@ -85,8 +85,9 @@ public class BenchScreen extends Screen {
     private PipBtn allBtn;
     private Net.Detail detail;
 
-    BenchScreen(BlockPos origin, int radius, List<ResourceLocation> ids, List<ResourceLocation> others, boolean pip) {
-        super(Component.translatable("gui.zaiabench.title"));
+    BenchScreen(BlockPos origin, int radius, List<ResourceLocation> ids, List<ResourceLocation> others, boolean pip, boolean cook) {
+        super(Component.translatable(cook ? "gui.zaiabench.cook.title" : "gui.zaiabench.title"));
+        this.cook = cook;
         this.pip = pip;
         this.origin = origin;
         this.radius = radius;
@@ -140,7 +141,7 @@ public class BenchScreen extends Screen {
         allBtn = new PipBtn(left + W - 9 - 120, top + 3, 120, 12, Component.translatable(showAll ? "gui.zaiabench.only" : "gui.zaiabench.all"), b -> { showAll = !showAll; b.setMessage(Component.translatable(showAll ? "gui.zaiabench.only" : "gui.zaiabench.all")); refilter(); });
         addRenderableWidget(allBtn);
         cats.clear();
-        for (int i = 0; i < CATICON.length; i++) {
+        for (int i = 0; i < (cook ? 0 : CATICON.length); i++) {
             final int ci = i;
             PipBtn t = new PipBtn(left + 9 + (i % 7) * 21, top + 36 + (i / 7) * 17, 20, 16, i == 0 ? Component.literal("ALL") : Component.empty(), b -> { catSel = ci; refilter(); });
             cats.add(t);

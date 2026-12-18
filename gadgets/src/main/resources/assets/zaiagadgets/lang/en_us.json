@@ -20,5 +20,8 @@
  "gui.zaiagadgets.slots": "Gun  Battery  Ammo",
  "gui.zaiagadgets.mode.attackers": "Targets: attackers",
  "gui.zaiagadgets.mode.hostile": "Targets: all hostile",
- "gui.zaiagadgets.mode.all": "Targets: hostile+animals"
+ "gui.zaiagadgets.mode.all": "Targets: hostile+animals",
+ "gui.zaiagadgets.p.core": "Fusion Core",
+ "gui.zaiagadgets.p.battery": "Battery",
+ "gui.zaiagadgets.p.buffer": "Buffer: %s FE"
 }

@@ -39,6 +39,9 @@ public final class Reg {
     public static final RegistryObject<Item> CHARGER_ITEM = ITEMS.register("charger", () -> new BlockItem(CHARGER.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<ChargerBE>> CHARGER_BE = BES.register("charger", () -> BlockEntityType.Builder.of(ChargerBE::new, CHARGER.get()).build(null));
 
+    public static final RegistryObject<MenuType<PowerMenu>> GENERATOR_MENU = MENUS.register("generator", () -> IForgeMenuType.create((id, inv, buf) -> new PowerMenu(Reg.GENERATOR_MENU.get(), id, inv, new net.minecraft.world.SimpleContainer(1), new net.minecraft.world.inventory.SimpleContainerData(3))));
+    public static final RegistryObject<MenuType<PowerMenu>> CHARGER_MENU = MENUS.register("charger", () -> IForgeMenuType.create((id, inv, buf) -> new PowerMenu(Reg.CHARGER_MENU.get(), id, inv, new net.minecraft.world.SimpleContainer(2), new net.minecraft.world.inventory.SimpleContainerData(3))));
+
     // Drone
     public static final RegistryObject<Block> DRONE_BLOCK = BLOCKS.register("drone", DroneBlock::new);
     public static final RegistryObject<Item> DRONE_ITEM = ITEMS.register("drone", () -> new BlockItem(DRONE_BLOCK.get(), new Item.Properties()));

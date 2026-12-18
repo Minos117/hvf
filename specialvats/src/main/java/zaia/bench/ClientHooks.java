@@ -9,7 +9,8 @@ final class ClientHooks {
         if (mc.screen instanceof BenchScreen s && s.origin.equals(m.origin())) s.setItems(m.ids(), m.others());
         else {
             boolean pip = mc.level == null || !(mc.level.getBlockState(m.origin()).getBlock() instanceof BenchBlock);
-            mc.setScreen(new BenchScreen(m.origin(), m.radius(), m.ids(), m.others(), pip));
+            boolean cook = mc.level != null && mc.level.getBlockState(m.origin()).getBlock() instanceof CookBlock;
+            mc.setScreen(new BenchScreen(m.origin(), m.radius(), m.ids(), m.others(), pip, cook));
         }
     }
 
