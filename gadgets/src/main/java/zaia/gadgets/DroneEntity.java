@@ -197,7 +197,10 @@ public class DroneEntity extends Entity {
         Vec3 from = position().add(0, -0.1, 0), to = target.getEyePosition();
         Vec3 dir = to.subtract(from);
         for (int i = 1; i <= 8; i++) { Vec3 q = from.add(dir.scale(i / 8.0)); sl.sendParticles(ParticleTypes.CRIT, q.x, q.y, q.z, 1, 0, 0, 0, 0); }
-        sl.playSound(null, getX(), getY(), getZ(), SoundEvents.DISPENSER_LAUNCH, SoundSource.NEUTRAL, 0.6f, 1.7f);
+        sl.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.NEUTRAL, 0.35f, 2.0f);
+        sl.playSound(null, getX(), getY(), getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 1.2f, 1.5f);
+        sl.playSound(null, getX(), getY(), getZ(), SoundEvents.CROSSBOW_SHOOT, SoundSource.NEUTRAL, 0.8f, 1.9f);
+        sl.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.NEUTRAL, 0.4f, 2.0f);
         target.invulnerableTime = 0;
         DamageSource src = op != null ? sl.damageSources().playerAttack(op) : sl.damageSources().generic();
         target.hurt(src, TaczLink.damage(inv[0]));
