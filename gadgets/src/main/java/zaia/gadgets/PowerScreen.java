@@ -16,23 +16,25 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
     }
 
     @Override protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
-        g.blit(BG, leftPos, topPos, 0, 0, imageWidth, 71);
-        g.blit(BG, leftPos, topPos + 71, 0, 126, imageWidth, 96);
+        Gui.panel(g, leftPos, topPos, imageWidth, imageHeight);
+        for (net.minecraft.world.inventory.Slot s : menu.slots) Gui.slot(g, leftPos + s.x, topPos + s.y);
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         super.renderLabels(g, mx, my);
-        g.drawString(font, "FE: " + menu.data.get(0), 8, 40, 0x404040, false);
+String fe = "FE " + menu.data.get(0);
+        g.drawString(font, fe, imageWidth - 8 - font.width(fe), 6, 0x404040, false);
         if (menu.slots() == 1) {
-            g.drawString(font, Component.translatable("gui.zaiagadgets.p.core"), 80, 25, 0x404040, false);
-            g.drawString(font, menu.data.get(1) + "%", 80, 56, 0x206020, false);
+            Gui.label(g, font, Component.translatable("gui.zaiagadgets.p.core"), 80, 25);
+            Gui.label(g, font, Component.literal(menu.data.get(1) + "%"), 80, 56);
         } else {
-            g.drawString(font, Component.translatable("gui.zaiagadgets.p.core"), 62, 25, 0x404040, false);
-            g.drawString(font, Component.translatable("gui.zaiagadgets.p.battery"), 98, 25, 0x404040, false);
-            g.drawString(font, menu.data.get(1) + "%", 62, 56, 0x206020, false);
-            g.drawString(font, menu.data.get(2) + "%", 98, 56, 0x206020, false);
+            Gui.label(g, font, Component.translatable("gui.zaiagadgets.p.core"), 44, 25);
+            Gui.label(g, font, Component.translatable("gui.zaiagadgets.p.battery"), 114, 25);
+            Gui.label(g, font, Component.literal(menu.data.get(1) + "%"), 44, 56);
+            Gui.label(g, font, Component.literal(menu.data.get(2) + "%"), 114, 56);
         }
+    }
     }
 
     @Override

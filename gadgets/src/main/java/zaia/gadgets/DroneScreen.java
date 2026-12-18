@@ -31,16 +31,16 @@ public class DroneScreen extends AbstractContainerScreen<DroneMenu> {
     protected void containerTick() { super.containerTick(); if (modeBtn != null) modeBtn.setMessage(modeText()); }
 
     @Override protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
-        g.blit(BG, leftPos, topPos, 0, 0, imageWidth, 71);
-        g.blit(BG, leftPos, topPos + 71, 0, 126, imageWidth, 96);
+        Gui.panel(g, leftPos, topPos, imageWidth, imageHeight);
+        for (net.minecraft.world.inventory.Slot s : menu.slots) Gui.slot(g, leftPos + s.x, topPos + s.y);
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         super.renderLabels(g, mx, my);
-        g.drawString(font, Component.translatable("gui.zaiagadgets.s.gun"), 26, 25, 0x404040, false);
-        g.drawString(font, Component.translatable("gui.zaiagadgets.s.battery"), 62, 25, 0x404040, false);
-        g.drawString(font, Component.translatable("gui.zaiagadgets.s.ammo"), 98, 25, 0x404040, false);
+        Gui.label(g, font, Component.translatable("gui.zaiagadgets.s.gun"), 18, 25);
+        Gui.label(g, font, Component.translatable("gui.zaiagadgets.s.battery"), 62, 25);
+        Gui.label(g, font, Component.translatable("gui.zaiagadgets.s.ammo"), 124, 25);
     }
 
     @Override

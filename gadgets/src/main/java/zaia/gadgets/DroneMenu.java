@@ -29,9 +29,9 @@ public class DroneMenu extends AbstractContainerMenu {
         this.data = data;
         this.pos = pos;
         addDataSlots(data);
-        addSlot(new Only(box, 0, 26, 36, TaczLink::isGun));
+        addSlot(new Only(box, 0, 18, 36, TaczLink::isGun));
         addSlot(new Only(box, 1, 62, 36, s -> s.getItem() instanceof BatteryItem));
-        for (int i = 2; i < 5; i++) addSlot(new Only(box, i, 62 + 18 * (i - 1) + 18, 36, s -> !s.isEmpty() && !(s.getItem() instanceof FusionCoreItem) && !(s.getItem() instanceof BatteryItem) && !TaczLink.isGun(s)));
+        for (int i = 2; i < 5; i++) addSlot(new Only(box, i, 106 + 18 * (i - 2), 36, s -> !s.isEmpty() && !(s.getItem() instanceof FusionCoreItem) && !(s.getItem() instanceof BatteryItem) && !TaczLink.isGun(s)));
         for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 85 + r * 18));
         for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 143));
     }

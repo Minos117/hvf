@@ -57,6 +57,15 @@ public class DroneEntity extends Entity {
         l.addFreshEntity(d);
     }
 
+    private double tx, ty, tz;
+    private float tyaw;
+    private int tsteps;
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps, boolean teleport) {
+        tx = x; ty = y; tz = z; tyaw = yRot; tsteps = Math.max(1, steps);
+    }
+
     @Override protected void defineSynchedData() { }
 
     @Override
@@ -91,7 +100,14 @@ public class DroneEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) return;
+        if (level().isClientSide) {
+            if (tsteps > 0) {
+                setPos(getX() + (tx - getX()) / tsteps, getY() + (ty - getY()) / tsteps, getZ() + (tz - getZ()) / tsteps);
+                setYRot(getYRot() + net.minecraft.util.Mth.wrapDegrees(tyaw - getYRot()) / tsteps);
+                tsteps--;
+            }
+            return;
+        }
         ServerLevel sl = (ServerLevel) level();
         Entity o = owner == null ? null : sl.getEntity(owner);
         Player op = o instanceof Player pp ? pp : null;

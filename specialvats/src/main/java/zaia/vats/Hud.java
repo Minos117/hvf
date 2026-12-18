@@ -174,6 +174,14 @@ public final class Hud {
                 g.fill(px - 1, cy - 8, px + 2, cy - 5, 0xFFFF5A4A);
             }
         }
+        for (var mk : zaia.pipboy.Marks.here()) {
+            double mdx = mk.x + 0.5 - pl.getX(), mdz = mk.z + 0.5 - pl.getZ();
+            float mrel = net.minecraft.util.Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-mdx, mdz)) - yaw);
+            if (Math.abs(mrel) > 90) continue;
+            int mpx = (int) (w / 2 + mrel * (cw / 180f));
+            g.fill(mpx - 1, cy - 9, mpx + 2, cy - 6, PIP);
+            g.fill(mpx, cy - 10, mpx + 1, cy - 9, PIP);
+        }
         var nav = zaia.pipboy.Marks.active();
         if (nav != null) {
             double dx = nav.x + 0.5 - pl.getX(), dz = nav.z + 0.5 - pl.getZ();
