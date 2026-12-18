@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="zaiagadgets"
-version="1.2.2"
+version="1.2.3"
 displayName="ZAIA Gadgets"
 description='''Mirage Edge sword, Fusion Core power (generator, charging station), Combat Drone that carries a TACZ gun. TACZ is optional (needed only for the drone gun).'''
 credits='''3D models (Sketchfab, CC-BY-4.0): Basic generator by Blender3D; Fallout 4 Fusion Core (stylized) by ReaperVRinVR; Electric charging station by cedric4296; AI-41 Attack Drone by drcrazzie. Models were decimated and recoloured for Minecraft.'''
