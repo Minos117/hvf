@@ -86,7 +86,11 @@ public class DroneEntity extends Entity {
 
     @Override public boolean isPickable() { return true; }
     @Override public boolean isPushable() { return false; }
-    @Override public boolean hurt(DamageSource s, float a) { return false; }
+    @Override
+    public boolean hurt(DamageSource s, float a) {
+        if (!level().isClientSide && s.getEntity() != null && s.getEntity().getUUID().equals(owner)) returning = true; // hit it to call it home
+        return false;
+    }
 
     @Override
     public InteractionResult interact(Player p, InteractionHand h) {
@@ -178,13 +182,17 @@ public class DroneEntity extends Entity {
 
     private void shoot(ServerLevel sl, Player op) {
         if (cooldown > 0) return;
-        int slot = -1;
-        for (int i = 2; i < 5; i++) if (!inv[i].isEmpty()) { slot = i; break; }
-        if (slot < 0) { returning = true; return; }
         int cost = GConfig.SHOT_COST.get();
         if (Charge.get(battery()) < cost) { returning = true; return; }
+        boolean fired = false;
+        for (int i = 2; i < 5 && !fired; i++) {
+            ItemStack st = inv[i];
+            if (st.isEmpty()) continue;
+            if (TaczLink.isBox(st)) fired = TaczLink.boxShot(st);
+            else { fired = true; if (tickCount % GConfig.AMMO_PER_ITEM.get() == 0) st.shrink(1); }
+        }
+        if (!fired) { returning = true; return; }
         Charge.extract(battery(), cost, false);
-        if (!infinite(inv[slot]) && tickCount % GConfig.AMMO_PER_ITEM.get() == 0) inv[slot].shrink(1);
         cooldown = Math.max(1, Math.round(1200f / Math.max(1, TaczLink.rpm(inv[0]))));
         Vec3 from = position().add(0, -0.1, 0), to = target.getEyePosition();
         Vec3 dir = to.subtract(from);

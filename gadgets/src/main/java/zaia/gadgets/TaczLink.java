@@ -11,7 +11,22 @@ final class TaczLink {
     static float damage(ItemStack s) { return loaded() ? Impl.damage(s) : 4f; }
     static int rpm(ItemStack s) { return loaded() ? Impl.rpm(s) : 300; }
 
+    /** takes one shot of ammo from a stack: TACZ creative / all-type creative ammo boxes never run out, other boxes use their stored count */
+    static boolean boxShot(ItemStack s) { return loaded() && Impl.boxShot(s); }
+    static boolean isBox(ItemStack s) { return loaded() && !s.isEmpty() && Impl.isBox(s); }
+
     private static final class Impl {
+        static boolean isBox(ItemStack s) { return s.getItem() instanceof com.tacz.guns.api.item.IAmmoBox; }
+
+        static boolean boxShot(ItemStack s) {
+            if (!(s.getItem() instanceof com.tacz.guns.api.item.IAmmoBox b)) return false;
+            if (b.isAllTypeCreative(s) || b.isCreative(s)) return true;
+            int c = b.getAmmoCount(s);
+            if (c <= 0) return false;
+            b.setAmmoCount(s, c - 1);
+            return true;
+        }
+
         static boolean isGun(ItemStack s) { return com.tacz.guns.api.item.IGun.getIGunOrNull(s) != null; }
 
         static java.util.Optional<com.tacz.guns.resource.index.CommonGunIndex> idx(ItemStack s) {
