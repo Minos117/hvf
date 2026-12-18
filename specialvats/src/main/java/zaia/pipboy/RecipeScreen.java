@@ -176,7 +176,9 @@ public class RecipeScreen extends Screen {
         renderBackground(g);
         Ui.panel(g, 4, 4, width - 8, height - 8);
         g.drawString(font, "RECIPES  (" + view.size() + " items)", 10, 9, Ui.G, false);
-        String hint = "Click = recipes | right click / BACK = previous" + (cheats() ? " | middle click / GIVE = give x" + amt : "") + " | hover + R = recipes, U = uses | click box or / to search" + " | Esc = close";
+        String hint = "Click = recipes | R / U = recipes / uses | RMB, Backspace = back" + (cheats() ? " | middle click / GIVE = x" + amt : "") + " | / = search | Esc = close";
+        int hx = 10 + font.width("RECIPES  (" + view.size() + " items)") + 14;
+        hint = font.plainSubstrByWidth(hint, width - 12 - hx);
         g.drawString(font, hint, width - 12 - font.width(hint), 9, Ui.DIM, false);
         hover = ItemStack.EMPTY;
         if (cheats() && sel != null) g.drawString(font, "x" + Math.min(amt, sel.getMaxStackSize()) + " " + stackOf(sel).getHoverName().getString(), rx + 292, 25, Ui.G, false);
@@ -210,13 +212,10 @@ public class RecipeScreen extends Screen {
             Ui.tab(g, font, t2, tab2x, ry + 4, uses);
             Ui.line(g, rx, ry + 18, rx + rw);
             List<Recipe<?>> rs = recipes();
-            int y = ry + 22 - recScroll;
             long t = System.currentTimeMillis() / 1000;
             g.enableScissor(rx, ry + 20, rx + rw, ry + rh);
-            for (Recipe<?> r : rs) {
-                int h = card(g, r, rx, y, mx, my, t);
-                y += h + 6;
-            }
+            int[][] pos = layout(rs);
+            for (int i = 0; i < rs.size(); i++) card(g, rs.get(i), rx + pos[i][0], ry + 22 - recScroll + pos[i][1], mx, my, t);
             g.disableScissor();
             if (rs.isEmpty()) g.drawString(font, uses ? "Not used in any recipe." : "No recipe makes this.", rx + 4, ry + 26, Ui.DIM, false);
         }
@@ -224,10 +223,29 @@ public class RecipeScreen extends Screen {
         if (!hover.isEmpty()) g.renderTooltip(font, hover, mx, my);
     }
 
-    private int totalHeight() {
+    private static final int CARD_MIN = 200;
+    private int cw = CARD_MIN;
+
+    /** cards flow in as many columns as fit; each row is as tall as its tallest card. returns {x, y} per card and sets cw */
+    private int[][] layout(List<Recipe<?>> rs) {
+        int n = Math.max(1, (rw - 4 + 6) / (CARD_MIN + 6));
+        cw = (rw - 4 - (n - 1) * 6) / n;
+        int[][] pos = new int[rs.size()][];
         int y = 0;
-        for (Recipe<?> r : recipes()) y += cardH(r) + 6;
-        return y;
+        for (int i = 0; i < rs.size(); i += n) {
+            int rowH = 0;
+            for (int j = i; j < Math.min(rs.size(), i + n); j++) { pos[j] = new int[]{(j - i) * (cw + 6), y}; rowH = Math.max(rowH, cardH(rs.get(j))); }
+            y += rowH + 6;
+        }
+        return pos;
+    }
+
+    private int totalHeight() {
+        List<Recipe<?>> rs = recipes();
+        int[][] pos = layout(rs);
+        int h = 0;
+        for (int i = 0; i < rs.size(); i++) h = Math.max(h, pos[i][1] + cardH(rs.get(i)) + 6);
+        return h;
     }
 
     private static int[] dims(Recipe<?> r) {
@@ -242,7 +260,7 @@ public class RecipeScreen extends Screen {
     private int card(GuiGraphics g, Recipe<?> r, int x, int y, int mx, int my, long t) {
         int h = cardH(r);
         if (y + h < ry + 20 || y > ry + rh) return h;
-        g.renderOutline(x, y, Math.min(rw - 4, 320), h, Ui.LINE);
+        g.renderOutline(x, y, cw, h, Ui.LINE);
         ResourceLocation type = ForgeRegistries.RECIPE_TYPES.getKey(r.getType());
         String name = type == null ? "?" : (type.getNamespace().equals("minecraft") ? type.getPath() : type.getNamespace() + ": " + type.getPath());
         g.drawString(font, name.replace('_', ' ').toUpperCase(), x + 4, y + 3, Ui.DIM, false);
