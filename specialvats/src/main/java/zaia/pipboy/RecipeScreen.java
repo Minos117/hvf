@@ -31,6 +31,11 @@ public class RecipeScreen extends Screen {
     private static Map<Item, List<Recipe<?>>> made = new HashMap<>(), used = new HashMap<>();
     private static List<Item> all = List.of();
     private static List<String> mods = List.of();
+    private static Map<Item, ItemStack> rep = new HashMap<>();
+    private boolean giveMode;
+    private Button giveBtn;
+
+    private static ItemStack stackOf(Item i) { ItemStack r = rep.get(i); return r != null ? r.copy() : i.getDefaultInstance(); }
     private int modIdx = -1; // -1 = every mod
     private Button modBtn;
 
@@ -51,12 +56,13 @@ public class RecipeScreen extends Screen {
         RecipeManager rm = mc.level.getRecipeManager();
         if (rm == cacheKey) return;
         cacheKey = rm;
-        made = new HashMap<>(); used = new HashMap<>();
+        made = new HashMap<>(); used = new HashMap<>(); rep = new HashMap<>();
         Set<Item> items = new LinkedHashSet<>();
         for (Recipe<?> r : rm.getRecipes()) {
             try {
                 ItemStack res = r.getResultItem(mc.level.registryAccess());
                 if (res.isEmpty()) continue;
+                if (res.hasTag()) { ItemStack c = res.copy(); c.setCount(1); rep.putIfAbsent(res.getItem(), c); }
                 made.computeIfAbsent(res.getItem(), k -> new ArrayList<>()).add(r);
                 items.add(res.getItem());
                 Set<Item> seen = new LinkedHashSet<>();
@@ -83,7 +89,8 @@ public class RecipeScreen extends Screen {
     private void give(Item it, int n) {
         var p = minecraft.player;
         if (p == null || !cheats()) return;
-        ItemStack st = new ItemStack(it, Math.max(1, Math.min(n, it.getMaxStackSize())));
+        ItemStack st = stackOf(it);
+        st.setCount(Math.max(1, Math.min(n, it.getMaxStackSize())));
         if (p.isCreative()) {
             var inv = p.getInventory();
             int slot = inv.getFreeSlot();
@@ -92,7 +99,10 @@ public class RecipeScreen extends Screen {
             minecraft.getConnection().send(new net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket(slot < 9 ? 36 + slot : slot, st));
         } else {
             ResourceLocation k = ForgeRegistries.ITEMS.getKey(it);
-            if (k != null) minecraft.getConnection().sendCommand("give @s " + k + " " + st.getCount());
+            if (k != null) minecraft.getConnection().sendCommand("give @s " + k + (st.hasTag() ? st.getTag().toString() : "") + " " + st.getCount());
+        }
+        p.displayClientMessage(Component.literal("+" + st.getCount() + " " + st.getHoverName().getString()), true);
+        if (false) {
         }
     }
 
@@ -109,9 +119,12 @@ public class RecipeScreen extends Screen {
         box.setHint(Component.literal("Search item / mod..."));
         box.setResponder(s -> { listScroll = 0; refilter(); });
         addRenderableWidget(box);
+        if (cheats()) giveBtn = addRenderableWidget(Button.builder(giveText(), b -> { giveMode = !giveMode; b.setMessage(giveText()); }).bounds(rx, 21, 170, 16).build());
         setInitialFocus(box);
         refilter();
     }
+
+    private Component giveText() { return Component.literal(giveMode ? "CLICK = GIVE ITEM (ON)" : "CLICK = SHOW RECIPE"); }
 
     private Component modText() { return Component.literal("MOD: " + (modIdx < 0 ? "all" : mods.get(modIdx))); }
 
@@ -163,7 +176,7 @@ public class RecipeScreen extends Screen {
             Item it = view.get(idx);
             int x = lx + 2 + c * 18, y = ly + 2 + r * 18;
             if (it == sel) g.fill(x - 1, y - 1, x + 17, y + 17, 0x803CF06A);
-            ItemStack st = it.getDefaultInstance();
+            ItemStack st = stackOf(it);
             g.renderItem(st, x, y);
             if (mx >= x && mx < x + 18 && my >= y && my < y + 18) { hover = st; g.fill(x, y, x + 16, y + 16, 0x40FFFFFF); }
         }
@@ -173,7 +186,7 @@ public class RecipeScreen extends Screen {
             g.drawString(font, "Every recipe in the pack is listed: crafting, smelting,", rx + 4, ry + 20, Ui.DIM, false);
             g.drawString(font, "machines of other mods, anything in the recipe manager.", rx + 4, ry + 32, Ui.DIM, false);
         } else {
-            ItemStack ss = sel.getDefaultInstance();
+            ItemStack ss = stackOf(sel);
             g.renderItem(ss, rx + 2, ry);
             g.drawString(font, font.plainSubstrByWidth(ss.getHoverName().getString(), rw - 150), rx + 22, ry + 4, Ui.G, false);
             String t1 = "RECIPES (" + made.getOrDefault(sel, List.of()).size() + ")", t2 = "USES (" + used.getOrDefault(sel, List.of()).size() + ")";
@@ -253,7 +266,11 @@ public class RecipeScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
-        if (button == 1) { goBack(); return true; }
+        if (button == 1) {
+            if (giveMode && !hover.isEmpty()) { select(hover.getItem(), true); return true; }
+            goBack();
+            return true;
+        }
         // tabs
         if (sel != null && my >= ry && my < ry + 16 && mx >= tab1x) {
             uses = mx >= tab2x;
@@ -262,6 +279,7 @@ public class RecipeScreen extends Screen {
         }
         if (!hover.isEmpty()) {
             if (button == 2) { give(hover.getItem(), 1); return true; }
+            if (giveMode && cheats()) { give(hover.getItem(), hasShiftDown() ? 64 : 1); return true; }
             if (hasShiftDown() && cheats()) { give(hover.getItem(), 64); return true; }
             select(hover.getItem(), true);
             return true;
