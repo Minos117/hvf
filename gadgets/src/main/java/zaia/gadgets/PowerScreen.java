@@ -35,7 +35,6 @@ String fe = "FE " + menu.data.get(0);
             Gui.label(g, font, Component.literal(menu.data.get(2) + "%"), 114, 56);
         }
     }
-    }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
