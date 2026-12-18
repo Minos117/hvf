@@ -11,5 +11,6 @@
  "msg.zaialock.locked_now": "Locked: %s",
  "gui.zaialock.title": "Lockpicking",
  "gui.zaialock.picks": "Lockpicks: %s",
- "gui.zaialock.help": "Mouse = angle the pick, hold LMB / SPACE = turn, ESC = give up"
+ "gui.zaialock.help": "Mouse = angle the pick, hold LMB / SPACE = turn, ESC = give up",
+ "msg.zaialock.nobreak": "Locked: it cannot be broken. Pick it first."
 }

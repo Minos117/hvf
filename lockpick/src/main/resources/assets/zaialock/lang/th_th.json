@@ -11,5 +11,6 @@
  "msg.zaialock.locked_now": "ล็อกแล้ว: %s",
  "gui.zaialock.title": "งัดล็อก",
  "gui.zaialock.picks": "ที่งัดล็อก: %s",
- "gui.zaialock.help": "เมาส์ = ปรับมุมเหล็ก กดค้างเมาส์ซ้าย/เว้นวรรค = หมุน ESC = เลิก"
+ "gui.zaialock.help": "เมาส์ = ปรับมุมเหล็ก กดค้างเมาส์ซ้าย/เว้นวรรค = หมุน ESC = เลิก",
+ "msg.zaialock.nobreak": "ล็อกอยู่ ทุบไม่ได้ ต้องงัดก่อน"
 }

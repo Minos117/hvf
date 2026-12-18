@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="zaialock"
-version="1.0.0"
+version="1.1.0"
 displayName="ZAIA Lockpick"
 description='''Locks on loot chests and a lockpicking minigame. Needs no other mod.'''
 [[dependencies.zaialock]]

@@ -18,10 +18,15 @@ public class ZaiaLock {
     public static final RegistryObject<Item> LOCK = ITEMS.register("lock", () -> new LockItem(2));
     public static final RegistryObject<Item> LOCK_MASTER = ITEMS.register("master_lock", () -> new LockItem(5));
 
+    public static final DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>> LOOT =
+            DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, "zaialock");
+    static { LOOT.register("picks", () -> PickLoot.CODEC); }
+
     public ZaiaLock() {
         var bus = FMLJavaModLoadingContext.get().getModEventBus();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, LockConfig.SPEC);
         ITEMS.register(bus);
+        LOOT.register(bus);
         LockNet.init();
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) { e.accept(PICK); e.accept(LOCK); e.accept(LOCK_MASTER); }
