@@ -34,8 +34,6 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
             g.drawString(font, menu.data.get(2) + "%", 98, 56, 0x206020, false);
         }
     }
-        g.drawString(font, Component.translatable("gui.zaiagadgets.p.buffer", menu.data.get(0)), 8, 40, 0x404040, false);
-    }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
