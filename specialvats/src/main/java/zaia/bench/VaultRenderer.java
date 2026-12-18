@@ -74,6 +74,6 @@ public class VaultRenderer implements BlockEntityRenderer<VaultBE> {
     }
 
     private static void v(VertexConsumer vc, Matrix4f m, Matrix3f n, float x, float y, float z, float u, float v, float nx, float ny, float nz, int light, int ov) {
-        vc.vertex(m, x, y, z).color(255, 255, 255, 255).uv(u, v).overlayCoords(ov).uvLight(light).normal(n, nx, ny, nz).endVertex();
+        vc.vertex(m, x, y, z).color(255, 255, 255, 255).uv(u, v).overlayCoords(ov).uv2(light).normal(n, nx, ny, nz).endVertex();
     }
 }

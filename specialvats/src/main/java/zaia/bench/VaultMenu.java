@@ -46,9 +46,9 @@ public class VaultMenu extends AbstractContainerMenu {
     @Override
     public void broadcastChanges() {
         super.broadcastChanges();
-        if (be != null && lastPlayer instanceof ServerPlayer sp && be.ver != lastVer) {
+        if (be != null && lastPlayer != null && be.ver != lastVer) {
             lastVer = be.ver;
-            Net.toClient(sp, Net.sync(be.vault));
+            Net.toClient(lastPlayer, Net.sync(be.vault));
         }
     }
 
