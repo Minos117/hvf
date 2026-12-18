@@ -121,6 +121,7 @@ public class RecipeScreen extends Screen {
         addRenderableWidget(box);
         if (cheats()) giveBtn = addRenderableWidget(Button.builder(giveText(), b -> { giveMode = !giveMode; b.setMessage(giveText()); }).bounds(rx, 21, 170, 16).build());
         setInitialFocus(box);
+        box.setFocused(true);
         refilter();
     }
 
@@ -265,7 +266,10 @@ public class RecipeScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (super.mouseClicked(mx, my, button)) return true;
+        boolean hit = super.mouseClicked(mx, my, button);
+        setFocused(box);
+        box.setFocused(true); // the search box always keeps the keyboard
+        if (hit) return true;
         if (button == 1) {
             if (giveMode && !hover.isEmpty()) { select(hover.getItem(), true); return true; }
             goBack();
