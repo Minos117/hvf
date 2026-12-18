@@ -1,0 +1,32 @@
+{
+ "variants": {
+  "facing=south,half=lower": {
+   "model": "zaiagadgets:block/charger",
+   "y": 0
+  },
+  "facing=south,half=upper": {
+   "model": "zaiagadgets:block/empty"
+  },
+  "facing=west,half=lower": {
+   "model": "zaiagadgets:block/charger",
+   "y": 90
+  },
+  "facing=west,half=upper": {
+   "model": "zaiagadgets:block/empty"
+  },
+  "facing=north,half=lower": {
+   "model": "zaiagadgets:block/charger",
+   "y": 180
+  },
+  "facing=north,half=upper": {
+   "model": "zaiagadgets:block/empty"
+  },
+  "facing=east,half=lower": {
+   "model": "zaiagadgets:block/charger",
+   "y": 270
+  },
+  "facing=east,half=upper": {
+   "model": "zaiagadgets:block/empty"
+  }
+ }
+}

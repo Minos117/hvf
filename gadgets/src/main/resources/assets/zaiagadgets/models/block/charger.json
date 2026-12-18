@@ -1,0 +1,1 @@
+{"loader": "forge:obj", "model": "zaiagadgets:models/block/charger.obj", "flip_v": true, "automatic_culling": false, "textures": {"particle": "zaiagadgets:block/charger", "tex": "zaiagadgets:block/charger"}}

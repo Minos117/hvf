@@ -63,7 +63,32 @@ public final class MirageClient {
         @SubscribeEvent
         public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
             e.registerEntityRenderer(Reg.SWORD.get(), SwordRenderer::new);
+            e.registerEntityRenderer(Reg.DRONE.get(), DroneRenderer::new);
         }
+
+        @SubscribeEvent
+        public static void clientSetup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) {
+            e.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(Reg.DRONE_MENU.get(), DroneScreen::new));
+        }
+
+    }
+
+    public static final class DroneRenderer extends EntityRenderer<DroneEntity> {
+        public DroneRenderer(EntityRendererProvider.Context c) { super(c); }
+
+        @Override
+        public void render(DroneEntity en, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
+            ps.pushPose();
+            ps.translate(0, 0.05 + Math.sin((en.tickCount + pt) * 0.2) * 0.03, 0);
+            ps.mulPose(Axis.YP.rotationDegrees(180f - Mth.lerp(pt, en.yRotO, en.getYRot())));
+            ps.translate(-0.5, 0, -0.5);
+            Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(Reg.DRONE_MODEL.get()),
+                    ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, ps, buf, en.level(), en.getId());
+            ps.popPose();
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(DroneEntity en) { return TextureAtlas.LOCATION_BLOCKS; }
     }
 
     public static final class SwordRenderer extends EntityRenderer<SummonedSword> {

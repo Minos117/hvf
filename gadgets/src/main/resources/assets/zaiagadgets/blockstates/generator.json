@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "zaiagadgets:block/generator",
+   "y": 0
+  },
+  "facing=west": {
+   "model": "zaiagadgets:block/generator",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "zaiagadgets:block/generator",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "zaiagadgets:block/generator",
+   "y": 270
+  }
+ }
+}

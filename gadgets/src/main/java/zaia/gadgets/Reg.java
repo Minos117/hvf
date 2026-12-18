@@ -1,9 +1,15 @@
 package zaia.gadgets;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -11,6 +17,9 @@ import net.minecraftforge.registries.RegistryObject;
 
 public final class Reg {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, "zaiagadgets");
+    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, "zaiagadgets");
+    public static final DeferredRegister<BlockEntityType<?>> BES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, "zaiagadgets");
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, "zaiagadgets");
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, "zaiagadgets");
 
     public static final RegistryObject<Item> MIRAGE = ITEMS.register("mirage_edge", MirageEdge::new);
@@ -20,7 +29,29 @@ public final class Reg {
             () -> EntityType.Builder.<SummonedSword>of(SummonedSword::new, MobCategory.MISC)
                     .sized(0.5f, 0.5f).clientTrackingRange(16).updateInterval(1).build("summoned_sword"));
 
+    // Fusion Core Power
+    public static final RegistryObject<Item> CORE = ITEMS.register("fusion_core", FusionCoreItem::new);
+    public static final RegistryObject<Item> BATTERY = ITEMS.register("drone_battery", BatteryItem::new);
+    public static final RegistryObject<Block> GENERATOR = BLOCKS.register("generator", GeneratorBlock::new);
+    public static final RegistryObject<Item> GENERATOR_ITEM = ITEMS.register("generator", () -> new BlockItem(GENERATOR.get(), new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<GeneratorBE>> GENERATOR_BE = BES.register("generator", () -> BlockEntityType.Builder.of(GeneratorBE::new, GENERATOR.get()).build(null));
+    public static final RegistryObject<Block> CHARGER = BLOCKS.register("charger", ChargerBlock::new);
+    public static final RegistryObject<Item> CHARGER_ITEM = ITEMS.register("charger", () -> new BlockItem(CHARGER.get(), new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<ChargerBE>> CHARGER_BE = BES.register("charger", () -> BlockEntityType.Builder.of(ChargerBE::new, CHARGER.get()).build(null));
+
+    // Drone
+    public static final RegistryObject<Block> DRONE_BLOCK = BLOCKS.register("drone", DroneBlock::new);
+    public static final RegistryObject<Item> DRONE_ITEM = ITEMS.register("drone", () -> new BlockItem(DRONE_BLOCK.get(), new Item.Properties()));
+    /** hidden item: its model is the drone, used by the entity renderer */
+    public static final RegistryObject<Item> DRONE_MODEL = ITEMS.register("drone_model", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<DroneBE>> DRONE_BE = BES.register("drone", () -> BlockEntityType.Builder.of(DroneBE::new, DRONE_BLOCK.get()).build(null));
+    public static final RegistryObject<MenuType<DroneMenu>> DRONE_MENU = MENUS.register("drone", () -> IForgeMenuType.create(DroneMenu::new));
+    public static final RegistryObject<EntityType<DroneEntity>> DRONE = ENTITIES.register("drone",
+            () -> EntityType.Builder.<DroneEntity>of(DroneEntity::new, MobCategory.MISC)
+                    .sized(0.9f, 0.6f).clientTrackingRange(10).updateInterval(1).fireImmune().build("drone"));
+
     public static void tab(BuildCreativeModeTabContentsEvent e) {
-        if (e.getTabKey() == CreativeModeTabs.COMBAT) e.accept(MIRAGE);
+        if (e.getTabKey() == CreativeModeTabs.COMBAT) { e.accept(MIRAGE); e.accept(DRONE_ITEM); e.accept(BATTERY); }
+        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(GENERATOR_ITEM); e.accept(CHARGER_ITEM); e.accept(CORE); }
     }
 }

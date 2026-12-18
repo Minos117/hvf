@@ -1,3 +1,24 @@
 {
- "item.zaiagadgets.mirage_edge": "Mirage Edge"
+ "item.zaiagadgets.mirage_edge": "Mirage Edge",
+ "block.zaiagadgets.generator": "Fusion Generator",
+ "block.zaiagadgets.charger": "Charging Station",
+ "block.zaiagadgets.drone": "Combat Drone",
+ "item.zaiagadgets.fusion_core": "Fusion Core",
+ "item.zaiagadgets.drone_battery": "Drone Battery",
+ "item.zaiagadgets.drone_model": "Drone Model",
+ "entity.zaiagadgets.drone": "Combat Drone",
+ "tip.zaiagadgets.charge": "Charge: %s / %s FE",
+ "tip.zaiagadgets.maxcap": "Capacity left: %s%%",
+ "msg.zaiagadgets.core_in": "Fusion Core inserted",
+ "msg.zaiagadgets.no_core": "No Fusion Core (right-click with one)",
+ "msg.zaiagadgets.gen_status": "Core %s%% | buffer %s FE | up to %s FE/t",
+ "msg.zaiagadgets.chg_empty": "Right-click with a Fusion Core or Drone Battery",
+ "msg.zaiagadgets.chg_status": "Charging: item %s%% | buffer %s FE",
+ "msg.zaiagadgets.drone_need": "Needs a TACZ gun, a charged battery and ammo",
+ "msg.zaiagadgets.drone_recall": "Drone returning",
+ "gui.zaiagadgets.deploy": "DEPLOY",
+ "gui.zaiagadgets.slots": "Gun  Battery  Ammo",
+ "gui.zaiagadgets.mode.attackers": "Targets: attackers",
+ "gui.zaiagadgets.mode.hostile": "Targets: all hostile",
+ "gui.zaiagadgets.mode.all": "Targets: hostile+animals"
 }

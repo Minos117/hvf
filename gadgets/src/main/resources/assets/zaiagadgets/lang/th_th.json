@@ -1,3 +1,23 @@
 {
- "item.zaiagadgets.mirage_edge": "Mirage Edge (ดาบภาพลวง)"
+ "item.zaiagadgets.mirage_edge": "Mirage Edge (ดาบภาพลวง)",
+ "block.zaiagadgets.generator": "เครื่องปั่นไฟฟิวชัน",
+ "block.zaiagadgets.charger": "สถานีชาร์จ",
+ "block.zaiagadgets.drone": "โดรนต่อสู้",
+ "item.zaiagadgets.fusion_core": "ฟิวชันคอร์",
+ "item.zaiagadgets.drone_battery": "แบตเตอรี่โดรน",
+ "entity.zaiagadgets.drone": "โดรนต่อสู้",
+ "tip.zaiagadgets.charge": "พลังงาน: %s / %s FE",
+ "tip.zaiagadgets.maxcap": "ความจุคงเหลือ: %s%%",
+ "msg.zaiagadgets.core_in": "ใส่ฟิวชันคอร์แล้ว",
+ "msg.zaiagadgets.no_core": "ยังไม่มีคอร์ (คลิกขวาด้วยฟิวชันคอร์)",
+ "msg.zaiagadgets.gen_status": "คอร์ %s%% | บัฟเฟอร์ %s FE | สูงสุด %s FE/t",
+ "msg.zaiagadgets.chg_empty": "คลิกขวาด้วยฟิวชันคอร์หรือแบตเตอรี่โดรน",
+ "msg.zaiagadgets.chg_status": "กำลังชาร์จ: %s%% | บัฟเฟอร์ %s FE",
+ "msg.zaiagadgets.drone_need": "ต้องมีปืน TACZ แบตที่มีไฟ และกระสุน",
+ "msg.zaiagadgets.drone_recall": "โดรนกำลังกลับ",
+ "gui.zaiagadgets.deploy": "ปล่อยโดรน",
+ "gui.zaiagadgets.slots": "ปืน  แบต  กระสุน",
+ "gui.zaiagadgets.mode.attackers": "เป้าหมาย: ตัวที่โจมตีเรา",
+ "gui.zaiagadgets.mode.hostile": "เป้าหมาย: ม็อบศัตรูทั้งหมด",
+ "gui.zaiagadgets.mode.all": "เป้าหมาย: ศัตรู+สัตว์"
 }
