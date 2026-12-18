@@ -130,8 +130,7 @@ public class RecipeScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("GIVE"), b -> { if (sel != null) give(sel, amt); }).bounds(rx + 124, 21, 40, 16).build());
             giveBtn = addRenderableWidget(Button.builder(giveText(), b -> { giveMode = !giveMode; b.setMessage(giveText()); }).bounds(rx + 168, 21, 120, 16).build());
         }
-        setInitialFocus(box);
-        box.setFocused(true);
+        box.setFocused(false);
         refilter();
     }
 
@@ -177,7 +176,7 @@ public class RecipeScreen extends Screen {
         renderBackground(g);
         Ui.panel(g, 4, 4, width - 8, height - 8);
         g.drawString(font, "RECIPES  (" + view.size() + " items)", 10, 9, Ui.G, false);
-        String hint = "Click = recipes | right click / BACK = previous" + (cheats() ? " | middle click / GIVE = give x" + amt : "") + " | hover + R = recipes, U = uses" + " | Esc = close";
+        String hint = "Click = recipes | right click / BACK = previous" + (cheats() ? " | middle click / GIVE = give x" + amt : "") + " | hover + R = recipes, U = uses | click box or / to search" + " | Esc = close";
         g.drawString(font, hint, width - 12 - font.width(hint), 9, Ui.DIM, false);
         hover = ItemStack.EMPTY;
         if (cheats() && sel != null) g.drawString(font, "x" + Math.min(amt, sel.getMaxStackSize()) + " " + stackOf(sel).getHoverName().getString(), rx + 292, 25, Ui.G, false);
@@ -280,8 +279,8 @@ public class RecipeScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         boolean hit = super.mouseClicked(mx, my, button);
-        setFocused(box);
-        box.setFocused(true); // the search box always keeps the keyboard
+        if (box.isMouseOver(mx, my)) setFocused(box);
+        else { box.setFocused(false); setFocused(null); }
         if (hit) return true;
         if (button == 1) {
             if (giveMode && !hover.isEmpty()) { select(hover.getItem(), true); return true; }
@@ -317,13 +316,15 @@ public class RecipeScreen extends Screen {
 
     @Override
     public boolean charTyped(char c, int mod) {
-        if (!hover.isEmpty() && (c == 'r' || c == 'R' || c == 'u' || c == 'U')) return true;
+        if (!box.isFocused()) return true; // letters only go to the search box after you click it
         return super.charTyped(c, mod);
     }
 
     @Override
     public boolean keyPressed(int key, int sc, int mod) {
-        if (!hover.isEmpty() && (key == 82 || key == 85)) { // R / U over an item, like JEI
+        if (box.isFocused() && (key == 256 || key == 257 || key == 335)) { box.setFocused(false); setFocused(null); return true; } // Esc / Enter leave the box
+        if (!box.isFocused() && (key == 47 || (key == 70 && hasControlDown()))) { setFocused(box); box.setFocused(true); return true; } // / or Ctrl+F
+        if (!box.isFocused() && !hover.isEmpty() && (key == 82 || key == 85)) { // R / U over an item, like JEI
             select(hover.getItem(), true);
             uses = key == 85 ? used.containsKey(sel) : made.containsKey(sel) || !used.containsKey(sel);
             return true;
