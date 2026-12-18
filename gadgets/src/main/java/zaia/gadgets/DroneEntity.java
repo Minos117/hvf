@@ -91,7 +91,7 @@ public class DroneEntity extends Entity {
     @Override
     public InteractionResult interact(Player p, InteractionHand h) {
         if (level().isClientSide) return InteractionResult.SUCCESS;
-        if (p.getUUID().equals(owner) && p.isShiftKeyDown()) { returning = true; p.displayClientMessage(Component.translatable("msg.zaiagadgets.drone_recall"), true); }
+        if (p.getUUID().equals(owner)) { returning = true; p.displayClientMessage(Component.translatable("msg.zaiagadgets.drone_recall"), true); }
         return InteractionResult.CONSUME;
     }
 
@@ -184,7 +184,7 @@ public class DroneEntity extends Entity {
         int cost = GConfig.SHOT_COST.get();
         if (Charge.get(battery()) < cost) { returning = true; return; }
         Charge.extract(battery(), cost, false);
-        if (tickCount % GConfig.AMMO_PER_ITEM.get() == 0) inv[slot].shrink(1);
+        if (!infinite(inv[slot]) && tickCount % GConfig.AMMO_PER_ITEM.get() == 0) inv[slot].shrink(1);
         cooldown = Math.max(1, Math.round(1200f / Math.max(1, TaczLink.rpm(inv[0]))));
         Vec3 from = position().add(0, -0.1, 0), to = target.getEyePosition();
         Vec3 dir = to.subtract(from);
@@ -193,6 +193,12 @@ public class DroneEntity extends Entity {
         target.invulnerableTime = 0;
         DamageSource src = op != null ? sl.damageSources().playerAttack(op) : sl.damageSources().generic();
         target.hurt(src, TaczLink.damage(inv[0]));
+    }
+
+    /** TACZ creative ammo boxes never run out */
+    private static boolean infinite(ItemStack s) {
+        var k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem());
+        return k != null && k.getPath().contains("creative") && k.getPath().contains("ammo");
     }
 
     private void land(ServerLevel sl, Player op) {
