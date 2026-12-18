@@ -71,6 +71,7 @@ final class Storage {
     private void add(ServerLevel level, BlockEntity be, Set<BlockPos> done) {
         BlockState s = be.getBlockState();
         BlockPos p = be.getBlockPos();
+        if (be instanceof VaultBE vb) { if (vb.origin()) chests.add(vb.vault); return; }
         if (be instanceof ChestBlockEntity && s.getBlock() instanceof ChestBlock cb) {
             Container ct = ChestBlock.getContainer(cb, s, level, p, true);
             if (ct != null) {

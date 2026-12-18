@@ -17,5 +17,10 @@ final class ClientHooks {
         if (Minecraft.getInstance().screen instanceof BenchScreen s) s.setDetail(d);
     }
 
+    static void vsync(Net.VSync m) {
+        var p = Minecraft.getInstance().player;
+        if (p != null && p.containerMenu instanceof VaultMenu vm) vm.apply(m.keys(), m.counts());
+    }
+
     private ClientHooks() { }
 }

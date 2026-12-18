@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="specialvats"
-version="0.14.5"
+version="0.15.0"
 displayName="SpecialVats"
 description='''Fallout-style SPECIAL stats, perks and VATS targeting (WIP). Phase 1: SPECIAL setup screen.'''
 [[dependencies.specialvats]]
@@ -40,7 +40,7 @@ side="BOTH"
 
 [[mods]]
 modId="zaiabench"
-version="1.2.0"
+version="1.3.0"
 displayName="ZAIA Workbench"
 credits="Workbench model: 'Stylized Weapons Workbench' (Fallout 4 style), rebuilt from cubes with vanilla textures."
 description='''A 2x2x1 workbench that crafts straight from every chest within 10 blocks, including all the intermediate steps. Also powers the CRAFT page of the Pip-Boy. Ships inside the SpecialVats jar.'''

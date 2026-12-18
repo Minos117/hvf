@@ -14,5 +14,7 @@
  "msg.zaiabench.done": "คราฟ %s x%s แล้ว",
  "msg.zaiabench.fail": "คราฟไม่สำเร็จ (วัตถุดิบเปลี่ยนไป)",
  "gui.zaiabench.all": "แสดงทุกสูตร",
- "gui.zaiabench.only": "เฉพาะที่คราฟได้"
+ "gui.zaiabench.only": "เฉพาะที่คราฟได้",
+ "block.zaiabench.vault": "หีบ ZAIA Vault",
+ "gui.zaiabench.vault.count": "จำนวน: %s"
 }

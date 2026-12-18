@@ -14,5 +14,7 @@
  "msg.zaiabench.done": "Crafted %s x%s",
  "msg.zaiabench.fail": "Could not craft (materials changed)",
  "gui.zaiabench.all": "SHOW ALL RECIPES",
- "gui.zaiabench.only": "CRAFTABLE ONLY"
+ "gui.zaiabench.only": "CRAFTABLE ONLY",
+ "block.zaiabench.vault": "ZAIA Vault",
+ "gui.zaiabench.vault.count": "Count: %s"
 }

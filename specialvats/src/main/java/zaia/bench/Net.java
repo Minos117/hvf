@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkDirection;
@@ -53,9 +54,26 @@ public final class Net {
         CH.registerMessage(4, PipOpen.class, (m, b) -> { }, b -> new PipOpen(),
             (m, c) -> { c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null) Service.open(p, p.blockPosition()); }); c.get().setPacketHandled(true); },
             Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(5, VClick.class, (m, b) -> { b.writeVarInt(m.slot()); b.writeVarInt(m.button()); b.writeBoolean(m.shift()); },
+            b -> new VClick(b.readVarInt(), b.readVarInt(), b.readBoolean()),
+            (m, c) -> { c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null && p.containerMenu instanceof VaultMenu vm) vm.vclick(p, m.slot(), m.button(), m.shift()); }); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(6, VSync.class, (m, b) -> { for (int i = 0; i < Vault.SLOTS; i++) { b.writeItem(m.keys()[i]); b.writeVarInt(m.counts()[i]); } },
+            b -> { ItemStack[] k = new ItemStack[Vault.SLOTS]; int[] c = new int[Vault.SLOTS]; for (int i = 0; i < Vault.SLOTS; i++) { k[i] = b.readItem(); c[i] = b.readVarInt(); } return new VSync(k, c); },
+            (m, c) -> { c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.vsync(m))); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public record PipOpen() { }
+    public record VClick(int slot, int button, boolean shift) { }
+    public record VSync(ItemStack[] keys, int[] counts) { }
+
+    static VSync sync(Vault v) {
+        ItemStack[] k = new ItemStack[Vault.SLOTS];
+        int[] c = new int[Vault.SLOTS];
+        for (int i = 0; i < Vault.SLOTS; i++) { k[i] = v.keys[i]; c[i] = v.cnt[i]; }
+        return new VSync(k, c);
+    }
 
     public static void toClient(ServerPlayer p, Object msg) { CH.send(PacketDistributor.PLAYER.with(() -> p), msg); }
 

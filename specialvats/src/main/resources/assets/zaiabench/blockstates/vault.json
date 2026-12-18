@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "facing=north,part=0": {
+   "model": "zaiabench:block/vault"
+  },
+  "facing=north,part=1": {
+   "model": "zaiabench:block/vault"
+  },
+  "facing=south,part=0": {
+   "model": "zaiabench:block/vault"
+  },
+  "facing=south,part=1": {
+   "model": "zaiabench:block/vault"
+  },
+  "facing=east,part=0": {
+   "model": "zaiabench:block/vault"
+  },
+  "facing=east,part=1": {
+   "model": "zaiabench:block/vault"
+  },
+  "facing=west,part=0": {
+   "model": "zaiabench:block/vault"
+  },
+  "facing=west,part=1": {
+   "model": "zaiabench:block/vault"
+  }
+ }
+}
