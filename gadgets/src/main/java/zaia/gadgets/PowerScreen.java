@@ -24,7 +24,7 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         super.renderLabels(g, mx, my);
 String fe = "FE " + menu.data.get(0);
-        g.drawString(font, fe, imageWidth - 8 - font.width(fe), 6, 0x404040, false);
+        g.drawString(font, fe, 8, 58, 0x404040, false);
         if (menu.slots() == 1) {
             Gui.label(g, font, Component.translatable("gui.zaiagadgets.p.core"), 80, 25);
             Gui.label(g, font, Component.literal(menu.data.get(1) + "%"), 80, 56);

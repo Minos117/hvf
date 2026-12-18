@@ -16,7 +16,8 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = "pipboy", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ClientEvents {
     // ---- Fallout 4 key layout: read from the raw keyboard each tick, nothing is written to options.txt (remove the mod and the keys are the old ones) ----
-    private static boolean eWas, tabWas, hWas, rWas, jWas;
+    private static boolean eWas, tabWas, hWas, rWas, jWas, zWas;
+    private static int holsterFrom = -1;
 
     /** a key pressed inside a Pip-Boy screen must not also trigger the in-game action once the screen has closed */
     static void openPip() {
@@ -50,7 +51,7 @@ public final class ClientEvents {
         long w = mc.getWindow().getWindow();
         boolean e = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 69), tab = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 258), h = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 72);
         var o = mc.options;
-        if (mc.screen != null) { jWas = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 74); eWas = e; tabWas = tab; hWas = h; rWas = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 82); return; }
+        if (mc.screen != null) { zWas = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 90); jWas = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 74); eWas = e; tabWas = tab; hWas = h; rWas = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 82); return; }
         Peek.tick(mc);
         boolean r = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 82);
         if (Peek.pos != null) {
@@ -61,6 +62,14 @@ public final class ClientEvents {
         boolean j = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 74);
         if (j && !jWas) mc.setScreen(new RecipeScreen()); // J = recipe browser (works in every game mode)
         jWas = j;
+        boolean z = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 90);
+        if (z && !zWas && mc.player != null) { // Z = put the weapon away (empty hotbar slot), Z again = take it back
+            var inv = mc.player.getInventory();
+            if (!inv.getSelected().isEmpty()) {
+                for (int i = 0; i < 9; i++) if (inv.getItem(i).isEmpty()) { holsterFrom = inv.selected; inv.selected = i; break; }
+            } else if (holsterFrom >= 0 && holsterFrom < 9) { inv.selected = holsterFrom; holsterFrom = -1; }
+        }
+        zWas = z;
         // Tab = Pip-Boy (the old E and the player list are switched off)
         if (o.keyInventory.isDefault()) {
             while (o.keyInventory.consumeClick()) { }
