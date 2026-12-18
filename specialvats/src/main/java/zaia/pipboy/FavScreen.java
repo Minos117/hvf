@@ -5,7 +5,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-/** Quick menu (F): 3 favourites on each side of the centre. W/A/S/D or arrows pick a side (press again to go to the next of its 3), 1-3 pick within the side, Space/Enter/click use it. */
+/** Quick menu (F): plus-shaped, 3 favourites on each arm. Number keys 1-9, 0, -, = use slot 1-12 at once; W/A/S/D or arrows move, Space/Enter/click use it. */
 public class FavScreen extends Screen {
     private final ItemStack assign;       // set when opened from the inventory to choose where an item goes
     private final Screen back;
@@ -22,15 +22,23 @@ public class FavScreen extends Screen {
 
     private static final int B = 28, GAP = 4;
 
-    /** top-left corner of box i */
+    /** plus-shaped layout: 4 arms (top, right, bottom, left) of 3 boxes each, box 0 of an arm next to the centre. Returns the top-left corner of box i. */
     private int[] pos(int i) {
-        int g = i / 3, k = i % 3, cx = width / 2, cy = height / 2, step = B + GAP, off = B + B / 2 + 8;
+        int g = i / 3, k = i % 3, cx = width / 2, cy = height / 2, d = B / 2 + 4 + k * (B + GAP);
         return switch (g) {
-            case 0 -> new int[]{cx + (k - 1) * step - B / 2, cy - off - B};
-            case 1 -> new int[]{cx + off, cy + (k - 1) * step - B / 2};
-            case 2 -> new int[]{cx + (k - 1) * step - B / 2, cy + off};
-            default -> new int[]{cx - off - B, cy + (k - 1) * step - B / 2};
+            case 0 -> new int[]{cx - B / 2, cy - d - B};
+            case 1 -> new int[]{cx + d, cy - B / 2};
+            case 2 -> new int[]{cx - B / 2, cy + d};
+            default -> new int[]{cx - d - B, cy - B / 2};
         };
+    }
+
+    /** hotkey label of slot i: 1-9, 0, -, = */
+    private static String label(int i) { return i < 9 ? String.valueOf(i + 1) : i == 9 ? "0" : i == 10 ? "-" : "="; }
+
+    private static int slotOfKey(int key) {
+        if (key >= 49 && key <= 57) return key - 49;
+        return switch (key) { case 48 -> 9; case 45 -> 10; case 61 -> 11; default -> -1; };
     }
 
     private void side(int g) {
@@ -51,11 +59,14 @@ public class FavScreen extends Screen {
             case 262, 68 -> side(1);
             case 264, 83 -> side(2);
             case 263, 65 -> side(3);
-            case 49, 50, 51 -> sel = sel / 3 * 3 + (key - 49);
             case 257, 335, 32 -> pick();
             case 88, 261 -> { if (assign.isEmpty()) Fav.clear(sel); }
             case 70, 258 -> onClose();
-            default -> { return super.keyPressed(key, scan, mods); }
+            default -> {
+                int n = slotOfKey(key);
+                if (n < 0) return super.keyPressed(key, scan, mods);
+                sel = n; pick();
+            }
         }
         return true;
     }
@@ -98,12 +109,17 @@ public class FavScreen extends Screen {
                 g.pose().popPose();
                 if (!have) g.fill(p[0] + 1, p[1] + 1, p[0] + B - 1, p[1] + B - 1, 0xAA000000);
                 else if (s.isStackable()) g.drawString(font, String.valueOf(Fav.count(inv, s)), p[0] + B - 2 - font.width(String.valueOf(Fav.count(inv, s))), p[1] + B - 9, on ? 0xFF050D06 : 0xFF3CF06A, false);
-            } else g.drawCenteredString(font, String.valueOf(i % 3 + 1), p[0] + B / 2, p[1] + B / 2 - 4, on ? 0xFF050D06 : 0xFF1F9A40);
+            } else g.drawCenteredString(font, label(i), p[0] + B / 2, p[1] + B / 2 - 4, on ? 0xFF050D06 : 0xFF1F9A40);
+        }
+        for (int i = 0; i < 12; i++) {
+            if (Fav.SLOT[i].isEmpty()) continue;
+            int[] p = pos(i);
+            g.drawString(font, label(i), p[0] + 2, p[1] + 2, i == sel ? 0xFF050D06 : 0xFF1F9A40, false);
         }
         ItemStack s = Fav.SLOT[sel];
         String head = !assign.isEmpty() ? "Put " + assign.getHoverName().getString() + " here" : s.isEmpty() ? "Empty" : s.getHoverName().getString() + (Fav.find(inv, s) < 0 ? " (not in inventory)" : "");
-        g.drawCenteredString(font, head, width / 2, height / 2 - 4, 0xFF3CF06A);
-        String hint = !assign.isEmpty() ? "W/A/S/D side   1-3 slot   Space/click put here   Esc cancel" : "W/A/S/D side   1-3 slot   Space/click use   X clear   F/Esc close";
+        g.drawCenteredString(font, head, width / 2, height / 2 + B / 2 + 4 + 2 * (B + GAP) + B + 8, 0xFF3CF06A);
+        String hint = !assign.isEmpty() ? "1-9 0 - =  put in slot   click put here   Esc cancel" : "1-9 0 - =  use slot   W/A/S/D move   Space/click use   X clear   F/Esc close";
         g.drawCenteredString(font, hint, width / 2, height - 24, 0xFF1F9A40);
     }
 }
