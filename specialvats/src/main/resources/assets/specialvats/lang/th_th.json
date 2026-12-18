@@ -115,5 +115,7 @@
  "specialvats.perk.quick_hands": "Quick Hands (มือไว)",
  "specialvats.perk.quick_hands.desc": "โจมตีเร็วขึ้น 5% ต่อแรงค์",
  "specialvats.perk.hearty_meal": "Hearty Meal (อิ่มอร่อย)",
- "specialvats.perk.hearty_meal.desc": "กินอาหารแล้วฟื้นเลือดเพิ่ม +1 ต่อแรงค์"
+ "specialvats.perk.hearty_meal.desc": "กินอาหารแล้วฟื้นเลือดเพิ่ม +1 ต่อแรงค์",
+ "specialvats.perk.strong_back": "Strong Back (หลังแข็งแรง)",
+ "specialvats.perk.strong_back.desc": "น้ำหนักที่แบกได้ +30 ต่อแรงค์"
 }

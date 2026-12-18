@@ -115,5 +115,7 @@
  "specialvats.perk.quick_hands": "Quick Hands",
  "specialvats.perk.quick_hands.desc": "+5% attack speed per rank",
  "specialvats.perk.hearty_meal": "Hearty Meal",
- "specialvats.perk.hearty_meal.desc": "Eating food also heals +1 health per rank"
+ "specialvats.perk.hearty_meal.desc": "Eating food also heals +1 health per rank",
+ "specialvats.perk.strong_back": "Strong Back",
+ "specialvats.perk.strong_back.desc": "+30 carry weight per rank"
 }

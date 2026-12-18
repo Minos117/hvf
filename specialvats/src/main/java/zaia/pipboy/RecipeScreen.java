@@ -1,0 +1,247 @@
+package zaia.pipboy;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Full-screen recipe browser: every recipe of every mod (read straight from the recipe manager), search, recipes / uses of an item. Replaces the JEI screen. */
+public class RecipeScreen extends Screen {
+    private static RecipeManager cacheKey;
+    private static Map<Item, List<Recipe<?>>> made = new HashMap<>(), used = new HashMap<>();
+    private static List<Item> all = List.of();
+
+    private EditBox box;
+    private List<Item> view = List.of();
+    private int listScroll, recScroll, cols, rows, lx, ly, lw, rx, ry, rw, rh;
+    private Item sel;
+    private boolean uses;
+    private int tab1x, tab2x;
+    private final Deque<Item> back = new ArrayDeque<>();
+    private ItemStack hover = ItemStack.EMPTY;
+
+    public RecipeScreen() { super(Component.literal("RECIPES")); }
+
+    private static void index() {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        RecipeManager rm = mc.level.getRecipeManager();
+        if (rm == cacheKey) return;
+        cacheKey = rm;
+        made = new HashMap<>(); used = new HashMap<>();
+        Set<Item> items = new LinkedHashSet<>();
+        for (Recipe<?> r : rm.getRecipes()) {
+            try {
+                ItemStack res = r.getResultItem(mc.level.registryAccess());
+                if (res.isEmpty()) continue;
+                made.computeIfAbsent(res.getItem(), k -> new ArrayList<>()).add(r);
+                items.add(res.getItem());
+                Set<Item> seen = new LinkedHashSet<>();
+                for (Ingredient ing : r.getIngredients()) for (ItemStack s : ing.getItems()) if (!s.isEmpty() && seen.add(s.getItem())) used.computeIfAbsent(s.getItem(), k -> new ArrayList<>()).add(r);
+                items.addAll(seen);
+            } catch (Throwable ignored) { }
+        }
+        List<Item> l = new ArrayList<>(items);
+        l.sort(Comparator.comparing(i -> String.valueOf(ForgeRegistries.ITEMS.getKey(i))));
+        all = l;
+    }
+
+    @Override
+    protected void init() {
+        index();
+        int m = 8;
+        lx = m; ly = 40; lw = Math.max(150, width * 38 / 100);
+        rx = lx + lw + 8; ry = 40; rw = width - rx - m; rh = height - ry - m;
+        cols = Math.max(1, (lw - 6) / 18);
+        rows = Math.max(1, (height - ly - m - 4) / 18);
+        box = new EditBox(font, lx + 2, 22, lw - 4, 14, Component.literal("search"));
+        box.setHint(Component.literal("Search item / mod..."));
+        box.setResponder(s -> { listScroll = 0; refilter(); });
+        addRenderableWidget(box);
+        setInitialFocus(box);
+        refilter();
+    }
+
+    private void refilter() {
+        String q = box == null ? "" : box.getValue().toLowerCase().trim();
+        List<Item> v = new ArrayList<>();
+        for (Item i : all) {
+            if (!q.isEmpty()) {
+                ResourceLocation k = ForgeRegistries.ITEMS.getKey(i);
+                String id = k == null ? "" : k.toString();
+                if (!id.contains(q) && !i.getDefaultInstance().getHoverName().getString().toLowerCase().contains(q)) continue;
+            }
+            v.add(i);
+        }
+        view = v;
+    }
+
+    private void select(Item i, boolean pushBack) {
+        if (i == null || i == sel) return;
+        if (pushBack && sel != null) back.push(sel);
+        sel = i;
+        recScroll = 0;
+        uses = !made.containsKey(i) && used.containsKey(i);
+    }
+
+    private List<Recipe<?>> recipes() {
+        if (sel == null) return List.of();
+        return (uses ? used : made).getOrDefault(sel, List.of());
+    }
+
+    @Override public boolean isPauseScreen() { return false; }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float pt) {
+        renderBackground(g);
+        Ui.panel(g, 4, 4, width - 8, height - 8);
+        g.drawString(font, "RECIPES  (" + view.size() + " items)", 10, 9, Ui.G, false);
+        String hint = "Click item = recipes | right click / BACK = previous | Esc = close";
+        g.drawString(font, hint, width - 12 - font.width(hint), 9, Ui.DIM, false);
+        hover = ItemStack.EMPTY;
+        // item list
+        g.renderOutline(lx - 1, ly - 1, lw + 2, rows * 18 + 6, Ui.LINE);
+        int start = listScroll * cols;
+        for (int r = 0; r < rows; r++) for (int c = 0; c < cols; c++) {
+            int idx = start + r * cols + c;
+            if (idx >= view.size()) break;
+            Item it = view.get(idx);
+            int x = lx + 2 + c * 18, y = ly + 2 + r * 18;
+            if (it == sel) g.fill(x - 1, y - 1, x + 17, y + 17, 0x803CF06A);
+            ItemStack st = it.getDefaultInstance();
+            g.renderItem(st, x, y);
+            if (mx >= x && mx < x + 18 && my >= y && my < y + 18) { hover = st; g.fill(x, y, x + 16, y + 16, 0x40FFFFFF); }
+        }
+        // right: header + recipes
+        if (sel == null) {
+            g.drawString(font, "Pick an item on the left.", rx + 4, ry + 4, Ui.DIM, false);
+            g.drawString(font, "Every recipe in the pack is listed: crafting, smelting,", rx + 4, ry + 20, Ui.DIM, false);
+            g.drawString(font, "machines of other mods, anything in the recipe manager.", rx + 4, ry + 32, Ui.DIM, false);
+        } else {
+            ItemStack ss = sel.getDefaultInstance();
+            g.renderItem(ss, rx + 2, ry);
+            g.drawString(font, font.plainSubstrByWidth(ss.getHoverName().getString(), rw - 150), rx + 22, ry + 4, Ui.G, false);
+            String t1 = "RECIPES (" + made.getOrDefault(sel, List.of()).size() + ")", t2 = "USES (" + used.getOrDefault(sel, List.of()).size() + ")";
+            int w2 = font.width(t2) + 10, w1 = font.width(t1) + 10;
+            tab2x = rx + rw - w2 - 2;
+            tab1x = tab2x - w1 - 6;
+            Ui.tab(g, font, t1, tab1x, ry + 4, !uses);
+            Ui.tab(g, font, t2, tab2x, ry + 4, uses);
+            Ui.line(g, rx, ry + 18, rx + rw);
+            List<Recipe<?>> rs = recipes();
+            int y = ry + 22 - recScroll;
+            long t = System.currentTimeMillis() / 1000;
+            g.enableScissor(rx, ry + 20, rx + rw, ry + rh);
+            for (Recipe<?> r : rs) {
+                int h = card(g, r, rx, y, mx, my, t);
+                y += h + 6;
+            }
+            g.disableScissor();
+            if (rs.isEmpty()) g.drawString(font, uses ? "Not used in any recipe." : "No recipe makes this.", rx + 4, ry + 26, Ui.DIM, false);
+        }
+        super.render(g, mx, my, pt);
+        if (!hover.isEmpty()) g.renderTooltip(font, hover, mx, my);
+    }
+
+    private int totalHeight() {
+        int y = 0;
+        for (Recipe<?> r : recipes()) y += cardH(r) + 6;
+        return y;
+    }
+
+    private static int[] dims(Recipe<?> r) {
+        int n = r.getIngredients().size();
+        if (r instanceof ShapedRecipe s) return new int[]{s.getWidth(), s.getHeight()};
+        int c = Math.min(Math.max(n, 1), 4);
+        return new int[]{c, Math.max(1, (n + c - 1) / c)};
+    }
+
+    private static int cardH(Recipe<?> r) { return Math.max(1, dims(r)[1]) * 18 + 14; }
+
+    private int card(GuiGraphics g, Recipe<?> r, int x, int y, int mx, int my, long t) {
+        int h = cardH(r);
+        if (y + h < ry + 20 || y > ry + rh) return h;
+        g.renderOutline(x, y, Math.min(rw - 4, 320), h, Ui.LINE);
+        ResourceLocation type = ForgeRegistries.RECIPE_TYPES.getKey(r.getType());
+        String name = type == null ? "?" : (type.getNamespace().equals("minecraft") ? type.getPath() : type.getNamespace() + ": " + type.getPath());
+        g.drawString(font, name.replace('_', ' ').toUpperCase(), x + 4, y + 3, Ui.DIM, false);
+        int[] d = dims(r);
+        var ings = r.getIngredients();
+        for (int i = 0; i < ings.size(); i++) {
+            Ingredient ing = ings.get(i);
+            int cx = x + 4 + (i % d[0]) * 18, cy = y + 13 + (i / d[0]) * 18;
+            g.fill(cx, cy, cx + 17, cy + 17, 0x40103018);
+            ItemStack[] opts = ing.getItems();
+            if (opts.length == 0) continue;
+            ItemStack s = opts[(int) (t % opts.length)];
+            g.renderItem(s, cx + 1, cy + 1);
+            if (opts.length > 1) g.drawString(font, "*", cx + 11, cy + 9, Ui.G, false);
+            if (mx >= cx && mx < cx + 17 && my >= cy && my < cy + 17 && my > ry + 20) hover = s;
+        }
+        int ax = x + 4 + d[0] * 18 + 10;
+        int ay = y + 13 + (d[1] * 18) / 2 - 4;
+        g.drawString(font, "->", ax, ay, Ui.G, false);
+        ItemStack res = r.getResultItem(minecraft.level.registryAccess());
+        int rxp = ax + 20, ryp = y + 13 + (d[1] * 18) / 2 - 9;
+        g.fill(rxp, ryp, rxp + 18, ryp + 18, 0x6040A050);
+        g.renderItem(res, rxp + 1, ryp + 1);
+        g.renderItemDecorations(font, res, rxp + 1, ryp + 1);
+        if (mx >= rxp && mx < rxp + 18 && my >= ryp && my < ryp + 18 && my > ry + 20) hover = res;
+        return h;
+    }
+
+    private ItemStack at(double mx, double my) {
+        // same hit test as render, for clicks
+        return hover;
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (super.mouseClicked(mx, my, button)) return true;
+        if (button == 1) { goBack(); return true; }
+        // tabs
+        if (sel != null && my >= ry && my < ry + 16 && mx >= tab1x) {
+            uses = mx >= tab2x;
+            recScroll = 0;
+            return true;
+        }
+        if (!hover.isEmpty()) { select(hover.getItem(), true); return true; }
+        return false;
+    }
+
+    private void goBack() { if (!back.isEmpty()) { sel = back.pop(); recScroll = 0; uses = !made.containsKey(sel) && used.containsKey(sel); } }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double d) {
+        if (mx < lx + lw + 4) {
+            int maxRow = Math.max(0, (view.size() + cols - 1) / cols - rows);
+            listScroll = Math.max(0, Math.min(maxRow, listScroll - (int) Math.signum(d) * 2));
+        } else recScroll = Math.max(0, Math.min(Math.max(0, totalHeight() - (rh - 24)), recScroll - (int) Math.signum(d) * 24));
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int key, int sc, int mod) {
+        if (key == 259 && !box.isFocused()) { goBack(); return true; } // BACKSPACE
+        return super.keyPressed(key, sc, mod);
+    }
+}

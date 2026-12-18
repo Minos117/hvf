@@ -89,6 +89,17 @@ public final class Weights {
         } catch (Throwable t) { return 5; }
     }
 
-    /** carry capacity: 200 + 10 per point of Strength (Strength 5 without the SPECIAL mod) */
-    public static double capacity(Player p) { return 200 + 10 * strength(p); }
+    /** ranks of the Strong Back perk (+30 carry weight each); 0 without the SPECIAL mod or before the stats are locked */
+    public static int strongBack(Player p) {
+        try {
+            Class<?> c = Class.forName("zaia.vats.SpecialData");
+            Object d = c.getMethod("of", Player.class).invoke(null, p);
+            if (d == null || !(Boolean) c.getField("locked").get(d)) return 0;
+            Class<?> pc = Class.forName("zaia.vats.Perk");
+            return (Integer) c.getMethod("rank", pc).invoke(d, Enum.valueOf((Class) pc, "STRONG_BACK"));
+        } catch (Throwable t) { return 0; }
+    }
+
+    /** carry capacity: 200 + 10 per point of Strength (Strength 5 without the SPECIAL mod) + 30 per rank of Strong Back */
+    public static double capacity(Player p) { return 200 + 10 * strength(p) + 30 * strongBack(p); }
 }

@@ -151,8 +151,8 @@ public class PipInventoryScreen extends Screen {
             if (mx >= mxx && mx < mxx + font.width("MAP") + 10) { mc.setScreen(new PipMapScreen()); return true; }
             int cxx = mxx + font.width("MAP") + 18;
             if (mx >= cxx && mx < cxx + font.width("CRAFT") + 10) { zaia.bench.Bench.openPip(); return true; }
-            int sw = font.width("[JEI]") + 10;
-            if (mx >= px + pw - sw - 4 && mx < px + pw - 4) { mc.setScreen(new JeiScreen(player.getInventory())); return true; }
+            int sw = font.width("[RECIPES]") + 10;
+            if (mx >= px + pw - sw - 4 && mx < px + pw - 4) { mc.setScreen(new RecipeScreen()); return true; }
         }
         int cy = py + 24;
         if (my >= cy - 2 && my < cy + 10) {
@@ -189,7 +189,7 @@ public class PipInventoryScreen extends Screen {
         tx += Ui.tab(g, font, "INV", tx, ty, true) + 8;
         tx += Ui.tab(g, font, "MAP", tx, ty, false) + 8;
         Ui.tab(g, font, "CRAFT", tx, ty, false);
-        String sv = "[JEI]";
+        String sv = "[RECIPES]";
         g.drawString(font, sv, px + pw - font.width(sv) - 8, ty, Ui.DIM, false);
         Ui.line(g, px + 4, py + 18, px + pw - 4);
 
@@ -263,6 +263,7 @@ public class PipInventoryScreen extends Screen {
         if (dmg > 0) st.add(new String[]{"DMG", Ui.num(dmg + 1)});
         double arm = attr(s, es, Attributes.ARMOR);
         if (arm > 0) st.add(new String[]{"ARMOR", Ui.num(arm)});
+        st.addAll(GunInfo.rows(s));
         var fp = s.getFoodProperties(player);
         if (fp != null) st.add(new String[]{"FOOD", "+" + fp.getNutrition()});
         if (s.isDamageableItem()) st.add(new String[]{"DUR", (s.getMaxDamage() - s.getDamageValue()) + " / " + s.getMaxDamage()});
