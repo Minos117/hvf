@@ -21,13 +21,13 @@ public class PowerMenu extends AbstractContainerMenu {
         this.box = box;
         this.data = data;
         addDataSlots(data);
-        if (box.getContainerSize() == 1) addSlot(new Only(box, 0, 80, 20, s -> s.getItem() instanceof FusionCoreItem));
+        if (box.getContainerSize() == 1) addSlot(new Only(box, 0, 80, 36, s -> s.getItem() instanceof FusionCoreItem));
         else {
-            addSlot(new Only(box, 0, 62, 20, s -> s.getItem() instanceof FusionCoreItem));
-            addSlot(new Only(box, 1, 98, 20, s -> s.getItem() instanceof BatteryItem));
+            addSlot(new Only(box, 0, 62, 36, s -> s.getItem() instanceof FusionCoreItem));
+            addSlot(new Only(box, 1, 98, 36, s -> s.getItem() instanceof BatteryItem));
         }
-        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 51 + r * 18));
-        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 109));
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 85 + r * 18));
+        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 143));
     }
 
     public int slots() { return box.getContainerSize(); }

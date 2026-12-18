@@ -18,9 +18,12 @@
  "gui.zaiagadgets.deploy": "ปล่อยโดรน",
  "gui.zaiagadgets.slots": "ปืน  แบต  กระสุน",
  "gui.zaiagadgets.mode.attackers": "เป้าหมาย: ตัวที่โจมตีเรา",
- "gui.zaiagadgets.mode.hostile": "เป้าหมาย: ม็อบศัตรูทั้งหมด",
- "gui.zaiagadgets.mode.all": "เป้าหมาย: ศัตรู+สัตว์",
- "gui.zaiagadgets.p.core": "ฟิวชันคอร์",
+ "gui.zaiagadgets.mode.hostile": "เป้าหมาย: มอนสเตอร์",
+ "gui.zaiagadgets.mode.all": "เป้าหมาย: มอนฯ+สัตว์",
+ "gui.zaiagadgets.p.core": "คอร์",
  "gui.zaiagadgets.p.battery": "แบตเตอรี่",
- "gui.zaiagadgets.p.buffer": "บัฟเฟอร์: %s FE"
+ "gui.zaiagadgets.p.buffer": "บัฟเฟอร์: %s FE",
+ "gui.zaiagadgets.s.gun": "ปืน",
+ "gui.zaiagadgets.s.battery": "แบต",
+ "gui.zaiagadgets.s.ammo": "กระสุน"
 }

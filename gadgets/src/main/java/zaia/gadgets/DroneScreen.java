@@ -8,13 +8,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 public class DroneScreen extends AbstractContainerScreen<DroneMenu> {
-    private static final ResourceLocation BG = new ResourceLocation("textures/gui/container/hopper.png");
+    private static final ResourceLocation BG = new ResourceLocation("textures/gui/container/generic_54.png");
     private Button modeBtn;
 
     public DroneScreen(DroneMenu m, Inventory inv, Component title) {
         super(m, inv, title);
-        imageHeight = 133;
-        inventoryLabelY = imageHeight - 94;
+        imageHeight = 167;
+        inventoryLabelY = 73;
     }
 
     @Override
@@ -30,13 +30,17 @@ public class DroneScreen extends AbstractContainerScreen<DroneMenu> {
     @Override
     protected void containerTick() { super.containerTick(); if (modeBtn != null) modeBtn.setMessage(modeText()); }
 
-    @Override
-    protected void renderBg(GuiGraphics g, float pt, int mx, int my) { g.blit(BG, leftPos, topPos, 0, 0, imageWidth, imageHeight); }
+    @Override protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+        g.blit(BG, leftPos, topPos, 0, 0, imageWidth, 71);
+        g.blit(BG, leftPos, topPos + 71, 0, 126, imageWidth, 96);
+    }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         super.renderLabels(g, mx, my);
-        g.drawString(font, Component.translatable("gui.zaiagadgets.slots"), 44, 10, 0x404040, false);
+        g.drawString(font, Component.translatable("gui.zaiagadgets.s.gun"), 26, 25, 0x404040, false);
+        g.drawString(font, Component.translatable("gui.zaiagadgets.s.battery"), 62, 25, 0x404040, false);
+        g.drawString(font, Component.translatable("gui.zaiagadgets.s.ammo"), 98, 25, 0x404040, false);
     }
 
     @Override

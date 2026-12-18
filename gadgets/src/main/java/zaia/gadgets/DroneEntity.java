@@ -123,9 +123,14 @@ public class DroneEntity extends Entity {
         flyTo(goal, 0.35);
         if (target != null && target.isAlive()) {
             Vec3 d = target.getEyePosition().subtract(position());
-            setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
+            turn((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
             shoot(sl, op);
-        }
+        } else if (op != null) turn(op.getYRot());
+    }
+
+    private void turn(float want) {
+        float d = net.minecraft.util.Mth.wrapDegrees(want - getYRot());
+        setYRot(getYRot() + net.minecraft.util.Mth.clamp(d, -6f, 6f));
     }
 
     private void flyTo(Vec3 goal, double max) {
@@ -135,7 +140,6 @@ public class DroneEntity extends Entity {
         Vec3 step = d.scale(0.15);
         if (step.length() > max) step = step.normalize().scale(max);
         setPos(getX() + step.x, getY() + step.y, getZ() + step.z);
-        if (target == null && len > 0.5) setYRot((float) Math.toDegrees(Math.atan2(-step.x, step.z)));
     }
 
     private LivingEntity pickTarget(ServerLevel sl, Player op) {
@@ -148,9 +152,8 @@ public class DroneEntity extends Entity {
         if (e instanceof Player || e == op) return false;
         if (e instanceof TamableAnimal t && t.isTame()) return false;
         boolean atk = op != null && (e instanceof Mob m && m.getTarget() == op || op.getLastHurtByMob() == e);
-        if (atk) return true;
-        if (mode >= 1 && e instanceof Enemy) return true;
-        return mode >= 2 && e instanceof Animal;
+        if (atk || e instanceof Enemy) return true;
+        return mode == 1 && e instanceof Animal;
     }
 
     private boolean los(Entity e) {
