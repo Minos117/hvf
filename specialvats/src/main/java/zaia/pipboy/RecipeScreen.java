@@ -33,6 +33,9 @@ public class RecipeScreen extends Screen {
     private static List<String> mods = List.of();
     private static Map<Item, ItemStack> rep = new HashMap<>();
     private boolean giveMode;
+    private int amt = 1;
+    private final Button[] amtBtn = new Button[4];
+    private static final int[] AMTS = {1, 8, 16, 64};
     private Button giveBtn;
 
     private static ItemStack stackOf(Item i) { ItemStack r = rep.get(i); return r != null ? r.copy() : i.getDefaultInstance(); }
@@ -119,13 +122,22 @@ public class RecipeScreen extends Screen {
         box.setHint(Component.literal("Search item / mod..."));
         box.setResponder(s -> { listScroll = 0; refilter(); });
         addRenderableWidget(box);
-        if (cheats()) giveBtn = addRenderableWidget(Button.builder(giveText(), b -> { giveMode = !giveMode; b.setMessage(giveText()); }).bounds(rx, 21, 170, 16).build());
+        if (cheats()) {
+            for (int i = 0; i < 4; i++) {
+                final int a = AMTS[i], k = i;
+                amtBtn[i] = addRenderableWidget(Button.builder(amtText(a), b -> { amt = a; for (int j = 0; j < 4; j++) amtBtn[j].setMessage(amtText(AMTS[j])); }).bounds(rx + k * 30, 21, 28, 16).build());
+            }
+            addRenderableWidget(Button.builder(Component.literal("GIVE"), b -> { if (sel != null) give(sel, amt); }).bounds(rx + 124, 21, 40, 16).build());
+            giveBtn = addRenderableWidget(Button.builder(giveText(), b -> { giveMode = !giveMode; b.setMessage(giveText()); }).bounds(rx + 168, 21, 120, 16).build());
+        }
         setInitialFocus(box);
         box.setFocused(true);
         refilter();
     }
 
-    private Component giveText() { return Component.literal(giveMode ? "CLICK = GIVE ITEM (ON)" : "CLICK = SHOW RECIPE"); }
+    private Component amtText(int a) { return Component.literal(a == amt ? ">" + a + "<" : "" + a); }
+
+    private Component giveText() { return Component.literal(giveMode ? "CLICK: GIVE" : "CLICK: RECIPE"); }
 
     private Component modText() { return Component.literal("MOD: " + (modIdx < 0 ? "all" : mods.get(modIdx))); }
 
@@ -165,9 +177,10 @@ public class RecipeScreen extends Screen {
         renderBackground(g);
         Ui.panel(g, 4, 4, width - 8, height - 8);
         g.drawString(font, "RECIPES  (" + view.size() + " items)", 10, 9, Ui.G, false);
-        String hint = "Click = recipes | right click / BACK = previous" + (cheats() ? " | Shift+click = give stack | middle click = give 1" : "") + " | Esc = close";
+        String hint = "Click = recipes | right click / BACK = previous" + (cheats() ? " | middle click / GIVE = give x" + amt : "") + " | hover + R = recipes, U = uses" + " | Esc = close";
         g.drawString(font, hint, width - 12 - font.width(hint), 9, Ui.DIM, false);
         hover = ItemStack.EMPTY;
+        if (cheats() && sel != null) g.drawString(font, "x" + Math.min(amt, sel.getMaxStackSize()) + " " + stackOf(sel).getHoverName().getString(), rx + 292, 25, Ui.G, false);
         // item list
         g.renderOutline(lx - 1, ly - 1, lw + 2, rows * 18 + 6, Ui.LINE);
         int start = listScroll * cols;
@@ -282,8 +295,8 @@ public class RecipeScreen extends Screen {
             return true;
         }
         if (!hover.isEmpty()) {
-            if (button == 2) { give(hover.getItem(), 1); return true; }
-            if (giveMode && cheats()) { give(hover.getItem(), hasShiftDown() ? 64 : 1); return true; }
+            if (button == 2) { give(hover.getItem(), amt); return true; }
+            if (giveMode && cheats()) { give(hover.getItem(), hasShiftDown() ? 64 : amt); return true; }
             if (hasShiftDown() && cheats()) { give(hover.getItem(), 64); return true; }
             select(hover.getItem(), true);
             return true;
@@ -303,7 +316,18 @@ public class RecipeScreen extends Screen {
     }
 
     @Override
+    public boolean charTyped(char c, int mod) {
+        if (!hover.isEmpty() && (c == 'r' || c == 'R' || c == 'u' || c == 'U')) return true;
+        return super.charTyped(c, mod);
+    }
+
+    @Override
     public boolean keyPressed(int key, int sc, int mod) {
+        if (!hover.isEmpty() && (key == 82 || key == 85)) { // R / U over an item, like JEI
+            select(hover.getItem(), true);
+            uses = key == 85 ? used.containsKey(sel) : made.containsKey(sel) || !used.containsKey(sel);
+            return true;
+        }
         if (key == 259 && !box.isFocused()) { goBack(); return true; } // BACKSPACE
         return super.keyPressed(key, sc, mod);
     }
