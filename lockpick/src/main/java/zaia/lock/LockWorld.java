@@ -55,7 +55,8 @@ public final class LockWorld {
     }
 
     private static void lockChunk(ServerLevel l, ChunkAccess c) {
-        for (BlockEntity be : new ArrayList<>(c.getBlockEntities().values())) {
+        for (BlockPos bp : new ArrayList<>(c.getBlockEntitiesPos())) {
+            BlockEntity be = c.getBlockEntity(bp);
             if (!(be instanceof RandomizableContainerBlockEntity) || Locks.rolled(be) || !Locks.hasLootTable(be)) continue;
             Locks.apply(l, be.getBlockPos(), roll(l), false);
         }
