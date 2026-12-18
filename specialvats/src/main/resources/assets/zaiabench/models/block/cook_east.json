@@ -1,0 +1,1 @@
+{"loader": "forge:obj", "model": "zaiabench:models/block/cook_east.obj", "flip_v": true, "automatic_culling": false, "textures": {"particle": "zaiabench:block/cooking", "tex": "zaiabench:block/cooking"}}

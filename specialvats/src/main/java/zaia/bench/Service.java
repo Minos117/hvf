@@ -21,6 +21,11 @@ final class Service {
     /** no bench block at the origin = the Pip-Boy CRAFT page: 2x2 recipes only, materials around the player */
     static boolean pip(ServerPlayer p, BlockPos o) { return !(p.serverLevel().getBlockState(o).getBlock() instanceof BenchBlock); }
 
+    static boolean cook(ServerPlayer p, BlockPos o) { return p.serverLevel().getBlockState(o).getBlock() instanceof CookBlock; }
+    static boolean food(Item it) { return it.isEdible(); }
+    /** workbench hides food, cooking station shows only food, Pip-Boy shows all */
+    static boolean allowed(ServerPlayer p, BlockPos o, Item it) { return pip(p, o) || cook(p, o) == food(it); }
+
     static boolean valid(ServerPlayer p, BlockPos o) {
         if (pip(p, o)) return p.blockPosition().distManhattan(o) <= 4;
         if (p.distanceToSqr(Vec3.atCenterOf(o)) > 100) return false;
@@ -46,6 +51,7 @@ final class Service {
         List<ResourceLocation> out = new ArrayList<>();
         long t0 = System.nanoTime();
         for (Item it : c.idx.keySet()) {
+            if (!allowed(p, o, it)) continue;
             if (!c.reach.contains(it)) { others.add(ForgeRegistries.ITEMS.getKey(it)); continue; }
             if (Planner.test(c, it, 1)) out.add(ForgeRegistries.ITEMS.getKey(it)); else others.add(ForgeRegistries.ITEMS.getKey(it));
         }
@@ -76,7 +82,7 @@ final class Service {
     static Net.Detail detail(ServerPlayer p, BlockPos o, ResourceLocation id, int units) {
         Item it = ForgeRegistries.ITEMS.getValue(id);
         List<Net.Cnt> none = List.of();
-        if (it == null || it == Items.AIR) return new Net.Detail(id, 0, 0, none, none, none);
+        if (it == null || it == Items.AIR || !allowed(p, o, it)) return new Net.Detail(id, 0, 0, none, none, none);
         Map<Item, Integer> base = storage(p, o).count(p);
         int cap = BenchConfig.MAX_UNITS.get();
         int max = Planner.max(Planner.ctx(p.serverLevel(), base, pip(p, o)), it, cap);
@@ -96,7 +102,7 @@ final class Service {
 
     static void craft(ServerPlayer p, BlockPos o, ResourceLocation id, int units) {
         Item it = ForgeRegistries.ITEMS.getValue(id);
-        if (it == null || it == Items.AIR) return;
+        if (it == null || it == Items.AIR || !allowed(p, o, it)) return;
         Storage st = storage(p, o);
         Map<Item, Integer> base = st.count(p);
         int max = Planner.max(Planner.ctx(p.serverLevel(), base, pip(p, o)), it, BenchConfig.MAX_UNITS.get());

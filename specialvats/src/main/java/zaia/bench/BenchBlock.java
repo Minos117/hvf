@@ -86,7 +86,7 @@ public class BenchBlock extends Block {
 
     @Override
     public void playerWillDestroy(Level l, BlockPos p, BlockState s, Player pl) {
-        if (!l.isClientSide && !pl.isCreative() && s.getValue(PART) != 0) popResource(l, p, new ItemStack(Bench.ITEM.get()));
+        if (!l.isClientSide && !pl.isCreative() && s.getValue(PART) != 0) popResource(l, p, new ItemStack(asItem()));
         super.playerWillDestroy(l, p, s, pl);
     }
 

@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["CFC", "PTP", "LLL"], "key": {"C": {"item": "minecraft:copper_ingot"}, "F": {"item": "minecraft:furnace"}, "P": {"tag": "minecraft:planks"}, "T": {"item": "minecraft:crafting_table"}, "L": {"tag": "minecraft:logs"}}, "result": {"item": "zaiabench:cooking_station"}}

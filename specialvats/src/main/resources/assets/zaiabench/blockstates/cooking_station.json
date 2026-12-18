@@ -1,0 +1,52 @@
+{
+ "variants": {
+  "facing=south,part=0": {
+   "model": "zaiabench:block/cook_south"
+  },
+  "facing=south,part=1": {
+   "model": "zaiabench:block/empty"
+  },
+  "facing=south,part=2": {
+   "model": "zaiabench:block/empty"
+  },
+  "facing=south,part=3": {
+   "model": "zaiabench:block/empty"
+  },
+  "facing=west,part=0": {
+   "model": "zaiabench:block/cook_west"
+  },
+  "facing=west,part=1": {
+   "model": "zaiabench:block/empty"
+  },
+  "facing=west,part=2": {
+   "model": "zaiabench:block/empty"
+  },
+  "facing=west,part=3": {
+   "model": "zaiabench:block/empty"
+  },
+  "facing=north,part=0": {
+   "model": "zaiabench:block/cook_north"
+  },
+  "facing=north,part=1": {
+   "model": "zaiabench:block/empty"
+  },
+  "facing=north,part=2": {
+   "model": "zaiabench:block/empty"
+  },
+  "facing=north,part=3": {
+   "model": "zaiabench:block/empty"
+  },
+  "facing=east,part=0": {
+   "model": "zaiabench:block/cook_east"
+  },
+  "facing=east,part=1": {
+   "model": "zaiabench:block/empty"
+  },
+  "facing=east,part=2": {
+   "model": "zaiabench:block/empty"
+  },
+  "facing=east,part=3": {
+   "model": "zaiabench:block/empty"
+  }
+ }
+}

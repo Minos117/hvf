@@ -16,5 +16,6 @@
  "gui.zaiabench.all": "แสดงทุกสูตร",
  "gui.zaiabench.only": "เฉพาะที่คราฟได้",
  "block.zaiabench.vault": "หีบ ZAIA Vault",
- "gui.zaiabench.vault.count": "จำนวน: %s"
+ "gui.zaiabench.vault.count": "จำนวน: %s",
+ "block.zaiabench.cooking_station": "เตาครัว"
 }

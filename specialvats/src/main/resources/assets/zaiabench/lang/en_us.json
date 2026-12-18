@@ -16,5 +16,6 @@
  "gui.zaiabench.all": "SHOW ALL RECIPES",
  "gui.zaiabench.only": "CRAFTABLE ONLY",
  "block.zaiabench.vault": "ZAIA Vault",
- "gui.zaiabench.vault.count": "Count: %s"
+ "gui.zaiabench.vault.count": "Count: %s",
+ "block.zaiabench.cooking_station": "Cooking Station"
 }

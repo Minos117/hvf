@@ -25,6 +25,9 @@ public class Bench {
     public static final RegistryObject<Block> BLOCK = BLOCKS.register("workbench", BenchBlock::new);
     public static final RegistryObject<Item> ITEM = ITEMS.register("workbench", () -> new BlockItem(BLOCK.get(), new Item.Properties()));
 
+    public static final RegistryObject<Block> COOK = BLOCKS.register("cooking_station", CookBlock::new);
+    public static final RegistryObject<Item> COOK_ITEM = ITEMS.register("cooking_station", () -> new BlockItem(COOK.get(), new Item.Properties()));
+
     public static final DeferredRegister<BlockEntityType<?>> BES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ID);
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, ID);
     public static final RegistryObject<Block> VAULT = BLOCKS.register("vault", VaultBlock::new);
@@ -44,7 +47,7 @@ public class Bench {
         MENUS.register(bus);
         Net.init();
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(ITEM); e.accept(VAULT_ITEM); }
+            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(ITEM); e.accept(VAULT_ITEM); e.accept(COOK_ITEM); }
         });
     }
 }
