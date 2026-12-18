@@ -1,0 +1,15 @@
+{
+ "item.zaialock.lockpick": "Lockpick",
+ "item.zaialock.lock": "Lock",
+ "item.zaialock.master_lock": "Master Lock",
+ "lock.zaialock.l1": "Novice lock",
+ "lock.zaialock.l2": "Apprentice lock",
+ "lock.zaialock.l3": "Adept lock",
+ "lock.zaialock.l4": "Expert lock",
+ "lock.zaialock.l5": "Master lock",
+ "msg.zaialock.locked": "Locked (%s). Use a Lockpick.",
+ "msg.zaialock.locked_now": "Locked: %s",
+ "gui.zaialock.title": "Lockpicking",
+ "gui.zaialock.picks": "Lockpicks: %s",
+ "gui.zaialock.help": "Mouse = angle the pick, hold LMB / SPACE = turn, ESC = give up"
+}

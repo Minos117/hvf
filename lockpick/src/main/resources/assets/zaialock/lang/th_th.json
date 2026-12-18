@@ -1,0 +1,15 @@
+{
+ "item.zaialock.lockpick": "ที่งัดล็อก",
+ "item.zaialock.lock": "แม่กุญแจ",
+ "item.zaialock.master_lock": "แม่กุญแจชั้นเลิศ",
+ "lock.zaialock.l1": "ล็อกระดับเริ่มต้น",
+ "lock.zaialock.l2": "ล็อกระดับฝึกหัด",
+ "lock.zaialock.l3": "ล็อกระดับชำนาญ",
+ "lock.zaialock.l4": "ล็อกระดับเชี่ยวชาญ",
+ "lock.zaialock.l5": "ล็อกระดับปรมาจารย์",
+ "msg.zaialock.locked": "ล็อกอยู่ (%s) ใช้ที่งัดล็อก",
+ "msg.zaialock.locked_now": "ล็อกแล้ว: %s",
+ "gui.zaialock.title": "งัดล็อก",
+ "gui.zaialock.picks": "ที่งัดล็อก: %s",
+ "gui.zaialock.help": "เมาส์ = ปรับมุมเหล็ก กดค้างเมาส์ซ้าย/เว้นวรรค = หมุน ESC = เลิก"
+}
