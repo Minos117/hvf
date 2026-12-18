@@ -145,7 +145,7 @@ public class DroneEntity extends Entity {
     }
 
     private boolean wanted(LivingEntity e, Player op) {
-        if (e instanceof Player || e instanceof DroneEntity || e == op) return false;
+        if (e instanceof Player || e == op) return false;
         if (e instanceof TamableAnimal t && t.isTame()) return false;
         boolean atk = op != null && (e instanceof Mob m && m.getTarget() == op || op.getLastHurtByMob() == e);
         if (atk) return true;
