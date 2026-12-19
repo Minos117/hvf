@@ -51,6 +51,7 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
     }
 
     private void transfer(int slot) {
+        if (slot >= chestSlots && Fav.is(menu.slots.get(slot).getItem())) { ClientEvents.favBlocked(); return; }
         Minecraft.getInstance().gameMode.handleInventoryMouseClick(menu.containerId, slot, 0, ClickType.QUICK_MOVE, inv.player);
     }
 
@@ -58,7 +59,8 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
 
     private void takeAll() { for (int i : slots(0)) transfer(i); }
 
-    private void storeAll() { for (int i : slots(1)) if (i < chestSlots + 27) transfer(i); }
+    /** everything that is not a favourite goes into the container */
+    private void storeAll() { for (int i : slots(1)) if (i < chestSlots + 27 && !Fav.is(menu.slots.get(i).getItem())) transfer(i); }
 
     private void move(int d) {
         List<Integer> l = slots(side);

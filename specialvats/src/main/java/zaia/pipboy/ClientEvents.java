@@ -104,6 +104,26 @@ public final class ClientEvents {
         return m.getSingleplayerServer() != null && !m.getSingleplayerServer().isPublished();
     }
 
+    static void favBlocked() {
+        var mc = Minecraft.getInstance();
+        if (mc.player != null) mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("FAVORITE - cannot be stored in a container"), true);
+    }
+
+    /** vanilla chest / shulker screens: a favourite cannot be shift-clicked or dropped into the container side */
+    @SubscribeEvent
+    public static void favGuard(ScreenEvent.MouseButtonPressed.Pre e) {
+        if (!(e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) || cs instanceof PipContainerScreen) return;
+        var menu = cs.getMenu();
+        if (!(menu instanceof net.minecraft.world.inventory.ChestMenu) && !(menu instanceof net.minecraft.world.inventory.ShulkerBoxMenu)) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        var slot = cs.getSlotUnderMouse();
+        if (slot == null) return;
+        boolean mine = slot.container == mc.player.getInventory();
+        if (mine && Screen.hasShiftDown() && Fav.is(slot.getItem())) { e.setCanceled(true); favBlocked(); }
+        else if (!mine && Fav.is(menu.getCarried())) { e.setCanceled(true); favBlocked(); }
+    }
+
     /** true while the "Slots view" button opens the original screen */
     static boolean bypass;
 
