@@ -44,6 +44,7 @@ public class RecipeScreen extends Screen {
 
     private EditBox box;
     private List<Item> view = List.of();
+    private double lastMx;
     private int listScroll, recScroll, cols, rows, lx, ly, lw, rx, ry, rw, rh;
     private Item sel;
     private boolean uses;
@@ -173,6 +174,7 @@ public class RecipeScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
+        lastMx = mx;
         renderBackground(g);
         Ui.panel(g, 4, 4, width - 8, height - 8);
         g.drawString(font, "RECIPES  (" + view.size() + " items)", 10, 9, Ui.G, false);
@@ -345,6 +347,18 @@ public class RecipeScreen extends Screen {
         if (!box.isFocused() && !hover.isEmpty() && (key == 82 || key == 85)) { // R / U over an item, like JEI
             select(hover.getItem(), true);
             uses = key == 85 ? used.containsKey(sel) : made.containsKey(sel) || !used.containsKey(sel);
+            return true;
+        }
+        if (!box.isFocused() && (key == 268 || key == 266 || key == 267 || key == 269)) { // Home / PgUp / PgDn / End scroll the recipe panel (list when the mouse is over it)
+            boolean list = lastMx < lx + lw + 4;
+            int page = key == 266 ? -1 : key == 267 ? 1 : 0;
+            if (list) {
+                int maxRow = Math.max(0, (view.size() + cols - 1) / cols - rows);
+                listScroll = key == 268 ? 0 : key == 269 ? maxRow : Math.max(0, Math.min(maxRow, listScroll + page * rows));
+            } else {
+                int max = Math.max(0, totalHeight() - (rh - 24));
+                recScroll = key == 268 ? 0 : key == 269 ? max : Math.max(0, Math.min(max, recScroll + page * (rh - 40)));
+            }
             return true;
         }
         if (key == 259 && !box.isFocused()) { goBack(); return true; } // BACKSPACE

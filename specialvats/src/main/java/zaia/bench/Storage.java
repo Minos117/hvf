@@ -33,6 +33,10 @@ import java.util.Set;
 /** Item sources around the bench: chests, barrels, shulker boxes (+ configured modded storage), then the player's inventory. */
 final class Storage {
     private final List<IItemHandler> chests = new ArrayList<>();
+    private final List<BlockPos> poses = new ArrayList<>();
+
+    private void put(IItemHandler h, BlockPos p) { chests.add(h); poses.add(p); }
+    BlockPos posOf(int i) { return poses.get(i); }
 
     int sourceCount() { return chests.size(); }
 
@@ -73,17 +77,17 @@ final class Storage {
     private void add(ServerLevel level, BlockEntity be, Set<BlockPos> done) {
         BlockState s = be.getBlockState();
         BlockPos p = be.getBlockPos();
-        if (be instanceof VaultBE vb) { if (vb.origin()) chests.add(vb.vault); return; }
+        if (be instanceof VaultBE vb) { if (vb.origin()) put(vb.vault, p); return; }
         if (be instanceof ChestBlockEntity && s.getBlock() instanceof ChestBlock cb) {
             Container ct = ChestBlock.getContainer(cb, s, level, p, true);
             if (ct != null) {
                 if (s.getValue(ChestBlock.TYPE) != ChestType.SINGLE) done.add(p.relative(ChestBlock.getConnectedDirection(s)));
-                chests.add(new InvWrapper(ct));
+                put(new InvWrapper(ct), p);
             }
             return;
         }
         if (be instanceof RandomizableContainerBlockEntity rc && !(be instanceof HopperBlockEntity) && !(be instanceof DispenserBlockEntity)) {
-            chests.add(new InvWrapper(rc));
+            put(new InvWrapper(rc), p);
             return;
         }
         var key = ForgeRegistries.BLOCKS.getKey(s.getBlock());
@@ -91,7 +95,7 @@ final class Storage {
         String id = key.toString();
         for (String pat : BenchConfig.EXTRA.get()) {
             boolean hit = pat.endsWith("*") ? id.startsWith(pat.substring(0, pat.length() - 1)) : id.equals(pat);
-            if (hit) { be.getCapability(ForgeCapabilities.ITEM_HANDLER, null).ifPresent(chests::add); return; }
+            if (hit) { be.getCapability(ForgeCapabilities.ITEM_HANDLER, null).ifPresent(h -> put(h, p)); return; }
         }
     }
 

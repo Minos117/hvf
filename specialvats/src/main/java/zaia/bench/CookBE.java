@@ -25,6 +25,12 @@ public class CookBE extends BlockEntity {
     /** ghost slots: items listed here are never pulled */
     final SimpleContainer black = new SimpleContainer(9);
     int pool, poolMax, cd;
+    /** the raw item on the grill, what it turns into, ticks left / total, and which chest it came from */
+    ItemStack cur = ItemStack.EMPTY, out = ItemStack.EMPTY;
+    int prog, total;
+    long src = Long.MIN_VALUE;
+    /** client only: game time the current item started cooking */
+    long clientStart;
 
     public CookBE(BlockPos pos, BlockState state) {
         super(Bench.COOK_BE.get(), pos, state);
@@ -38,6 +44,11 @@ public class CookBE extends BlockEntity {
         t.put("Black", black.createTag());
         t.putInt("Pool", pool);
         t.putInt("PoolMax", poolMax);
+        t.put("Cur", cur.save(new CompoundTag()));
+        t.put("Out", out.save(new CompoundTag()));
+        t.putInt("Prog", prog);
+        t.putInt("Total", total);
+        t.putLong("Src", src);
     }
 
     @Override public void load(CompoundTag t) {
@@ -46,10 +57,27 @@ public class CookBE extends BlockEntity {
         black.fromTag(t.getList("Black", Tag.TAG_COMPOUND));
         pool = t.getInt("Pool");
         poolMax = t.getInt("PoolMax");
+        cur = ItemStack.of(t.getCompound("Cur"));
+        out = ItemStack.of(t.getCompound("Out"));
+        prog = t.getInt("Prog");
+        total = t.getInt("Total");
+        src = t.contains("Src") ? t.getLong("Src") : Long.MIN_VALUE;
     }
 
+    // ---- client sync (the renderer shows the item on the grill) ----
+    @Override public CompoundTag getUpdateTag() { CompoundTag t = new CompoundTag(); saveAdditional(t); return t; }
+    @Override public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() { return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this); }
+    @Override public void handleUpdateTag(CompoundTag t) { load(t); stamp(); }
+    @Override public void onDataPacket(net.minecraft.network.Connection c, net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket pkt) { super.onDataPacket(c, pkt); stamp(); }
+    private void stamp() { if (level != null) clientStart = level.getGameTime() - (total - prog); }
+    private void sync() { setChanged(); if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3); }
+
+    @Override public net.minecraft.world.phys.AABB getRenderBoundingBox() { return new net.minecraft.world.phys.AABB(worldPosition).inflate(2); }
+
     void dropContents() {
-        if (level != null) Containers.dropContents(level, worldPosition, fuel);
+        if (level == null) return;
+        Containers.dropContents(level, worldPosition, fuel);
+        if (!cur.isEmpty()) Containers.dropItemStack(level, worldPosition.getX() + .5, worldPosition.getY() + 1, worldPosition.getZ() + .5, cur);
     }
 
     private boolean blacklisted(ItemStack s) {
@@ -81,34 +109,50 @@ public class CookBE extends BlockEntity {
         return ItemStack.EMPTY;
     }
 
+    private void finish(ServerLevel sl, BlockPos p, Storage st) {
+        ItemStack rest = out.copy();
+        for (int k = 0; k < st.handlers().size() && !rest.isEmpty(); k++) {
+            if (st.posOf(k).asLong() != src) continue;
+            rest = ItemHandlerHelper.insertItem(st.handlers().get(k), rest, false);
+        }
+        for (IItemHandler h : st.handlers()) { if (rest.isEmpty()) break; rest = ItemHandlerHelper.insertItem(h, rest, false); }
+        if (!rest.isEmpty()) Containers.dropItemStack(sl, p.getX() + .5, p.getY() + 1.7, p.getZ() + .5, rest); // never lose food
+        cur = ItemStack.EMPTY; out = ItemStack.EMPTY; prog = 0; total = 0; src = Long.MIN_VALUE; cd = 1;
+        sl.playSound(null, p, SoundEvents.SMOKER_SMOKE, SoundSource.BLOCKS, 0.6f, 1f);
+        sync();
+    }
+
     static void tick(Level l, BlockPos p, BlockState s, CookBE be) {
-        if (!(l instanceof ServerLevel sl) || --be.cd > 0) return;
+        if (!(l instanceof ServerLevel sl)) return;
+        if (!be.cur.isEmpty()) { // an item is on the grill
+            if (be.prog % 8 == 0) sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, p.getX() + 1.0, p.getY() + 1.75, p.getZ() + .5, 1, .2, .02, .2, .005);
+            if (--be.prog > 0) return;
+            be.finish(sl, p, Storage.scan(sl, p, s.getValue(BenchBlock.FACING)));
+            return;
+        }
+        if (--be.cd > 0) return;
         int cost = BenchConfig.COOK_COST.get();
-        be.cd = BenchConfig.COOK_INTERVAL.get();
+        be.cd = 20;
         if (be.pool < cost && be.fuel.getItem(0).isEmpty()) { be.cd = 40; return; }
-        Direction f = s.getValue(BenchBlock.FACING);
-        Storage st = Storage.scan(sl, p, f);
-        for (IItemHandler h : st.handlers()) {
+        Storage st = Storage.scan(sl, p, s.getValue(BenchBlock.FACING));
+        for (int k = 0; k < st.handlers().size(); k++) {
+            IItemHandler h = st.handlers().get(k);
             for (int i = 0; i < h.getSlots(); i++) {
                 ItemStack raw = h.getStackInSlot(i);
                 if (raw.isEmpty() || be.blacklisted(raw)) continue;
-                ItemStack out = cooked(l, raw);
-                if (out.isEmpty()) continue;
+                ItemStack res = cooked(l, raw);
+                if (res.isEmpty()) continue;
                 // the result has to fit back into this same chest
-                if (!ItemHandlerHelper.insertItem(h, out.copy(), true).isEmpty() && raw.getCount() > 1) continue;
+                if (!ItemHandlerHelper.insertItem(h, res.copy(), true).isEmpty() && raw.getCount() > 1) continue;
                 while (be.pool < cost && be.refuel()) { }
                 if (be.pool < cost) { be.cd = 40; return; }
                 ItemStack took = h.extractItem(i, 1, false);
                 if (took.isEmpty()) continue;
                 be.pool -= cost;
-                be.setChanged();
-                ItemStack rest = h.insertItem(i, out.copy(), false);
-                if (!rest.isEmpty()) rest = ItemHandlerHelper.insertItem(h, rest, false);
-                if (!rest.isEmpty()) { // should not happen; never lose food
-                    Containers.dropItemStack(l, p.getX() + .5, p.getY() + 1.1, p.getZ() + .5, rest);
-                }
-                l.playSound(null, p, SoundEvents.SMOKER_SMOKE, SoundSource.BLOCKS, 0.6f, 1f);
-                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, p.getX() + .5, p.getY() + 1.2, p.getZ() + .5, 2, .15, .05, .15, .01);
+                be.cur = took; be.out = res; be.src = st.posOf(k).asLong();
+                be.total = be.prog = Math.max(1, BenchConfig.COOK_INTERVAL.get());
+                l.playSound(null, p, SoundEvents.SMOKER_SMOKE, SoundSource.BLOCKS, 0.8f, 1f);
+                be.sync();
                 return;
             }
         }

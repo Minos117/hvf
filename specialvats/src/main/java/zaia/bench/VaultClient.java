@@ -17,6 +17,7 @@ public final class VaultClient {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerBlockEntityRenderer(Bench.VAULT_BE.get(), VaultRenderer::new);
+        e.registerBlockEntityRenderer(Bench.COOK_BE.get(), CookRenderer::new);
     }
 
     private VaultClient() { }
