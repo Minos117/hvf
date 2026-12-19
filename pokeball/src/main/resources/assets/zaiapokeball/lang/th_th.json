@@ -1,0 +1,10 @@
+{
+ "item.zaiapokeball.pokeball": "โปเกบอล",
+ "item.zaiapokeball.pokeball_full": "โปเกบอล",
+ "itemGroup.zaiapokeball": "ZAIA Pokeball",
+ "msg.zaiapokeball.caught": "จับ %s ได้แล้ว!",
+ "msg.zaiapokeball.escaped": "%s หลุดออกมา!",
+ "msg.zaiapokeball.cant": "จับตัวนี้ไม่ได้",
+ "tip.zaiapokeball.hp": "เลือด %s / %s",
+ "tip.zaiapokeball.throw": "โยนเพื่อปล่อยมอนออกมา"
+}

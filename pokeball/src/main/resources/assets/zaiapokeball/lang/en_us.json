@@ -1,0 +1,10 @@
+{
+ "item.zaiapokeball.pokeball": "Poke Ball",
+ "item.zaiapokeball.pokeball_full": "Poke Ball",
+ "itemGroup.zaiapokeball": "ZAIA Pokeball",
+ "msg.zaiapokeball.caught": "Caught %s!",
+ "msg.zaiapokeball.escaped": "%s broke free!",
+ "msg.zaiapokeball.cant": "This can't be captured",
+ "tip.zaiapokeball.hp": "HP %s / %s",
+ "tip.zaiapokeball.throw": "Throw it to let the mob out"
+}
