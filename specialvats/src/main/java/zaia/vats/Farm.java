@@ -28,8 +28,8 @@ public final class Farm {
             int cx = p.chunkPosition().x, cz = p.chunkPosition().z;
             for (int x = cx - RADIUS; x <= cx + RADIUS; x++) for (int z = cz - RADIUS; z <= cz + RADIUS; z++) {
                 if (!done.add(((long) x << 32) ^ (z & 0xFFFFFFFFL))) continue;
-                if (!(l.getChunkSource().getChunkNow(x, z) instanceof LevelChunk c)) continue;
-                moisten(l, c);
+                LevelChunk c = l.getChunkSource().getChunkNow(x, z);
+                if (c != null) moisten(l, c);
             }
         }
     }
