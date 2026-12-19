@@ -17,7 +17,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class ClientEvents {
     // ---- Fallout 4 key layout: read from the raw keyboard each tick, nothing is written to options.txt (remove the mod and the keys are the old ones) ----
     private static boolean eWas, tabWas, hWas, rWas, jWas, zWas, cWas;
-    private static int holsterFrom = -1;
+    private static int holsterFrom = -1, holsterInv = -1;
     static void swapOff(net.minecraft.client.Minecraft mc) { if (mc.getConnection() != null) mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundPlayerActionPacket(net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND, net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.DOWN)); }
 
     /** a key pressed inside a Pip-Boy screen must not also trigger the in-game action once the screen has closed */
@@ -67,10 +67,20 @@ public final class ClientEvents {
         if (z && !zWas && mc.player != null) swapOff(mc); // Z = swap main hand <-> left hand (like vanilla F)
         zWas = z;
         boolean c = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 67);
-        if (c && !cWas && mc.player != null) { // C = bare hands (selects an empty hotbar slot), C again = take the weapon back
+        if (c && !cWas && mc.player != null) { // C = bare hands, C again = take the weapon back
             var inv = mc.player.getInventory();
             if (!inv.getSelected().isEmpty()) {
-                for (int i = 0; i < 9; i++) if (inv.getItem(i).isEmpty()) { holsterFrom = inv.selected; inv.selected = i; break; }
+                boolean done = false;
+                for (int i = 0; i < 9 && !done; i++) if (inv.getItem(i).isEmpty()) { holsterFrom = inv.selected; holsterInv = -1; inv.selected = i; done = true; }
+                if (!done && mc.gameMode != null) for (int i = 9; i < 36 && !done; i++) if (inv.getItem(i).isEmpty()) {   // hotbar full: tuck the item into the backpack
+                    holsterFrom = inv.selected; holsterInv = i;
+                    mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, i, inv.selected, net.minecraft.world.inventory.ClickType.SWAP, mc.player);
+                    done = true;
+                }
+                if (!done) mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("No empty slot for bare hands"), true);
+            } else if (holsterInv >= 0 && mc.gameMode != null) {
+                mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, holsterInv, inv.selected, net.minecraft.world.inventory.ClickType.SWAP, mc.player);
+                holsterInv = -1; holsterFrom = -1;
             } else if (holsterFrom >= 0 && holsterFrom < 9) { inv.selected = holsterFrom; holsterFrom = -1; }
         }
         cWas = c;
