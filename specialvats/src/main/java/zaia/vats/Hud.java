@@ -208,6 +208,10 @@ public final class Hud {
         var font = mc.font;
         SpecialData d = ClientHooks.data;
         fo4(g, font, mc, d, w, h);
+        if (mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {   // clock, top right
+            String ck = SleepClient.clock(mc.level.getDayTime());
+            g.drawString(font, ck, w - 8 - font.width(ck), 8, 0xFF3CF06A, true);
+        }
         if (!d.locked) return;
         float apMax = Math.max(1f, d.maxAp());
 

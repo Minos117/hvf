@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="specialvats"
-version="0.19.0"
+version="0.19.1"
 displayName="SpecialVats"
 description='''Fallout-style SPECIAL stats, perks and VATS targeting (WIP). Phase 1: SPECIAL setup screen.'''
 [[dependencies.specialvats]]

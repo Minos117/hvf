@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 public final class Net {
-    private static final String V = "3";
+    private static final String V = "4";
     public static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(new ResourceLocation("specialvats", "main"), () -> V, V::equals, V::equals);
 
     public static void init() {
@@ -29,6 +29,28 @@ public final class Net {
         CH.registerMessage(7, VatsEnd.class, VatsEnd::enc, VatsEnd::dec, VatsEnd::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CH.registerMessage(9, Rad.class, Rad::enc, Rad::dec, Rad::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CH.registerMessage(8, VatsShot.class, VatsShot::enc, VatsShot::dec, VatsShot::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(10, SleepOpen.class, SleepOpen::enc, SleepOpen::dec, SleepOpen::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(11, SleepDo.class, SleepDo::enc, SleepDo::dec, SleepDo::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    /** server -> client: open the "how many hours" screen */
+    public record SleepOpen(net.minecraft.core.BlockPos pos) {
+        static void enc(SleepOpen m, FriendlyByteBuf b) { b.writeBlockPos(m.pos); }
+        static SleepOpen dec(FriendlyByteBuf b) { return new SleepOpen(b.readBlockPos()); }
+        static void handle(SleepOpen m, Supplier<NetworkEvent.Context> c) {
+            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> SleepClient::open));
+            c.get().setPacketHandled(true);
+        }
+    }
+
+    /** client -> server: sleep this many hours */
+    public record SleepDo(int hours) {
+        static void enc(SleepDo m, FriendlyByteBuf b) { b.writeVarInt(m.hours); }
+        static SleepDo dec(FriendlyByteBuf b) { return new SleepDo(b.readVarInt()); }
+        static void handle(SleepDo m, Supplier<NetworkEvent.Context> c) {
+            c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null) Sleep.sleep(p, m.hours); });
+            c.get().setPacketHandled(true);
+        }
     }
 
     /** server -> client: whole state; open=true makes the client show the setup screen */

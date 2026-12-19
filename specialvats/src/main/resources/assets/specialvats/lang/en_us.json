@@ -117,5 +117,11 @@
  "specialvats.perk.hearty_meal": "Hearty Meal",
  "specialvats.perk.hearty_meal.desc": "Eating food also heals +1 health per rank",
  "specialvats.perk.strong_back": "Strong Back",
- "specialvats.perk.strong_back.desc": "+30 carry weight per rank"
+ "specialvats.perk.strong_back.desc": "+30 carry weight per rank",
+ "specialvats.sleep.title": "Sleep",
+ "specialvats.sleep.go": "Sleep",
+ "specialvats.sleep.now": "Now %s",
+ "specialvats.sleep.wake": "Wake up at %s",
+ "specialvats.sleep.monsters": "You can't sleep, monsters are nearby",
+ "specialvats.sleep.done": "Slept %s h - %s plants grew"
 }

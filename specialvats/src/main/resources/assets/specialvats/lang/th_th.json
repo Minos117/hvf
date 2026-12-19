@@ -117,5 +117,11 @@
  "specialvats.perk.hearty_meal": "Hearty Meal (อิ่มอร่อย)",
  "specialvats.perk.hearty_meal.desc": "กินอาหารแล้วฟื้นเลือดเพิ่ม +1 ต่อแรงค์",
  "specialvats.perk.strong_back": "Strong Back (หลังแข็งแรง)",
- "specialvats.perk.strong_back.desc": "น้ำหนักที่แบกได้ +30 ต่อแรงค์"
+ "specialvats.perk.strong_back.desc": "น้ำหนักที่แบกได้ +30 ต่อแรงค์",
+ "specialvats.sleep.title": "นอนหลับ",
+ "specialvats.sleep.go": "นอน",
+ "specialvats.sleep.now": "ตอนนี้ %s",
+ "specialvats.sleep.wake": "ตื่นตอน %s",
+ "specialvats.sleep.monsters": "นอนไม่ได้ มีมอนสเตอร์อยู่ใกล้",
+ "specialvats.sleep.done": "นอน %s ชม. พืช %s ต้นโตขึ้น"
 }
