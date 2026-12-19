@@ -62,9 +62,19 @@ public final class Net {
             b -> { ItemStack[] k = new ItemStack[Vault.SLOTS]; int[] c = new int[Vault.SLOTS]; for (int i = 0; i < Vault.SLOTS; i++) { k[i] = b.readItem(); c[i] = b.readVarInt(); } return new VSync(k, c); },
             (m, c) -> { c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.vsync(m))); c.get().setPacketHandled(true); },
             Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(7, Tab.class, (m, b) -> { b.writeBlockPos(m.origin()); b.writeBoolean(m.cook()); },
+            b -> new Tab(b.readBlockPos(), b.readBoolean()),
+            (m, c) -> { c.get().enqueueWork(() -> {
+                ServerPlayer p = c.get().getSender();
+                if (p == null || !Service.valid(p, m.origin()) || !Service.cook(p, m.origin())) return;
+                if (m.cook()) CookBlock.openMenu(p, m.origin()); else { p.closeContainer(); Service.open(p, m.origin()); }
+            }); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     public record PipOpen() { }
+    /** client -> server: switch between the cooking station's two pages (cook = auto-cook menu, else the craft page) */
+    public record Tab(BlockPos origin, boolean cook) { }
     public record VClick(int slot, int button, boolean shift) { }
     public record VSync(ItemStack[] keys, int[] counts) { }
 

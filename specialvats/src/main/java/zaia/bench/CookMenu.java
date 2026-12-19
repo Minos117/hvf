@@ -18,14 +18,18 @@ import net.minecraftforge.common.ForgeHooks;
 public class CookMenu extends AbstractContainerMenu {
     final CookBE be;
     final ContainerData data;
+    final BlockPos pos;
 
     public CookMenu(int id, Inventory inv, BlockPos pos) {
-        this(id, inv, inv.player.level().isClientSide ? null : inv.player.level().getBlockEntity(pos) instanceof CookBE c ? c : null);
+        this(id, inv, inv.player.level().isClientSide ? null : inv.player.level().getBlockEntity(pos) instanceof CookBE c ? c : null, pos);
     }
 
-    public CookMenu(int id, Inventory inv, CookBE be) {
+    public CookMenu(int id, Inventory inv, CookBE be) { this(id, inv, be, be.getBlockPos()); }
+
+    private CookMenu(int id, Inventory inv, CookBE be, BlockPos pos) {
         super(Bench.COOK_MENU.get(), id);
         this.be = be;
+        this.pos = pos;
         Container fuel = be != null ? be.fuel : new SimpleContainer(1);
         Container black = be != null ? be.black : new SimpleContainer(9);
         data = be != null ? new ContainerData() {

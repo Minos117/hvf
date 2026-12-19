@@ -21,5 +21,7 @@
  "gui.zaiabench.cook.title": "Cooking Station",
  "gui.zaiabench.cook.auto": "Auto Cooking",
  "gui.zaiabench.cook.fuel": "Fuel",
- "gui.zaiabench.cook.black": "Never take these (click a slot with an item)"
+ "gui.zaiabench.cook.black": "Never take these (click a slot with an item)",
+ "gui.zaiabench.tab.auto": "AUTO COOK >",
+ "gui.zaiabench.tab.craft": "< CRAFT"
 }

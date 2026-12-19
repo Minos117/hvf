@@ -44,10 +44,13 @@ public class CookBlock extends BenchBlock implements EntityBlock {
     public InteractionResult use(BlockState s, Level l, BlockPos p, Player pl, InteractionHand h, BlockHitResult r) {
         if (!pl.isSecondaryUseActive()) return super.use(s, l, p, pl, h, r);
         if (l.isClientSide) return InteractionResult.SUCCESS;
-        BlockPos o = origin(s, p);
-        if (l.getBlockEntity(o) instanceof CookBE be && pl instanceof ServerPlayer sp)
-            NetworkHooks.openScreen(sp, new SimpleMenuProvider((id, inv, pp) -> new CookMenu(id, inv, be), Component.translatable("gui.zaiabench.cook.auto")), b -> b.writeBlockPos(o));
+        if (pl instanceof ServerPlayer sp) openMenu(sp, origin(s, p));
         return InteractionResult.CONSUME;
+    }
+
+    static void openMenu(ServerPlayer sp, BlockPos o) {
+        if (sp.level().getBlockEntity(o) instanceof CookBE be)
+            NetworkHooks.openScreen(sp, new SimpleMenuProvider((id, inv, pp) -> new CookMenu(id, inv, be), Component.translatable("gui.zaiabench.cook.auto")), b -> b.writeBlockPos(o));
     }
 
     @Override

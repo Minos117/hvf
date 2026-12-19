@@ -12,6 +12,13 @@ public class CookScreen extends AbstractContainerScreen<CookMenu> {
         inventoryLabelY = 83;
     }
 
+    @Override
+    protected void init() {
+        super.init();
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("gui.zaiabench.tab.craft"), b -> Net.CH.sendToServer(new Net.Tab(menu.pos, false)))
+            .bounds(leftPos + imageWidth - 8 - 70, topPos + 3, 70, 14).build());
+    }
+
     private static void cell(GuiGraphics g, int x, int y) {
         g.fill(x, y, x + 18, y + 18, 0xFF373737);
         g.fill(x + 1, y + 1, x + 18, y + 18, 0xFFFFFFFF);

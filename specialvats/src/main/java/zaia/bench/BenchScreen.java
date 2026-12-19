@@ -140,6 +140,7 @@ public class BenchScreen extends Screen {
         setInitialFocus(box);
         allBtn = new PipBtn(left + W - 9 - 120, top + 3, 120, 12, Component.translatable(showAll ? "gui.zaiabench.only" : "gui.zaiabench.all"), b -> { showAll = !showAll; b.setMessage(Component.translatable(showAll ? "gui.zaiabench.only" : "gui.zaiabench.all")); refilter(); });
         addRenderableWidget(allBtn);
+        if (cook) addRenderableWidget(new PipBtn(left + 122, top + 3, 76, 12, Component.translatable("gui.zaiabench.tab.auto"), b -> Net.CH.sendToServer(new Net.Tab(origin, true))));
         cats.clear();
         for (int i = 0; i < (cook ? 0 : CATICON.length); i++) {
             final int ci = i;

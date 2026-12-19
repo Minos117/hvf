@@ -21,5 +21,7 @@
  "gui.zaiabench.cook.title": "เตาครัว",
  "gui.zaiabench.cook.auto": "ทำอาหารอัตโนมัติ",
  "gui.zaiabench.cook.fuel": "เชื้อเพลิง",
- "gui.zaiabench.cook.black": "ห้ามดึงของเหล่านี้ (คลิกช่องพร้อมถือไอเท็ม)"
+ "gui.zaiabench.cook.black": "ห้ามดึงของเหล่านี้ (คลิกช่องพร้อมถือไอเท็ม)",
+ "gui.zaiabench.tab.auto": "ย่างอัตโนมัติ >",
+ "gui.zaiabench.tab.craft": "< คราฟต์"
 }
