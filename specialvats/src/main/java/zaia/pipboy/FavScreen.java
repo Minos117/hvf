@@ -61,6 +61,7 @@ public class FavScreen extends Screen {
             case 263, 65 -> side(3);
             case 257, 335, 32 -> pick();
             case 88, 261 -> { if (assign.isEmpty()) Fav.clear(sel); }
+            case 90 -> { if (assign.isEmpty()) { ClientEvents.swapOff(minecraft); onClose(); } }
             case 70, 258 -> onClose();
             default -> {
                 int n = slotOfKey(key);
@@ -73,12 +74,15 @@ public class FavScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int b) {
+        if (assign.isEmpty() && inHand(mx, my)) { ClientEvents.swapOff(minecraft); onClose(); return true; }
         for (int i = 0; i < 12; i++) {
             int[] p = pos(i);
             if (mx >= p[0] && mx < p[0] + B && my >= p[1] && my < p[1] + B) { sel = i; pick(); return true; }
         }
         return super.mouseClicked(mx, my, b);
     }
+
+    private boolean inHand(double mx, double my) { return mx >= width / 2 - B / 2 && mx < width / 2 + B / 2 && my >= height / 2 - B / 2 && my < height / 2 + B / 2; }
 
     @Override
     public void mouseMoved(double mx, double my) {
@@ -116,10 +120,20 @@ public class FavScreen extends Screen {
             String lb = label(i);
             g.drawString(font, lb, p[0] + B - 3 - font.width(lb), p[1] + 3, i == sel ? 0xFF050D06 : 0xFF3CF06A, false);
         }
+        {   // centre box = left hand (empty slot); click or Z swaps it with the main hand
+            int x = width / 2 - B / 2, y = height / 2 - B / 2;
+            boolean hv = assign.isEmpty() && inHand(mx, my);
+            ItemStack oh = inv.offhand.get(0);
+            g.fill(x, y, x + B, y + B, hv ? 0xFF3CF06A : 0xE0050D06);
+            g.renderOutline(x, y, B, B, hv ? 0xFFFFFFFF : 0xFFFFD84A);
+            if (!oh.isEmpty()) g.renderItem(oh, x + (B - 16) / 2, y + (B - 16) / 2);
+            g.drawString(font, "Z", x + B - 3 - font.width("Z"), y + 3, hv ? 0xFF050D06 : 0xFFFFD84A, false);
+            if (hv) g.drawCenteredString(font, "Left hand: " + (oh.isEmpty() ? "empty" : oh.getHoverName().getString()) + " - swap with main hand", width / 2, height / 2 - B / 2 - 2 * (B + GAP) - B - 14, 0xFFFFD84A);
+        }
         ItemStack s = Fav.SLOT[sel];
         String head = !assign.isEmpty() ? "Put " + assign.getHoverName().getString() + " here" : s.isEmpty() ? "Empty" : s.getHoverName().getString() + (Fav.find(inv, s) < 0 ? " (not in inventory)" : "");
         g.drawCenteredString(font, head, width / 2, height / 2 + B / 2 + 4 + 2 * (B + GAP) + B + 8, 0xFF3CF06A);
-        String hint = !assign.isEmpty() ? "1-9 0 - =  put in slot   click put here   Esc cancel" : "1-9 0 - =  use slot   W/A/S/D move   Space/click use   X clear   F/Esc close";
+        String hint = !assign.isEmpty() ? "1-9 0 - =  put in slot   click put here   Esc cancel" : "1-9 0 - =  use slot   W/A/S/D move   Space/click use   X clear   Z swap hands   F/Esc close";
         g.drawCenteredString(font, hint, width / 2, height - 24, 0xFF1F9A40);
     }
 }
