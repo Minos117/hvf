@@ -28,6 +28,13 @@ public class Bench {
     public static final RegistryObject<Block> COOK = BLOCKS.register("cooking_station", CookBlock::new);
     public static final RegistryObject<Item> COOK_ITEM = ITEMS.register("cooking_station", () -> new BlockItem(COOK.get(), new Item.Properties()));
 
+    public static final RegistryObject<Block> GROW1 = BLOCKS.register("growth_1", () -> new GrowthBlock(0));
+    public static final RegistryObject<Item> GROW1_ITEM = ITEMS.register("growth_1", () -> new BlockItem(GROW1.get(), new Item.Properties()));
+    public static final RegistryObject<Block> GROW2 = BLOCKS.register("growth_2", () -> new GrowthBlock(1));
+    public static final RegistryObject<Item> GROW2_ITEM = ITEMS.register("growth_2", () -> new BlockItem(GROW2.get(), new Item.Properties()));
+    public static final RegistryObject<Block> GROW3 = BLOCKS.register("growth_3", () -> new GrowthBlock(2));
+    public static final RegistryObject<Item> GROW3_ITEM = ITEMS.register("growth_3", () -> new BlockItem(GROW3.get(), new Item.Properties()));
+
     public static final DeferredRegister<BlockEntityType<?>> BES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ID);
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, ID);
     public static final RegistryObject<Block> VAULT = BLOCKS.register("vault", VaultBlock::new);
@@ -50,7 +57,7 @@ public class Bench {
         MENUS.register(bus);
         Net.init();
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(ITEM); e.accept(VAULT_ITEM); e.accept(COOK_ITEM); }
+            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(ITEM); e.accept(VAULT_ITEM); e.accept(COOK_ITEM); e.accept(GROW1_ITEM); e.accept(GROW2_ITEM); e.accept(GROW3_ITEM); }
         });
     }
 }

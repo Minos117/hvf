@@ -23,5 +23,8 @@
  "gui.zaiabench.cook.fuel": "Fuel",
  "gui.zaiabench.cook.black": "Never take these (click a slot with an item)",
  "gui.zaiabench.tab.auto": "AUTO COOK >",
- "gui.zaiabench.tab.craft": "< CRAFT"
+ "gui.zaiabench.tab.craft": "< CRAFT",
+ "block.zaiabench.growth_1": "Growth Accelerator I",
+ "block.zaiabench.growth_2": "Growth Accelerator II",
+ "block.zaiabench.growth_3": "Growth Accelerator III"
 }
