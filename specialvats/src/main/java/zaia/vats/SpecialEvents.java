@@ -43,7 +43,7 @@ public class SpecialEvents {
     public void clone(PlayerEvent.Clone e) {
         e.getOriginal().reviveCaps();
         SpecialData a = SpecialData.of(e.getOriginal()), b = SpecialData.of(e.getEntity());
-        if (a != null && b != null) { b.copyFrom(a); if (e.isWasDeath()) b.rad = 0; }
+        if (a != null && b != null) { b.copyFrom(a); }   // RAD survives death: only RadAway removes it
         e.getOriginal().invalidateCaps();
     }
 
