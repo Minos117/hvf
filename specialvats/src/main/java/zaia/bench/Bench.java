@@ -35,6 +35,9 @@ public class Bench {
     public static final RegistryObject<BlockEntityType<VaultBE>> VAULT_BE = BES.register("vault", () -> BlockEntityType.Builder.of(VaultBE::new, VAULT.get()).build(null));
     public static final RegistryObject<MenuType<VaultMenu>> VAULT_MENU = MENUS.register("vault", () -> IForgeMenuType.create((id, inv, buf) -> new VaultMenu(id, inv, buf.readBlockPos())));
 
+    public static final RegistryObject<BlockEntityType<CookBE>> COOK_BE = BES.register("cooking_station", () -> BlockEntityType.Builder.of(CookBE::new, COOK.get()).build(null));
+    public static final RegistryObject<MenuType<CookMenu>> COOK_MENU = MENUS.register("cooking_station", () -> IForgeMenuType.create((id, inv, buf) -> new CookMenu(id, inv, buf.readBlockPos())));
+
     /** client: open the Pip-Boy CRAFT page (2x2 recipes, materials from the chests around you) */
     public static void openPip() { Net.CH.sendToServer(new Net.PipOpen()); }
 

@@ -18,5 +18,8 @@
  "block.zaiabench.vault": "ZAIA Vault",
  "gui.zaiabench.vault.count": "Count: %s",
  "block.zaiabench.cooking_station": "Cooking Station",
- "gui.zaiabench.cook.title": "Cooking Station"
+ "gui.zaiabench.cook.title": "Cooking Station",
+ "gui.zaiabench.cook.auto": "Auto Cooking",
+ "gui.zaiabench.cook.fuel": "Fuel",
+ "gui.zaiabench.cook.black": "Never take these (click a slot with an item)"
 }

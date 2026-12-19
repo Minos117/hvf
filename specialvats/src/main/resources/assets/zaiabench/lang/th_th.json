@@ -18,5 +18,8 @@
  "block.zaiabench.vault": "หีบ ZAIA Vault",
  "gui.zaiabench.vault.count": "จำนวน: %s",
  "block.zaiabench.cooking_station": "เตาครัว",
- "gui.zaiabench.cook.title": "เตาครัว"
+ "gui.zaiabench.cook.title": "เตาครัว",
+ "gui.zaiabench.cook.auto": "ทำอาหารอัตโนมัติ",
+ "gui.zaiabench.cook.fuel": "เชื้อเพลิง",
+ "gui.zaiabench.cook.black": "ห้ามดึงของเหล่านี้ (คลิกช่องพร้อมถือไอเท็ม)"
 }

@@ -36,6 +36,8 @@ final class Storage {
 
     int sourceCount() { return chests.size(); }
 
+    List<IItemHandler> handlers() { return chests; }
+
     /** no NBT, or only a harmless {Damage:0} (some mods stamp it on every tool/armor) */
     static boolean plainTag(ItemStack s) {
         if (!s.hasTag()) return true;

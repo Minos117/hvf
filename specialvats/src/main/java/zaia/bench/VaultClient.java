@@ -11,7 +11,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 public final class VaultClient {
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent e) {
-        e.enqueueWork(() -> MenuScreens.register(Bench.VAULT_MENU.get(), VaultScreen::new));
+        e.enqueueWork(() -> { MenuScreens.register(Bench.VAULT_MENU.get(), VaultScreen::new); MenuScreens.register(Bench.COOK_MENU.get(), CookScreen::new); });
     }
 
     @SubscribeEvent
