@@ -163,7 +163,7 @@ public final class ClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.options.hideGui || mc.screen != null || mc.player.isSpectator() || mc.hitResult == null) return;
         String verb = null, name = null;
-        boolean peek = false;
+        boolean peek = false, lockedPeek = false;
         if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b && b.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
             var st = mc.level.getBlockState(b.getBlockPos());
             var bl = st.getBlock();
@@ -174,7 +174,8 @@ public final class ClientEvents {
             else if (st.getMenuProvider(mc.level, b.getBlockPos()) != null || bl instanceof net.minecraft.world.level.block.BaseEntityBlock) verb = "Open";
             else if (bl instanceof net.minecraft.world.level.block.CraftingTableBlock || bl instanceof net.minecraft.world.level.block.AnvilBlock || bl instanceof net.minecraft.world.level.block.NoteBlock || bl instanceof net.minecraft.world.level.block.CakeBlock) verb = "Use";
             if (verb != null) name = bl.getName().getString();
-            peek = "Open".equals(verb) && Peek.active() && b.getBlockPos().equals(Peek.pos);
+            peek = "Open".equals(verb) && (Peek.active() || Peek.locked) && b.getBlockPos().equals(Peek.pos);
+            lockedPeek = peek && Peek.locked;
         } else if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult er && er.getEntity() != mc.player) {
             var en = er.getEntity();
             if (en instanceof net.minecraft.world.entity.item.ItemEntity ie) { verb = "Take"; name = ie.getItem().getHoverName().getString(); }
@@ -189,12 +190,16 @@ public final class ClientEvents {
         int w = g.guiWidth(), h = g.guiHeight(), bw = Math.max(110, mc.font.width(title) + 24), x = w / 2 + 30, y = h / 2 - 14;
         g.drawString(mc.font, title, x + (bw - mc.font.width(title)) / 2, y, Ui.G, true);
         int by = y + 12;
-        int rows = peek ? Peek.items.size() : 0, bh = peek ? rows * 11 + 6 : 15;
+        int rows = peek ? (lockedPeek ? 1 : Peek.items.size()) : 0, bh = peek ? rows * 11 + 6 : 15;
         g.fill(x, by, x + bw, by + 1, Ui.G); g.fill(x, by + bh - 1, x + bw, by + bh, Ui.G);
         g.fill(x, by, x + 1, by + 4, Ui.G); g.fill(x + bw - 1, by, x + bw, by + 4, Ui.G);
         g.fill(x, by + bh - 4, x + 1, by + bh, Ui.G); g.fill(x + bw - 1, by + bh - 4, x + bw, by + bh, Ui.G);
         g.fill(x + 1, by + 1, x + bw - 1, by + bh - 1, 0x66000000);
-        if (peek) {
+        if (peek && lockedPeek) {
+            String lt = "LOCKED";
+            g.drawString(mc.font, lt, x + (bw - mc.font.width(lt)) / 2, by + 4, 0xFFFF6A4A, false);
+            act = "R) OPEN";
+        } else if (peek) {
             for (int i = 0; i < rows; i++) {
                 var sl = Peek.items.get(i).stack();
                 boolean on = i == Math.min(Peek.sel, rows - 1);

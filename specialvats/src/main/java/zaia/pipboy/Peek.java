@@ -23,7 +23,7 @@ import java.util.List;
 public final class Peek {
     public record Slot(int slot, ItemStack stack) { }
     public record Req(BlockPos pos) { }
-    public record Res(BlockPos pos, List<Slot> items) { }
+    public record Res(BlockPos pos, List<Slot> items, boolean locked) { }
     public record Take(BlockPos pos, int slot) { }
 
     // ---------------- server ----------------
@@ -39,15 +39,24 @@ public final class Peek {
         return be.getCapability(ForgeCapabilities.ITEM_HANDLER, null).orElse(null);
     }
 
+    /** ZAIA Lockpick keeps its lock in the container's persistent data (no dependency needed to read it) */
+    private static boolean locked(ServerLevel l, BlockPos pos) {
+        BlockEntity be = l.getBlockEntity(pos);
+        if (be == null) return false;
+        var t = be.getPersistentData().getCompound("zaialock");
+        return t.getInt("Lvl") > 0 && !t.getBoolean("Open");
+    }
+
     static void reply(ServerPlayer p, BlockPos pos) {
         List<Slot> out = new ArrayList<>();
-        IItemHandler h = p.distanceToSqr(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5) > 64 ? null : at(p.serverLevel(), pos);
+        boolean lk = p.distanceToSqr(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5) <= 64 && locked(p.serverLevel(), pos);
+        IItemHandler h = lk || p.distanceToSqr(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5) > 64 ? null : at(p.serverLevel(), pos);
         if (h != null) for (int i = 0; i < h.getSlots() && out.size() < 3; i++) { ItemStack s = h.getStackInSlot(i); if (!s.isEmpty()) out.add(new Slot(i, s.copy())); }
-        Net.toClient(p, new Res(pos, out));
+        Net.toClient(p, new Res(pos, out, lk));
     }
 
     static void take(ServerPlayer p, BlockPos pos, int slot) {
-        IItemHandler h = p.distanceToSqr(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5) > 64 ? null : at(p.serverLevel(), pos);
+        IItemHandler h = p.distanceToSqr(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5) > 64 || locked(p.serverLevel(), pos) ? null : at(p.serverLevel(), pos);
         if (h == null || slot < 0 || slot >= h.getSlots()) return;
         ItemStack s = h.getStackInSlot(slot);
         if (s.isEmpty()) return;
@@ -58,8 +67,8 @@ public final class Peek {
 
     static void enc(Req m, FriendlyByteBuf b) { b.writeBlockPos(m.pos()); }
     static Req decReq(FriendlyByteBuf b) { return new Req(b.readBlockPos()); }
-    static void encRes(Res m, FriendlyByteBuf b) { b.writeBlockPos(m.pos()); b.writeVarInt(m.items().size()); for (Slot s : m.items()) { b.writeVarInt(s.slot()); b.writeItem(s.stack()); } }
-    static Res decRes(FriendlyByteBuf b) { BlockPos p = b.readBlockPos(); int n = Math.min(b.readVarInt(), 3); List<Slot> l = new ArrayList<>(); for (int i = 0; i < n; i++) l.add(new Slot(b.readVarInt(), b.readItem())); return new Res(p, l); }
+    static void encRes(Res m, FriendlyByteBuf b) { b.writeBlockPos(m.pos()); b.writeBoolean(m.locked()); b.writeVarInt(m.items().size()); for (Slot s : m.items()) { b.writeVarInt(s.slot()); b.writeItem(s.stack()); } }
+    static Res decRes(FriendlyByteBuf b) { BlockPos p = b.readBlockPos(); boolean lk = b.readBoolean(); int n = Math.min(b.readVarInt(), 3); List<Slot> l = new ArrayList<>(); for (int i = 0; i < n; i++) l.add(new Slot(b.readVarInt(), b.readItem())); return new Res(p, l, lk); }
     static void encTake(Take m, FriendlyByteBuf b) { b.writeBlockPos(m.pos()); b.writeVarInt(m.slot()); }
     static Take decTake(FriendlyByteBuf b) { return new Take(b.readBlockPos(), b.readVarInt()); }
 
@@ -67,12 +76,14 @@ public final class Peek {
     public static BlockPos pos;
     public static List<Slot> items = List.of();
     public static int sel;
+    public static boolean locked;
     private static BlockPos looked;
     private static long lastReq;
 
     static void onRes(Res m) {
         if (!m.pos().equals(pos)) return;
         items = m.items();
+        locked = m.locked();
         sel = Math.max(0, Math.min(sel, items.size() - 1));
     }
 
@@ -88,9 +99,9 @@ public final class Peek {
     /** once per client tick: keep the list of the looked-at container fresh */
     static void tick(Minecraft mc) {
         BlockPos t = target(mc);
-        if (t == null) { pos = null; items = List.of(); looked = null; return; }
+        if (t == null) { pos = null; items = List.of(); locked = false; looked = null; return; }
         long now = mc.level.getGameTime();
-        if (!t.equals(pos)) { pos = t; items = List.of(); sel = 0; lastReq = -100; }
+        if (!t.equals(pos)) { pos = t; items = List.of(); locked = false; sel = 0; lastReq = -100; }
         if (now - lastReq >= 10) { lastReq = now; Net.CH.sendToServer(new Req(t)); }
     }
 
