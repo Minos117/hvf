@@ -41,23 +41,48 @@ public final class Sleep {
         Net.CH.send(PacketDistributor.PLAYER.with(() -> p), new Net.SleepOpen(e.getPos()));
     }
 
+    private static final class Job { final BlockPos bed; final int hours; int left = 100; Job(BlockPos b, int h) { bed = b; hours = h; } }
+    private static final Map<UUID, Job> ACTIVE = new HashMap<>();
+
+    /** the player lies down in the bed (any time of day) and, after the fade (5 s), the hours pass */
     static void sleep(ServerPlayer p, int hours) {
         BlockPos bed = PENDING.remove(p.getUUID());
-        if (bed == null || hours < 1 || hours > MAX_HOURS) return;
+        if (bed == null || hours < 1 || hours > MAX_HOURS || ACTIVE.containsKey(p.getUUID())) return;
         ServerLevel l = p.serverLevel();
         if (l.dimension() != Level.OVERWORLD || p.distanceToSqr(bed.getX() + .5, bed.getY(), bed.getZ() + .5) > 64 || !(l.getBlockState(bed).getBlock() instanceof BedBlock)) return;
         if (!l.getEntitiesOfClass(Monster.class, new AABB(bed).inflate(8, 5, 8), m -> m.isPreventingPlayerRest(p)).isEmpty()) {
             p.displayClientMessage(Component.translatable("specialvats.sleep.monsters"), true);
             return;
         }
-        p.setRespawnPosition(l.dimension(), bed, p.getYRot(), false, true);
-        l.setDayTime(l.getDayTime() + hours * 1000L);
+        if (l.getBlockState(bed).getValue(BedBlock.OCCUPIED)) return;
+        ACTIVE.put(p.getUUID(), new Job(bed, hours));
+        p.startSleeping(bed);
+    }
+
+    /** vanilla wakes a sleeper straight away in daytime; let our sleepers stay in bed */
+    @SubscribeEvent
+    public static void timeCheck(net.minecraftforge.event.entity.player.SleepingTimeCheckEvent e) {
+        if (ACTIVE.containsKey(e.getEntity().getUUID())) e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+    }
+
+    @SubscribeEvent
+    public static void tick(net.minecraftforge.event.TickEvent.PlayerTickEvent e) {
+        if (e.phase != net.minecraftforge.event.TickEvent.Phase.END || !(e.player instanceof ServerPlayer p)) return;
+        Job j = ACTIVE.get(p.getUUID());
+        if (j == null) return;
+        if (!p.isSleeping()) { ACTIVE.remove(p.getUUID()); return; }   // woken early (hurt etc.): nothing happens
+        if (--j.left > 0) return;
+        ACTIVE.remove(p.getUUID());
+        ServerLevel l = p.serverLevel();
+        p.setRespawnPosition(l.dimension(), j.bed, p.getYRot(), false, true);
+        l.setDayTime(l.getDayTime() + j.hours * 1000L);
         p.getStats().setValue(p, Stats.CUSTOM.get(Stats.TIME_SINCE_REST), 0);
-        p.heal(hours * 2f);
-        p.getFoodData().addExhaustion(hours * 0.5f);
-        if (hours >= 6 && (l.isRaining() || l.isThundering())) { l.setWeatherParameters(24000, 0, false, false); }
-        int n = grow(l, p, hours);
-        p.displayClientMessage(Component.translatable("specialvats.sleep.done", hours, n), true);
+        p.heal(j.hours * 2f);
+        p.getFoodData().addExhaustion(j.hours * 0.5f);
+        if (j.hours >= 6 && (l.isRaining() || l.isThundering())) l.setWeatherParameters(24000, 0, false, false);
+        int n = grow(l, p, j.hours);
+        p.stopSleepInBed(false, true);
+        p.displayClientMessage(Component.translatable("specialvats.sleep.done", j.hours, n), true);
     }
 
     private static boolean growable(Block b) {
