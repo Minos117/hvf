@@ -60,7 +60,7 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
     private void takeAll() { for (int i : slots(0)) transfer(i); }
 
     /** everything that is not a favourite goes into the container */
-    private void storeAll() { for (int i : slots(1)) if (i < chestSlots + 27 && !Fav.is(menu.slots.get(i).getItem())) transfer(i); }
+    private void storeAll() { for (int i : slots(1)) if (!Fav.is(menu.slots.get(i).getItem())) transfer(i); }
 
     private void move(int d) {
         List<Integer> l = slots(side);
@@ -152,7 +152,13 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
         g.drawString(font, "CONTAINER", px + 8, ty, Ui.G, false);
         int x = px + pw - 8;
         String[] bt = {"[Slots view]", "[Store all]", "[Take all]"};
-        for (String s : bt) { x -= font.width(s); g.drawString(font, s, x, ty, Ui.DIM, false); x -= 10; }
+        for (String s : bt) {
+            x -= font.width(s);
+            boolean hot = mx >= x - 2 && mx < x + font.width(s) + 2 && my >= ty - 2 && my < ty + 10;
+            if (hot) g.fill(x - 2, ty - 2, x + font.width(s) + 2, ty + 9, Ui.G);
+            g.drawString(font, s, x, ty, hot ? 0xFF050D06 : Ui.G, false);
+            x -= 10;
+        }
         Ui.line(g, px + 4, py + 18, px + pw - 4);
         int tx = px + 8;
         for (int i = 0; i < Cat.values().length; i++) { catX[i] = tx; tx += Ui.tab(g, font, Cat.values()[i].name(), tx, py + 22, i == cat) + 2; }
