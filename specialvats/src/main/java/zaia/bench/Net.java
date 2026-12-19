@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 public final class Net {
-    private static final String V = "1";
+    private static final String V = "2";
     public static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(new ResourceLocation(Bench.ID, "main"), () -> V, V::equals, V::equals);
 
     public record Cnt(ResourceLocation id, int n) { }
@@ -70,8 +70,17 @@ public final class Net {
                 if (m.cook()) CookBlock.openMenu(p, m.origin()); else { p.closeContainer(); Service.open(p, m.origin()); }
             }); c.get().setPacketHandled(true); },
             Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(8, TzReq.class, (m, b) -> { }, b -> new TzReq(),
+            (m, c) -> { c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null) TaczPull.sendCounts(p); }); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(9, TzCnt.class, (m, b) -> wl(b, m.items()), b -> new TzCnt(rl(b)),
+            (m, c) -> { c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> TaczUi.counts(m))); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
+    /** client -> server: how much of each item is in the chests around me (for the TACZ gun smith table screen) */
+    public record TzReq() { }
+    public record TzCnt(List<Cnt> items) { }
     public record PipOpen() { }
     /** client -> server: switch between the cooking station's two pages (cook = auto-cook menu, else the craft page) */
     public record Tab(BlockPos origin, boolean cook) { }

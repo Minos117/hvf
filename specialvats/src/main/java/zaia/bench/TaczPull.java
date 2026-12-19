@@ -49,6 +49,20 @@ public final class TaczPull {
         }
     }
 
+    /** server: totals of every item in the chests / barrels / vaults around the player (not the player's own inventory) */
+    static void sendCounts(ServerPlayer p) {
+        if (!p.containerMenu.getClass().getName().equals(MENU) || !(p.level() instanceof ServerLevel sl)) return;
+        java.util.Map<net.minecraft.world.item.Item, Integer> m = new java.util.HashMap<>();
+        for (IItemHandler h : Storage.scan(sl, p.blockPosition(), null).handlers())
+            for (int i = 0; i < h.getSlots(); i++) { ItemStack s = h.getStackInSlot(i); if (!s.isEmpty()) m.merge(s.getItem(), s.getCount(), Integer::sum); }
+        List<Net.Cnt> l = new ArrayList<>();
+        for (var e : m.entrySet()) {
+            var k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(e.getKey());
+            if (k != null && l.size() < 500) l.add(new Net.Cnt(k, e.getValue()));
+        }
+        Net.toClient(p, new Net.TzCnt(l));
+    }
+
     static final class Pull implements IItemHandler {
         private final ServerPlayer p;
         private final PlayerMainInvWrapper base;
