@@ -20,31 +20,44 @@ import java.util.Set;
 public final class Farm {
     private static final int RADIUS = 6; // chunks around each player
 
+    private static final java.util.Map<ServerLevel, java.util.Set<Long>> KNOWN = new java.util.WeakHashMap<>();
+
     @SubscribeEvent
     public static void tick(TickEvent.LevelTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || !(e.level instanceof ServerLevel l) || l.getGameTime() % 40 != 0) return;
-        Set<Long> done = new HashSet<>();
-        for (ServerPlayer p : l.players()) {
-            int cx = p.chunkPosition().x, cz = p.chunkPosition().z;
-            for (int x = cx - RADIUS; x <= cx + RADIUS; x++) for (int z = cz - RADIUS; z <= cz + RADIUS; z++) {
-                if (!done.add(((long) x << 32) ^ (z & 0xFFFFFFFFL))) continue;
-                LevelChunk c = l.getChunkSource().getChunkNow(x, z);
-                if (c != null) moisten(l, c);
+        if (e.phase != TickEvent.Phase.END || !(e.level instanceof ServerLevel l)) return;
+        java.util.Set<Long> known = KNOWN.computeIfAbsent(l, k -> new HashSet<>());
+        if (l.getGameTime() % 40 == 0) { // rescan chunks around players for farmland
+            known.clear();
+            Set<Long> done = new HashSet<>();
+            for (ServerPlayer p : l.players()) {
+                int cx = p.chunkPosition().x, cz = p.chunkPosition().z;
+                for (int x = cx - RADIUS; x <= cx + RADIUS; x++) for (int z = cz - RADIUS; z <= cz + RADIUS; z++) {
+                    if (!done.add(((long) x << 32) ^ (z & 0xFFFFFFFFL))) continue;
+                    LevelChunk c = l.getChunkSource().getChunkNow(x, z);
+                    if (c != null) scan(c, known);
+                }
             }
+        }
+        // every tick: put any drying farmland back to 7 in the same tick, so the client never sees the dry texture
+        var it = known.iterator();
+        while (it.hasNext()) {
+            BlockPos bp = BlockPos.of(it.next());
+            if (!l.isLoaded(bp)) { it.remove(); continue; }
+            BlockState s = l.getBlockState(bp);
+            if (!s.is(Blocks.FARMLAND)) { it.remove(); continue; }
+            if (s.getValue(FarmBlock.MOISTURE) < 7) l.setBlock(bp, s.setValue(FarmBlock.MOISTURE, 7), 2);
         }
     }
 
-    private static void moisten(ServerLevel l, LevelChunk c) {
+    private static void scan(LevelChunk c, Set<Long> out) {
         LevelChunkSection[] secs = c.getSections();
         for (int i = 0; i < secs.length; i++) {
             LevelChunkSection sec = secs[i];
             if (sec.hasOnlyAir() || !sec.maybeHas(s -> s.is(Blocks.FARMLAND))) continue;
             int by = c.getSectionYFromSectionIndex(i) << 4;
-            for (int x = 0; x < 16; x++) for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) {
-                BlockState s = sec.getBlockState(x, y, z);
-                if (!s.is(Blocks.FARMLAND) || s.getValue(FarmBlock.MOISTURE) >= 7) continue;
-                l.setBlock(new BlockPos(c.getPos().getMinBlockX() + x, by + y, c.getPos().getMinBlockZ() + z), s.setValue(FarmBlock.MOISTURE, 7), 2);
-            }
+            for (int x = 0; x < 16; x++) for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++)
+                if (sec.getBlockState(x, y, z).is(Blocks.FARMLAND))
+                    out.add(new BlockPos(c.getPos().getMinBlockX() + x, by + y, c.getPos().getMinBlockZ() + z).asLong());
         }
     }
 
