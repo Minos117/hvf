@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.Set;
 
 /** Works out how to make an item from the stock, crafting every missing intermediate on the way (log -> planks -> sticks -> tool). */
-final class Planner {
+public final class Planner {
     static final int MAXD = 8, BUDGET = 30000;
 
     record Req(Item[] opts, int n) { }
@@ -35,7 +35,7 @@ final class Planner {
     static synchronized Map<net.minecraft.resources.ResourceLocation, Rec> tagged(ServerLevel l) { index(l, false); return tagged; }
 
     /** ingredients with amounts; TACZ gun smith recipes keep them in getInputs() (ingredient + count) */
-    private static List<Ingredient> ings(net.minecraft.world.item.crafting.Recipe<?> r, List<Integer> counts) {
+    public static List<Ingredient> ings(net.minecraft.world.item.crafting.Recipe<?> r, List<Integer> counts) {
         List<Ingredient> out = new ArrayList<>();
         try {
             var m = r.getClass().getMethod("getInputs");

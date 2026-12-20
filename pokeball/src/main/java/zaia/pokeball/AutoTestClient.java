@@ -93,7 +93,13 @@ public final class AutoTestClient {
                 case 1300 -> server.execute(() -> AutoTest.results(sp, 1300 - 40));
                 case 1305 -> { mc.options.hideGui = false; server.execute(() -> AutoTest.openGunAlly(sp)); }
                 case 1330 -> shot(mc, "17_gun_ally_panel");
-                case 1340 -> { AutoTest.say("done, quitting"); Runtime.getRuntime().halt(0); }
+                case 1335 -> { if (mc.player != null) mc.player.closeContainer(); try {
+                        Class<?> rs = Class.forName("zaia.pipboy.RecipeScreen");
+                        AutoTest.say("VATS recipes: " + rs.getMethod("debug", String.class).invoke(null, "glock"));
+                        mc.setScreen((net.minecraft.client.gui.screens.Screen) rs.getMethod("search", String.class).invoke(null, "glock"));
+                    } catch (Throwable e) { AutoTest.say("FAIL VATS recipe screen: " + e); } }
+                case 1360 -> shot(mc, "18_vats_recipes_glock");
+                case 1370 -> { AutoTest.say("done, quitting"); Runtime.getRuntime().halt(0); }
                 default -> {
                     for (int i = 0; i < 4; i++) {
                         int s0 = 300 + i * 80;

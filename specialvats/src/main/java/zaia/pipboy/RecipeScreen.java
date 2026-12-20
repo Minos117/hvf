@@ -28,31 +28,52 @@ import java.util.Set;
 /** Full-screen recipe browser: every recipe of every mod (read straight from the recipe manager), search, recipes / uses of an item. Replaces the JEI screen. */
 public class RecipeScreen extends Screen {
     private static RecipeManager cacheKey;
-    private static Map<Item, List<Recipe<?>>> made = new HashMap<>(), used = new HashMap<>();
-    private static List<Item> all = List.of();
+    /** an item plus its TACZ sub-type (each gun / ammo / attachment is one item with an id in its NBT) */
+    record K(Item item, String sub) { }
+    static K key(ItemStack s) {
+        String sub = "";
+        if (s.hasTag()) {
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem());
+            if (k != null && k.getNamespace().equals("tacz")) for (String t : new String[]{"GunId", "AmmoId", "AttachmentId", "BlockId"}) if (s.getTag().contains(t)) { sub = s.getTag().getString(t); break; }
+        }
+        return new K(s.getItem(), sub);
+    }
+    private static Map<K, List<Recipe<?>>> made = new HashMap<>(), used = new HashMap<>();
+    private static List<K> all = List.of();
     private static List<String> mods = List.of();
-    private static Map<Item, ItemStack> rep = new HashMap<>();
+    private static Map<K, ItemStack> rep = new HashMap<>();
     private boolean giveMode;
     private int amt = 1;
     private final Button[] amtBtn = new Button[4];
     private static final int[] AMTS = {1, 8, 16, 64};
     private Button giveBtn;
 
-    private static ItemStack stackOf(Item i) { ItemStack r = rep.get(i); return r != null ? r.copy() : i.getDefaultInstance(); }
+    private static ItemStack stackOf(K i) { ItemStack r = rep.get(i); return r != null ? r.copy() : i.item().getDefaultInstance(); }
     private int modIdx = -1; // -1 = every mod
     private Button modBtn;
 
     private EditBox box;
-    private List<Item> view = List.of();
+    private List<K> view = List.of();
     private double lastMx;
     private int listScroll, recScroll, cols, rows, lx, ly, lw, rx, ry, rw, rh;
-    private Item sel;
+    private K sel;
     private boolean uses;
     private int tab1x, tab2x;
-    private final Deque<Item> back = new ArrayDeque<>();
+    private final Deque<K> back = new ArrayDeque<>();
     private ItemStack hover = ItemStack.EMPTY;
 
     public RecipeScreen() { super(Component.literal("RECIPES")); }
+
+    private String autoQ;
+    /** autotest: open with a search typed in and the first match picked */
+    public static RecipeScreen search(String q) { RecipeScreen r = new RecipeScreen(); r.autoQ = q; return r; }
+    /** autotest: how many TACZ sub-items have recipes, and recipes for the first one matching q */
+    public static String debug(String q) {
+        index();
+        long tz = made.keySet().stream().filter(k -> !k.sub().isEmpty()).count();
+        K hit = all.stream().filter(k -> k.sub().contains(q)).findFirst().orElse(null);
+        return "TACZ sub-items with recipes=" + tz + ", '" + q + "' -> " + (hit == null ? "none" : hit.sub() + " recipes=" + made.getOrDefault(hit, List.of()).size() + " ingredients=" + made.getOrDefault(hit, List.of()).stream().mapToInt(r -> slots(r).size()).sum());
+    }
 
     private static void index() {
         var mc = Minecraft.getInstance();
@@ -61,39 +82,63 @@ public class RecipeScreen extends Screen {
         if (rm == cacheKey) return;
         cacheKey = rm;
         made = new HashMap<>(); used = new HashMap<>(); rep = new HashMap<>();
-        Set<Item> items = new LinkedHashSet<>();
+        Set<K> items = new LinkedHashSet<>();
         for (Recipe<?> r : rm.getRecipes()) {
             try {
                 ItemStack res = r.getResultItem(mc.level.registryAccess());
                 if (res.isEmpty()) continue;
-                if (res.hasTag()) { ItemStack c = res.copy(); c.setCount(1); rep.putIfAbsent(res.getItem(), c); }
-                made.computeIfAbsent(res.getItem(), k -> new ArrayList<>()).add(r);
-                items.add(res.getItem());
-                Set<Item> seen = new LinkedHashSet<>();
-                for (Ingredient ing : r.getIngredients()) for (ItemStack s : ing.getItems()) if (!s.isEmpty() && seen.add(s.getItem())) used.computeIfAbsent(s.getItem(), k -> new ArrayList<>()).add(r);
+                K rk = key(res);
+                if (res.hasTag()) { ItemStack c = res.copy(); c.setCount(1); rep.putIfAbsent(rk, c); }
+                made.computeIfAbsent(rk, k -> new ArrayList<>()).add(r);
+                items.add(rk);
+                Set<K> seen = new LinkedHashSet<>();
+                for (ItemStack[] opts : slots(r)) for (ItemStack s : opts) {
+                    if (s.isEmpty()) continue;
+                    K sk = key(s);
+                    if (s.hasTag()) { ItemStack c = s.copy(); c.setCount(1); rep.putIfAbsent(sk, c); }
+                    if (seen.add(sk)) used.computeIfAbsent(sk, k -> new ArrayList<>()).add(r);
+                }
                 items.addAll(seen);
             } catch (Throwable ignored) { }
         }
-        List<Item> l = new ArrayList<>(items);
+        List<K> l = new ArrayList<>(items);
         // grouped by mod (minecraft first), inside a mod in registration order like JEI
-        l.sort(Comparator.<Item, String>comparing(i -> { String n = ns(i); return n.equals("minecraft") ? "" : n; }).thenComparingInt(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(i)));
+        l.sort(Comparator.<K, String>comparing(i -> { String n = ns(i); return n.equals("minecraft") ? "" : n; }).thenComparingInt(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(i.item())).thenComparing(K::sub));
         all = l;
         java.util.TreeSet<String> ms = new java.util.TreeSet<>();
-        for (Item i : l) ms.add(ns(i));
+        for (K i : l) ms.add(ns(i));
         List<String> ml = new ArrayList<>();
         if (ms.remove("minecraft")) ml.add("minecraft");
         ml.addAll(ms);
         mods = ml;
     }
 
-    private static String ns(Item i) { ResourceLocation k = ForgeRegistries.ITEMS.getKey(i); return k == null ? "?" : k.getNamespace(); }
+    private static String ns(K i) { ResourceLocation k = ForgeRegistries.ITEMS.getKey(i.item()); return k == null ? "?" : k.getNamespace(); }
+
+    /** ingredient slots with amounts (TACZ gun smith recipes keep theirs in getInputs) */
+    private static final Map<Recipe<?>, List<ItemStack[]>> SLOTS = new java.util.WeakHashMap<>();
+    static List<ItemStack[]> slots(Recipe<?> r) {
+        return SLOTS.computeIfAbsent(r, x -> {
+            List<Integer> counts = new ArrayList<>();
+            List<Ingredient> ings = zaia.bench.Planner.ings(x, counts);
+            List<ItemStack[]> out = new ArrayList<>();
+            for (int i = 0; i < ings.size(); i++) {
+                ItemStack[] o = ings.get(i).getItems();
+                ItemStack[] c = new ItemStack[o.length];
+                for (int j = 0; j < o.length; j++) { c[j] = o[j].copy(); if (counts.get(i) > 1) c[j].setCount(counts.get(i)); }
+                out.add(c);
+            }
+            return out;
+        });
+    }
 
     private boolean cheats() { var p = minecraft.player; return p != null && (p.isCreative() || p.hasPermissions(2)); }
 
-    private void give(Item it, int n) {
+    private void give(K key, int n) {
+        Item it = key.item();
         var p = minecraft.player;
         if (p == null || !cheats()) return;
-        ItemStack st = stackOf(it);
+        ItemStack st = stackOf(key);
         st.setCount(Math.max(1, Math.min(n, it.getMaxStackSize())));
         if (p.isCreative()) {
             var inv = p.getInventory();
@@ -132,7 +177,9 @@ public class RecipeScreen extends Screen {
             giveBtn = addRenderableWidget(Button.builder(giveText(), b -> { giveMode = !giveMode; b.setMessage(giveText()); }).bounds(rx + 168, 21, 120, 16).build());
         }
         box.setFocused(false);
+        if (autoQ != null) { box.setValue(autoQ); autoQ = null; }
         refilter();
+        if (sel == null && !view.isEmpty() && !box.getValue().isEmpty()) select(view.get(0), false);
     }
 
     private Component amtText(int a) { return Component.literal(a == amt ? ">" + a + "<" : "" + a); }
@@ -143,21 +190,21 @@ public class RecipeScreen extends Screen {
 
     private void refilter() {
         String q = box == null ? "" : box.getValue().toLowerCase().trim();
-        List<Item> v = new ArrayList<>();
+        List<K> v = new ArrayList<>();
         String mf = modIdx < 0 || modIdx >= mods.size() ? null : mods.get(modIdx);
-        for (Item i : all) {
+        for (K i : all) {
             if (mf != null && !ns(i).equals(mf)) continue;
             if (!q.isEmpty()) {
-                ResourceLocation k = ForgeRegistries.ITEMS.getKey(i);
-                String id = k == null ? "" : k.toString();
-                if (!id.contains(q) && !i.getDefaultInstance().getHoverName().getString().toLowerCase().contains(q)) continue;
+                ResourceLocation k = ForgeRegistries.ITEMS.getKey(i.item());
+                String id = (k == null ? "" : k.toString()) + " " + i.sub();
+                if (!id.contains(q) && !stackOf(i).getHoverName().getString().toLowerCase().contains(q)) continue;
             }
             v.add(i);
         }
         view = v;
     }
 
-    private void select(Item i, boolean pushBack) {
+    private void select(K i, boolean pushBack) {
         if (i == null || i == sel) return;
         if (pushBack && sel != null) back.push(sel);
         sel = i;
@@ -183,14 +230,14 @@ public class RecipeScreen extends Screen {
         hint = font.plainSubstrByWidth(hint, width - 12 - hx);
         g.drawString(font, hint, width - 12 - font.width(hint), 9, Ui.DIM, false);
         hover = ItemStack.EMPTY;
-        if (cheats() && sel != null) g.drawString(font, "x" + Math.min(amt, sel.getMaxStackSize()) + " " + stackOf(sel).getHoverName().getString(), rx + 292, 25, Ui.G, false);
+        if (cheats() && sel != null) g.drawString(font, "x" + Math.min(amt, sel.item().getMaxStackSize()) + " " + stackOf(sel).getHoverName().getString(), rx + 292, 25, Ui.G, false);
         // item list
         g.renderOutline(lx - 1, ly - 1, lw + 2, rows * 18 + 6, Ui.LINE);
         int start = listScroll * cols;
         for (int r = 0; r < rows; r++) for (int c = 0; c < cols; c++) {
             int idx = start + r * cols + c;
             if (idx >= view.size()) break;
-            Item it = view.get(idx);
+            K it = view.get(idx);
             int x = lx + 2 + c * 18, y = ly + 2 + r * 18;
             if (it == sel) g.fill(x - 1, y - 1, x + 17, y + 17, 0x803CF06A);
             ItemStack st = stackOf(it);
@@ -251,7 +298,7 @@ public class RecipeScreen extends Screen {
     }
 
     private static int[] dims(Recipe<?> r) {
-        int n = r.getIngredients().size();
+        int n = slots(r).size();
         if (r instanceof ShapedRecipe s) return new int[]{s.getWidth(), s.getHeight()};
         int c = Math.min(Math.max(n, 1), 4);
         return new int[]{c, Math.max(1, (n + c - 1) / c)};
@@ -267,15 +314,15 @@ public class RecipeScreen extends Screen {
         String name = type == null ? "?" : (type.getNamespace().equals("minecraft") ? type.getPath() : type.getNamespace() + ": " + type.getPath());
         g.drawString(font, name.replace('_', ' ').toUpperCase(), x + 4, y + 3, Ui.DIM, false);
         int[] d = dims(r);
-        var ings = r.getIngredients();
+        var ings = slots(r);
         for (int i = 0; i < ings.size(); i++) {
-            Ingredient ing = ings.get(i);
             int cx = x + 4 + (i % d[0]) * 18, cy = y + 13 + (i / d[0]) * 18;
             g.fill(cx, cy, cx + 17, cy + 17, 0x40103018);
-            ItemStack[] opts = ing.getItems();
+            ItemStack[] opts = ings.get(i);
             if (opts.length == 0) continue;
             ItemStack s = opts[(int) (t % opts.length)];
             g.renderItem(s, cx + 1, cy + 1);
+            g.renderItemDecorations(font, s, cx + 1, cy + 1);
             if (opts.length > 1) g.drawString(font, "*", cx + 11, cy + 9, Ui.G, false);
             if (mx >= cx && mx < cx + 17 && my >= cy && my < cy + 17 && my > ry + 20) hover = s;
         }
@@ -303,7 +350,7 @@ public class RecipeScreen extends Screen {
         else { box.setFocused(false); setFocused(null); }
         if (hit) return true;
         if (button == 1) {
-            if (giveMode && !hover.isEmpty()) { select(hover.getItem(), true); return true; }
+            if (giveMode && !hover.isEmpty()) { select(key(hover), true); return true; }
             goBack();
             return true;
         }
@@ -314,10 +361,10 @@ public class RecipeScreen extends Screen {
             return true;
         }
         if (!hover.isEmpty()) {
-            if (button == 2) { give(hover.getItem(), amt); return true; }
-            if (giveMode && cheats()) { give(hover.getItem(), hasShiftDown() ? 64 : amt); return true; }
-            if (hasShiftDown() && cheats()) { give(hover.getItem(), 64); return true; }
-            select(hover.getItem(), true);
+            if (button == 2) { give(key(hover), amt); return true; }
+            if (giveMode && cheats()) { give(key(hover), hasShiftDown() ? 64 : amt); return true; }
+            if (hasShiftDown() && cheats()) { give(key(hover), 64); return true; }
+            select(key(hover), true);
             return true;
         }
         return false;
@@ -345,7 +392,7 @@ public class RecipeScreen extends Screen {
         if (box.isFocused() && (key == 256 || key == 257 || key == 335)) { box.setFocused(false); setFocused(null); return true; } // Esc / Enter leave the box
         if (!box.isFocused() && (key == 47 || (key == 70 && hasControlDown()))) { setFocused(box); box.setFocused(true); return true; } // / or Ctrl+F
         if (!box.isFocused() && !hover.isEmpty() && (key == 82 || key == 85)) { // R / U over an item, like JEI
-            select(hover.getItem(), true);
+            select(key(hover), true);
             uses = key == 85 ? used.containsKey(sel) : made.containsKey(sel) || !used.containsKey(sel);
             return true;
         }

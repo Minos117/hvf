@@ -41,7 +41,49 @@ public class BenchScreen extends Screen {
 
     private static final int[] AMT = {1, 8, 64};
 
-    private record Entry(Item item, ItemStack stack, String name, ResourceLocation id, boolean can) { }
+    private record Entry(Item item, ItemStack stack, String name, ResourceLocation id, boolean can, int cat, int tab, int ord) { }
+    /** a category button: ALL, TACZ gun smith recipes, one per creative tab (in creative order), Other */
+    private record Cat(Component name, ItemStack icon) { }
+    private final List<Cat> catList = new ArrayList<>();
+    private int catPage;
+    private static final int CAT_SLOTS = 14, CAT_PAGE = 12;
+
+    /** creative tab position of each item (id + TACZ sub id), rebuilt when the screen opens */
+    private static final java.util.Map<String, int[]> ORDER = new java.util.HashMap<>();
+    private static final List<net.minecraft.world.item.CreativeModeTab> TABS = new ArrayList<>();
+    static String sub(ItemStack s) {
+        if (!s.hasTag()) return "";
+        for (String t : new String[]{"GunId", "AmmoId", "AttachmentId", "BlockId"}) if (s.getTag().contains(t)) return s.getTag().getString(t);
+        return "";
+    }
+    private static String okey(ItemStack s) { return ForgeRegistries.ITEMS.getKey(s.getItem()) + "|" + sub(s); }
+    private static void buildTabs() {
+        ORDER.clear(); TABS.clear();
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return;
+        try {
+            net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(mc.player.connection.enabledFeatures(),
+                    mc.options.operatorItemsTab().get() && mc.player.canUseGameMasterBlocks(), mc.level.registryAccess());
+        } catch (Throwable ignored) { }
+        for (var tab : net.minecraft.world.item.CreativeModeTabs.tabs()) {
+            if (tab.getType() != net.minecraft.world.item.CreativeModeTab.Type.CATEGORY) continue;
+            int ti = TABS.size(), o = 0;
+            boolean any = false;
+            try {
+                for (ItemStack st : tab.getDisplayItems()) { any = true; ORDER.putIfAbsent(okey(st), new int[]{ti, o}); ORDER.putIfAbsent(ForgeRegistries.ITEMS.getKey(st.getItem()) + "|", new int[]{ti, o}); o++; }
+            } catch (Throwable ignored) { }
+            TABS.add(tab);
+            if (!any) continue;
+        }
+    }
+    private static boolean taczRecipe(ResourceLocation id, ItemStack st) {
+        var k = ForgeRegistries.ITEMS.getKey(st.getItem());
+        if (k != null && k.getNamespace().equals("tacz")) return true;
+        ResourceLocation rid = Service.recipeOf(id);
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (rid == null || mc.level == null) return false;
+        return mc.level.getRecipeManager().byKey(rid).map(r -> { var t = ForgeRegistries.RECIPE_TYPES.getKey(r.getType()); return t != null && t.getNamespace().equals("tacz"); }).orElse(false);
+    }
 
     final BlockPos origin;
     private final boolean pip, cook;
@@ -55,38 +97,31 @@ public class BenchScreen extends Screen {
     private boolean showAll;
     private int catSel;
     private final List<PipBtn> cats = new ArrayList<>();
-    private static final net.minecraft.world.item.Item[] CATICON = {null, Items.IRON_SWORD, Items.CROSSBOW, Items.ARROW, Items.IRON_CHESTPLATE, Items.IRON_PICKAXE, Items.STONE_BRICKS, Items.RED_BED, Items.IRON_INGOT, Items.BREAD, Items.REDSTONE, Items.CHEST, Items.STICK};
-    private static final String[] CATNAME = {"ALL", "Melee", "Guns / Bows", "Ammo", "Armor", "Tools", "Building", "Decor", "Materials", "Food / Potions", "Redstone / Transport", "Machines / Storage", "Misc"};
-
-    private static boolean has(String p, String... w) { for (String x : w) if (p.contains(x)) return true; return false; }
-
-    static int cat(Item it) {
-        var k = ForgeRegistries.ITEMS.getKey(it);
-        String ns = k == null ? "" : k.getNamespace(), p = k == null ? "" : k.getPath();
-        boolean tacz = ns.equals("tacz");
-        if (it instanceof net.minecraft.world.item.ArmorItem || it instanceof net.minecraft.world.item.ShieldItem || it instanceof net.minecraft.world.item.ElytraItem) return 4;
-        if (it instanceof net.minecraft.world.item.ArrowItem || has(p, "arrow", "ammo", "bullet", "magazine", "cartridge", "shell") && !has(p, "shelf", "shell_")) return 3;
-        if (tacz && has(p, "attachment", "scope", "muzzle", "grip", "stock", "laser")) return 3;
-        if (it instanceof net.minecraft.world.item.ProjectileWeaponItem || it instanceof net.minecraft.world.item.TridentItem || tacz) return 2;
-        if (it instanceof net.minecraft.world.item.SwordItem || it instanceof net.minecraft.world.item.AxeItem && has(p, "battle", "war") || has(p, "dagger", "katana", "spear", "mace", "knife", "scythe", "blade")) return 1;
-        if (it instanceof net.minecraft.world.item.DiggerItem || it instanceof net.minecraft.world.item.ShearsItem || it instanceof net.minecraft.world.item.FishingRodItem || it instanceof net.minecraft.world.item.FlintAndSteelItem || it instanceof net.minecraft.world.item.BrushItem || has(p, "hammer", "wrench", "compass", "clock", "spyglass", "bucket", "lead")) return 5;
-        if (it.isEdible() || has(p, "potion", "stew", "soup", "milk", "honey_bottle")) return 9;
-        boolean block = it instanceof net.minecraft.world.item.BlockItem;
-        if (has(p, "ingot", "nugget", "gem", "dust", "plate", "raw_", "sheet", "wire", "gear", "rod", "string", "leather", "powder", "crystal", "shard", "scrap", "coal", "charcoal", "diamond", "emerald", "quartz", "clay_ball", "brick", "feather", "bone", "slime", "paper", "stick", "flint", "dye", "fragment", "essence", "ore") && !block) return 8;
-        if (block && has(p, "ore", "raw_") && !has(p, "store", "core", "more")) return 8;
-        if (has(p, "redstone", "piston", "repeater", "comparator", "observer", "dropper", "dispenser", "hopper", "rail", "minecart", "lever", "button", "pressure_plate", "tripwire", "target", "lamp", "daylight", "note_block", "tnt", "pipe", "valve", "boat", "saddle", "elytra")) return 10;
-        if (has(p, "chest", "barrel", "furnace", "smoker", "blast", "crafting", "anvil", "grindstone", "loom", "cartography", "smithing", "stonecutter", "enchant", "brewing", "cauldron", "beacon", "bench", "crusher", "hammer", "sieve", "machine", "generator", "press", "shulker", "workbench", "table", "composter", "lectern", "fletching", "jukebox")) return 11;
-        if (block) {
-            if (has(p, "wool", "carpet", "glass", "banner", "bed", "flower", "sapling", "leaves", "vine", "fern", "grass", "mushroom", "coral", "lantern", "torch", "candle", "pot", "sign", "painting", "frame", "head", "skull", "terracotta", "concrete", "tulip", "orchid", "rose", "lily", "bush", "moss", "cactus", "kelp", "seagrass", "lichen", "azalea", "dripleaf", "sea_pickle", "amethyst", "shelf", "bookshelf", "chain", "bars", "door", "trapdoor", "fence", "gate", "ladder", "scaffolding")) return 7;
-            return 6;
-        }
-        return 12;
+    /** category index shown on button slot i: -1 hidden, -2 previous page, -3 next page */
+    private int catAt(int i) {
+        int n = catList.size();
+        if (n <= CAT_SLOTS) return i < n ? i : -1;
+        int pages = (n + CAT_PAGE - 1) / CAT_PAGE;
+        if (i == CAT_PAGE) return catPage > 0 ? -2 : -1;
+        if (i == CAT_PAGE + 1) return catPage < pages - 1 ? -3 : -1;
+        int c = catPage * CAT_PAGE + i;
+        return c < n ? c : -1;
+    }
+    private void clickCat(int i) {
+        int c = catAt(i);
+        if (c == -2) catPage--; else if (c == -3) catPage++;
+        else if (c >= 0) { catSel = c; refilter(); }
+    }
+    private static ItemStack tz() {
+        Item gun = ForgeRegistries.ITEMS.getValue(new ResourceLocation("tacz", "gun_smith_table"));
+        return gun == null || gun == Items.AIR ? new ItemStack(Items.CROSSBOW) : new ItemStack(gun);
     }
     private PipBtn allBtn;
     private Net.Detail detail;
 
     BenchScreen(BlockPos origin, int radius, List<ResourceLocation> ids, List<ResourceLocation> others, boolean pip, boolean cook) {
         super(Component.translatable(cook ? "gui.zaiabench.cook.title" : "gui.zaiabench.title"));
+        ORDER.clear();
         this.cook = cook;
         this.pip = pip;
         this.origin = origin;
@@ -98,14 +133,36 @@ public class BenchScreen extends Screen {
 
     private void fill(List<ResourceLocation> ids, List<ResourceLocation> others) {
         all.clear();
+        if (ORDER.isEmpty()) buildTabs();
+        // categories: ALL, TACZ, creative tabs that have something, Other
+        catList.clear();
+        catList.add(new Cat(Component.literal("ALL"), ItemStack.EMPTY));
+        java.util.Map<Integer, Integer> tabCat = new java.util.TreeMap<>();
+        List<Object[]> raw = new ArrayList<>();
+        boolean tacz = false, other = false;
         for (int k = 0; k < 2; k++) {
             for (ResourceLocation rl : k == 0 ? ids : others) {
                 ItemStack st = stackOf(rl);
                 if (st.isEmpty()) continue;
-                all.add(new Entry(st.getItem(), st, st.getHoverName().getString(), rl, k == 0));
+                int[] o = ORDER.getOrDefault(okey(st), ORDER.get(ForgeRegistries.ITEMS.getKey(st.getItem()) + "|"));
+                boolean tz = taczRecipe(rl, st);
+                tacz |= tz;
+                if (o != null) tabCat.put(o[0], 0); else if (!tz) other = true;
+                raw.add(new Object[]{rl, st, k == 0, o, tz});
             }
         }
-        all.sort(Comparator.comparing((Entry e) -> !e.can()).thenComparing(e -> e.name().toLowerCase()));
+        int taczCat = -1, otherCat = -1;
+        if (tacz) { taczCat = catList.size(); catList.add(new Cat(Component.literal("TACZ Gun Smith"), tz())); }
+        for (var en : tabCat.entrySet()) { en.setValue(catList.size()); var t = TABS.get(en.getKey()); catList.add(new Cat(t.getDisplayName(), t.getIconItem())); }
+        if (other) { otherCat = catList.size(); catList.add(new Cat(Component.literal("Other"), new ItemStack(Items.STICK))); }
+        for (Object[] r : raw) {
+            ItemStack st = (ItemStack) r[1]; int[] o = (int[]) r[3]; boolean tz = (Boolean) r[4];
+            int cat = tz ? taczCat : o != null ? tabCat.get(o[0]) : otherCat;
+            all.add(new Entry(st.getItem(), st, st.getHoverName().getString(), (ResourceLocation) r[0], (Boolean) r[2], cat, o == null ? 9999 : o[0], o == null ? 0 : o[1]));
+        }
+        if (catSel >= catList.size()) catSel = 0;
+        // creative order: tab by tab, inside a tab as the creative menu shows it; items in no tab last by name
+        all.sort(Comparator.comparingInt(Entry::tab).thenComparingInt(Entry::ord).thenComparing(e -> e.name().toLowerCase()));
         if (sel != null) { ResourceLocation k = sel.id(); sel = all.stream().filter(e -> e.id().equals(k)).findFirst().orElse(null); }
         refilter();
     }
@@ -123,7 +180,7 @@ public class BenchScreen extends Screen {
     private void refilter() {
         String q = box == null ? "" : box.getValue().trim().toLowerCase();
         view.clear();
-        for (Entry e : all) if ((showAll || e.can()) && (catSel == 0 || cat(e.item()) == catSel) && (q.isEmpty() || e.name().toLowerCase().contains(q) || e.id().toString().contains(q))) view.add(e);
+        for (Entry e : all) if ((showAll || e.can()) && (catSel == 0 || e.cat() == catSel) && (q.isEmpty() || e.name().toLowerCase().contains(q) || e.id().toString().contains(q))) view.add(e);
         scroll = 0;
     }
 
@@ -142,9 +199,9 @@ public class BenchScreen extends Screen {
         addRenderableWidget(allBtn);
         if (cook) addRenderableWidget(new PipBtn(left + 122, top + 3, 76, 12, Component.translatable("gui.zaiabench.tab.auto"), b -> Net.CH.sendToServer(new Net.Tab(origin, true))));
         cats.clear();
-        for (int i = 0; i < (cook ? 0 : CATICON.length); i++) {
+        for (int i = 0; i < (cook ? 0 : CAT_SLOTS); i++) {
             final int ci = i;
-            PipBtn t = new PipBtn(left + 9 + (i % 7) * 21, top + 36 + (i / 7) * 17, 20, 16, i == 0 ? Component.literal("ALL") : Component.empty(), b -> { catSel = ci; refilter(); });
+            PipBtn t = new PipBtn(left + 9 + (i % 7) * 21, top + 36 + (i / 7) * 17, 20, 16, Component.empty(), b -> clickCat(ci));
             cats.add(t);
             addRenderableWidget(t);
         }
@@ -243,7 +300,13 @@ public class BenchScreen extends Screen {
         Ui_line(g, left + 6, top + 16, left + W - 6);
         g.fill(left + 9, top + 19, left + 9 + 148, top + 33, CELLBG);
         g.renderOutline(left + 9, top + 19, 148, 14, box.isFocused() ? G : LINE);
-        for (int i = 0; i < cats.size(); i++) cats.get(i).on = i == catSel;
+        for (int i = 0; i < cats.size(); i++) {
+            int c = catAt(i);
+            var b = cats.get(i);
+            b.visible = c != -1;
+            b.on = c >= 0 && c == catSel;
+            b.setMessage(c == 0 ? Component.literal("ALL") : c == -2 ? Component.literal("<") : c == -3 ? Component.literal(">") : Component.empty());
+        }
         for (int i = 0; i < amts.size(); i++) amts.get(i).on = i == 3 ? amount < 0 : amount == AMT[i];
         int gx = left + 9, gy = top + GY;
         g.renderOutline(gx - 1, gy - 1, COLS * CELL + 2, ROWS * CELL + 2, LINE);
@@ -277,10 +340,10 @@ public class BenchScreen extends Screen {
             g.drawString(font, font.plainSubstrByWidth(sel.name(), 124), x0 + 20, y0, G, false);
         }
         super.render(g, mx, my, pt);
-        for (int i = 1; i < cats.size(); i++) { var t = cats.get(i); g.pose().pushPose(); g.pose().translate(t.getX() + 3, t.getY() + 1, 0); g.pose().scale(0.875f, 0.875f, 1f); g.renderItem(new ItemStack(CATICON[i]), 0, 0); g.pose().popPose(); }
+        for (int i = 0; i < cats.size(); i++) { int c = catAt(i); if (c <= 0) continue; var t = cats.get(i); g.pose().pushPose(); g.pose().translate(t.getX() + 3, t.getY() + 1, 0); g.pose().scale(0.875f, 0.875f, 1f); g.renderItem(catList.get(c).icon(), 0, 0); g.pose().popPose(); }
         if (sel == null) g.drawWordWrap(font, Component.translatable("gui.zaiabench.hint", radius), x0, top + 88, 146, DIM);
         else renderInfo(g, x0, top + 84);
-        for (int i = 0; i < cats.size(); i++) { var t = cats.get(i); if (mx >= t.getX() && mx < t.getX() + t.getWidth() && my >= t.getY() && my < t.getY() + t.getHeight()) g.renderTooltip(font, Component.literal(CATNAME[i]), mx, my); }
+        for (int i = 0; i < cats.size(); i++) { int c = catAt(i); var t = cats.get(i); if (c >= 0 && mx >= t.getX() && mx < t.getX() + t.getWidth() && my >= t.getY() && my < t.getY() + t.getHeight()) g.renderTooltip(font, catList.get(c).name(), mx, my); }
         if (hover != null) g.renderTooltip(font, hover.stack(), mx, my);
     }
 
