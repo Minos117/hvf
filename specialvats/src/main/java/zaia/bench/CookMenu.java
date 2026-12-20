@@ -40,12 +40,12 @@ public class CookMenu extends AbstractContainerMenu {
         addSlot(new Slot(fuel, 0, 26, 22) {
             @Override public boolean mayPlace(ItemStack s) { return ForgeHooks.getBurnTime(s, RecipeType.SMELTING) > 0; }
         });
-        for (int i = 0; i < 9; i++) addSlot(new Slot(black, i, 8 + i * 18, 62) {
+        for (int i = 0; i < 9; i++) addSlot(new Slot(black, i, 8 + i * 18, 76) {
             @Override public boolean mayPlace(ItemStack s) { return false; }
             @Override public boolean mayPickup(Player p) { return false; }
         });
-        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, 9 + r * 9 + c, 8 + c * 18, 94 + r * 18));
-        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 152));
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, 9 + r * 9 + c, 8 + c * 18, 108 + r * 18));
+        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 166));
         addDataSlots(data);
     }
 

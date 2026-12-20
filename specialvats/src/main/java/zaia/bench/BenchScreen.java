@@ -57,6 +57,8 @@ public class BenchScreen extends Screen {
         for (String t : new String[]{"GunId", "AmmoId", "AttachmentId", "BlockId"}) if (s.getTag().contains(t)) return s.getTag().getString(t);
         return "";
     }
+    private static final List<String> TAB_FIRST = List.of("minecraft:combat", "minecraft:tools_and_utilities", "minecraft:ingredients", "minecraft:building_blocks", "minecraft:colored_blocks", "minecraft:natural_blocks", "minecraft:functional_blocks", "minecraft:redstone_blocks");
+    private static final java.util.Set<String> TAB_SKIP = java.util.Set.of("minecraft:food_and_drinks", "minecraft:spawn_eggs", "minecraft:op_blocks");
     private static String okey(ItemStack s) { return ForgeRegistries.ITEMS.getKey(s.getItem()) + "|" + sub(s); }
     private static void buildTabs() {
         ORDER.clear(); TABS.clear();
@@ -66,8 +68,17 @@ public class BenchScreen extends Screen {
             net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(mc.player.connection.enabledFeatures(),
                     mc.options.operatorItemsTab().get() && mc.player.canUseGameMasterBlocks(), mc.level.registryAccess());
         } catch (Throwable ignored) { }
+        // order: weapons and gear first, then materials and building; food (cooking station), spawn eggs and op blocks have no category here; mod tabs follow in creative order
+        var reg = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB;
+        List<net.minecraft.world.item.CreativeModeTab> ordered = new ArrayList<>();
         for (var tab : net.minecraft.world.item.CreativeModeTabs.tabs()) {
             if (tab.getType() != net.minecraft.world.item.CreativeModeTab.Type.CATEGORY) continue;
+            var key = reg.getKey(tab);
+            if (key != null && TAB_SKIP.contains(key.toString())) continue;
+            ordered.add(tab);
+        }
+        ordered.sort(Comparator.comparingInt(t -> { var key = reg.getKey(t); int r = key == null ? -1 : TAB_FIRST.indexOf(key.toString()); return r < 0 ? 100 : r; }));
+        for (var tab : ordered) {
             int ti = TABS.size(), o = 0;
             boolean any = false;
             try {
@@ -310,6 +321,7 @@ public class BenchScreen extends Screen {
             b.setMessage(c == 0 ? Component.literal("ALL") : c == -2 ? Component.literal("<") : c == -3 ? Component.literal(">") : Component.empty());
         }
         for (int i = 0; i < amts.size(); i++) amts.get(i).on = i == 3 ? amount < 0 : amount == AMT[i];
+        if (cook) CookStatus.draw(g, font, origin, left + 9, top + 38, 148, pt, G, LINE, G);
         int gx = left + 9, gy = top + GY;
         g.renderOutline(gx - 1, gy - 1, COLS * CELL + 2, ROWS * CELL + 2, LINE);
         Entry hover = null;
