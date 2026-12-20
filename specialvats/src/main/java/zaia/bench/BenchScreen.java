@@ -51,6 +51,7 @@ public class BenchScreen extends Screen {
     /** creative tab position of each item (id + TACZ sub id), rebuilt when the screen opens */
     private static final java.util.Map<String, int[]> ORDER = new java.util.HashMap<>();
     private static final List<net.minecraft.world.item.CreativeModeTab> TABS = new ArrayList<>();
+    private static Object builtLevel;
     static String sub(ItemStack s) {
         if (!s.hasTag()) return "";
         for (String t : new String[]{"GunId", "AmmoId", "AttachmentId", "BlockId"}) if (s.getTag().contains(t)) return s.getTag().getString(t);
@@ -121,7 +122,8 @@ public class BenchScreen extends Screen {
 
     BenchScreen(BlockPos origin, int radius, List<ResourceLocation> ids, List<ResourceLocation> others, boolean pip, boolean cook) {
         super(Component.translatable(cook ? "gui.zaiabench.cook.title" : "gui.zaiabench.title"));
-        ORDER.clear();
+        var lv = net.minecraft.client.Minecraft.getInstance().level;
+        if (builtLevel != lv) { ORDER.clear(); TABS.clear(); builtLevel = lv; }      // the creative-tab order is rebuilt once per world, not on every open (that rebuild is slow with many mods)
         this.cook = cook;
         this.pip = pip;
         this.origin = origin;
