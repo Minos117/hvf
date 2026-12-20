@@ -87,6 +87,7 @@ public final class AutoTest {
         CompoundTag mt = hb.getTag().getCompound("Mob").copy();
         Vec3 a = Vec3.atBottomCenterOf(origin.offset(0, 0, -8));
         ally = EntityType.loadEntityRecursive(mt, l, x -> { x.moveTo(a.x, a.y, a.z, 0, 0); return x; });
+        ally.getPersistentData().putInt(Ally.MODE, 1);
         l.addFreshEntity(ally);
         enemy = EntityType.SPIDER.create(l);
         enemy.moveTo(a.x + 3, a.y, a.z, 0, 0);
@@ -98,6 +99,7 @@ public final class AutoTest {
         ServerLevel l = p.serverLevel();
         wither = EntityType.WITHER.create(l);
         wither.moveTo(origin.getX() + 0.5, origin.getY() + 1, origin.getZ() - 30.5, 0, 0);
+        if (wither instanceof net.minecraft.world.entity.Mob wm) wm.setNoAi(true);
         l.addFreshEntity(wither);
     }
 
