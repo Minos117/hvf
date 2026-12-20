@@ -26,5 +26,9 @@
  "gui.zaiagadgets.p.buffer": "Buffer: %s FE",
  "gui.zaiagadgets.s.gun": "Gun",
  "gui.zaiagadgets.s.battery": "Battery",
- "gui.zaiagadgets.s.ammo": "Ammo"
+ "gui.zaiagadgets.s.ammo": "Ammo",
+ "block.zaiagadgets.infinity_generator": "ZAIA Infinity Generator",
+ "block.zaiagadgets.infinity_part": "ZAIA Infinity Generator",
+ "msg.zaiagadgets.infinity": "Infinity Generator: %s FE/t per side, sending %s FE/t to %s machines",
+ "msg.zaiagadgets.infinity_space": "Needs a free space 4 long, 2 wide, 3 high"
 }

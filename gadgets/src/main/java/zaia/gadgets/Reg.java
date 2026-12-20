@@ -35,6 +35,11 @@ public final class Reg {
     public static final RegistryObject<Block> GENERATOR = BLOCKS.register("generator", GeneratorBlock::new);
     public static final RegistryObject<Item> GENERATOR_ITEM = ITEMS.register("generator", () -> new BlockItem(GENERATOR.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<GeneratorBE>> GENERATOR_BE = BES.register("generator", () -> BlockEntityType.Builder.of(GeneratorBE::new, GENERATOR.get()).build(null));
+    public static final RegistryObject<Block> INFINITY = BLOCKS.register("infinity_generator", InfinityBlock::new);
+    public static final RegistryObject<Block> INFINITY_PART = BLOCKS.register("infinity_part", InfinityBlock.Part::new);
+    public static final RegistryObject<Item> INFINITY_ITEM = ITEMS.register("infinity_generator", () -> new InfinityBlock.PlaceItem(INFINITY.get(), new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final RegistryObject<BlockEntityType<InfinityBlock.BE>> INFINITY_BE = BES.register("infinity_generator", () -> BlockEntityType.Builder.of(InfinityBlock.BE::new, INFINITY.get()).build(null));
+    public static final RegistryObject<BlockEntityType<InfinityBlock.PartBE>> INFINITY_PART_BE = BES.register("infinity_part", () -> BlockEntityType.Builder.of(InfinityBlock.PartBE::new, INFINITY_PART.get()).build(null));
     public static final RegistryObject<Block> CHARGER = BLOCKS.register("charger", ChargerBlock::new);
     public static final RegistryObject<Item> CHARGER_ITEM = ITEMS.register("charger", () -> new BlockItem(CHARGER.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<ChargerBE>> CHARGER_BE = BES.register("charger", () -> BlockEntityType.Builder.of(ChargerBE::new, CHARGER.get()).build(null));
@@ -55,6 +60,6 @@ public final class Reg {
 
     public static void tab(BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey() == CreativeModeTabs.COMBAT) { e.accept(MIRAGE); e.accept(DRONE_ITEM); e.accept(BATTERY); }
-        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(GENERATOR_ITEM); e.accept(CHARGER_ITEM); e.accept(CORE); }
+        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(GENERATOR_ITEM); e.accept(CHARGER_ITEM); e.accept(CORE); e.accept(INFINITY_ITEM); }
     }
 }

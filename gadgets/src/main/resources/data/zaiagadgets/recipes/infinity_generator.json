@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ENE",
+  "GCG",
+  "NEN"
+ ],
+ "key": {
+  "E": {
+   "item": "minecraft:end_crystal"
+  },
+  "N": {
+   "item": "minecraft:netherite_ingot"
+  },
+  "G": {
+   "item": "zaiagadgets:generator"
+  },
+  "C": {
+   "item": "zaiagadgets:fusion_core"
+  }
+ },
+ "result": {
+  "item": "zaiagadgets:infinity_generator"
+ }
+}

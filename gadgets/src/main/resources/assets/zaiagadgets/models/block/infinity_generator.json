@@ -1,0 +1,11 @@
+{
+ "loader": "forge:obj",
+ "model": "zaiagadgets:models/block/infinity_generator.obj",
+ "flip_v": true,
+ "automatic_culling": false,
+ "ambient_occlusion": false,
+ "textures": {
+  "particle": "zaiagadgets:block/gadget_palette",
+  "tex": "zaiagadgets:block/gadget_palette"
+ }
+}
