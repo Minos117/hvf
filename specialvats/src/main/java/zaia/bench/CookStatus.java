@@ -15,7 +15,7 @@ final class CookStatus {
         if (mc.level == null || !(mc.level.getBlockEntity(pos) instanceof CookBE be)) return;
         boolean on = !be.cur.isEmpty() && be.total > 0;
         if (!on) {
-            boolean noFuel = be.pool <= 0 && be.fuel.getItem(0).isEmpty();
+            boolean noFuel = be.pool < BenchConfig.COOK_COST.get() && be.fuel.getItem(0).isEmpty();
             g.drawString(f, Component.translatable(noFuel ? "gui.zaiabench.cook.nofuel" : "gui.zaiabench.cook.idle"), x, y + 9, noFuel ? 0xFFFF6A4A : ink, false);
             return;
         }
@@ -28,7 +28,7 @@ final class CookStatus {
         g.renderItem(be.out, x + 26, y + 9);
         int tx = x + 48;
         g.drawString(f, f.plainSubstrByWidth(be.cur.getHoverName().getString() + " > " + be.out.getHoverName().getString(), w - 48), tx, y + 9, ink, false);
-        g.fill(tx, y + 20, x + w, y + 25, barBg);
-        g.fill(tx + 1, y + 21, tx + 1 + Math.round((x + w - tx - 2) * p), y + 24, barFg);
+        g.fill(tx, y + 20, x + w, y + 24, barBg);
+        g.fill(tx + 1, y + 21, tx + 1 + Math.round((x + w - tx - 2) * p), y + 23, barFg);
     }
 }

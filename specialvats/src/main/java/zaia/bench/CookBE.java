@@ -34,7 +34,7 @@ public class CookBE extends BlockEntity {
 
     public CookBE(BlockPos pos, BlockState state) {
         super(Bench.COOK_BE.get(), pos, state);
-        fuel.addListener(c -> setChanged());
+        fuel.addListener(c -> sync());
         black.addListener(c -> setChanged());
     }
 

@@ -53,7 +53,7 @@ public class CookScreen extends AbstractContainerScreen<CookMenu> {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
         super.render(g, mx, my, pt);
-        CookStatus.draw(g, font, menu.pos, leftPos + 8, topPos + 38, imageWidth - 16, pt, 0xFF404040, 0xFF373737, 0xFFE8802A);
+        CookStatus.draw(g, font, menu.pos, leftPos + 8, topPos + 39, imageWidth - 16, pt, 0xFF404040, 0xFF373737, 0xFFE8802A);
         renderTooltip(g, mx, my);
     }
 }
