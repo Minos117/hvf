@@ -27,12 +27,16 @@
  "gui.zaiagadgets.s.gun": "Gun",
  "gui.zaiagadgets.s.battery": "Battery",
  "gui.zaiagadgets.s.ammo": "Ammo",
- "block.zaiagadgets.infinity_generator": "ZAIA Infinity Generator",
- "block.zaiagadgets.infinity_part": "ZAIA Infinity Generator",
+ "block.zaiagadgets.infinity_generator": "ZAIA Fusion Generator",
+ "block.zaiagadgets.infinity_part": "ZAIA Fusion Generator",
  "msg.zaiagadgets.infinity": "Infinity Generator: %s FE/t per side, sending %s FE/t to %s machines",
  "msg.zaiagadgets.infinity_space": "Needs a free space 4 long, 2 wide, 3 high",
  "item.zaiagadgets.drone_battery_2": "Drone Battery II",
  "item.zaiagadgets.drone_battery_3": "Drone Battery III",
  "item.zaiagadgets.drone_battery_infinity": "Infinity Drone Battery",
- "tip.zaiagadgets.infinite": "Never runs out"
+ "tip.zaiagadgets.infinite": "Never runs out",
+ "gui.zaiagadgets.fusion.on": "Infinite FE",
+ "gui.zaiagadgets.fusion.off": "Put in a Fusion Core",
+ "gui.zaiagadgets.fusion.fed": "Feeding %s",
+ "subtitles.zaiagadgets.laser": "Drone laser fires"
 }

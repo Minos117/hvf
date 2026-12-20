@@ -55,6 +55,11 @@ final class Service {
             if (!c.reach.contains(it)) { others.add(ForgeRegistries.ITEMS.getKey(it)); continue; }
             if (Planner.test(c, it, 1)) out.add(ForgeRegistries.ITEMS.getKey(it)); else others.add(ForgeRegistries.ITEMS.getKey(it));
         }
+        for (var e : Planner.tagged(p.serverLevel()).entrySet()) {
+            if (!allowed(p, o, e.getValue().result())) continue;
+            ResourceLocation key = tagId(e.getKey());
+            if (Planner.testRec(c, e.getValue(), 1)) out.add(key); else others.add(key);
+        }
         var log = com.mojang.logging.LogUtils.getLogger();
         log.info("[zaiabench] sources={} stock={} reachable={} craftable={} took {} ms", stg.sourceCount(), base.size(), c.reach.size(), out.size(), (System.nanoTime() - t0) / 1000000);
         int armorIdx = 0, armorOk = 0;
@@ -79,7 +84,54 @@ final class Service {
         return out;
     }
 
+    /** recipes with an NBT result travel as zaiarecipe:<namespace>/<path> */
+    static ResourceLocation tagId(ResourceLocation recipe) { return new ResourceLocation("zaiarecipe", recipe.getNamespace() + "/" + recipe.getPath()); }
+    public static ResourceLocation recipeOf(ResourceLocation id) {
+        if (!id.getNamespace().equals("zaiarecipe")) return null;
+        String s = id.getPath(); int i = s.indexOf('/');
+        return i < 0 ? null : new ResourceLocation(s.substring(0, i), s.substring(i + 1));
+    }
+
+    private static Net.Detail detailTagged(ServerPlayer p, BlockPos o, ResourceLocation id, Planner.Rec r, int units) {
+        List<Net.Cnt> none = List.of();
+        Map<Item, Integer> base = storage(p, o).count(p);
+        int max = Planner.maxRec(Planner.ctx(p.serverLevel(), base, false), r, BenchConfig.MAX_UNITS.get());
+        if (max <= 0) return new Net.Detail(id, 0, 0, none, none, none);
+        int u = units < 0 ? max : Math.max(1, Math.min(units, max));
+        Planner.Ctx c = Planner.ctx(p.serverLevel(), base, false);
+        if (!Planner.freshRec(c, r, u)) return new Net.Detail(id, 0, max, none, none, none);
+        List<Net.Cnt> steps = new ArrayList<>(), uses = new ArrayList<>(), extra = new ArrayList<>();
+        for (Planner.Step s : c.steps) if (s.rec() != r) steps.add(new Net.Cnt(ForgeRegistries.ITEMS.getKey(s.rec().result()), s.crafts() * s.rec().out()));
+        for (var e : Planner.delta(base, c.st).entrySet()) {
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(e.getKey());
+            if (e.getValue() < 0) uses.add(new Net.Cnt(k, -e.getValue())); else extra.add(new Net.Cnt(k, e.getValue()));
+        }
+        return new Net.Detail(id, u, max, steps, uses, extra);
+    }
+
+    private static void craftTagged(ServerPlayer p, BlockPos o, Planner.Rec r, int units) {
+        Storage st = storage(p, o);
+        Map<Item, Integer> base = st.count(p);
+        int max = Planner.maxRec(Planner.ctx(p.serverLevel(), base, false), r, BenchConfig.MAX_UNITS.get());
+        int u = units < 0 ? max : Math.min(units, max);
+        Planner.Ctx c = Planner.ctx(p.serverLevel(), base, false);
+        if (u <= 0 || !Planner.freshRec(c, r, u)) { p.displayClientMessage(Component.translatable("msg.zaiabench.fail"), true); return; }
+        Map<Item, Integer> d = Planner.delta(base, c.st);
+        for (var e : d.entrySet()) if (e.getValue() < 0 && st.extract(p, e.getKey(), -e.getValue(), true) < -e.getValue()) { p.displayClientMessage(Component.translatable("msg.zaiabench.fail"), true); return; }
+        for (var e : d.entrySet()) if (e.getValue() < 0) st.extract(p, e.getKey(), -e.getValue(), false);
+        for (var e : d.entrySet()) { int n = e.getValue(); while (n > 0) { int k = Math.min(n, e.getKey().getMaxStackSize()); ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(e.getKey(), k)); n -= k; } }
+        for (int i = 0; i < u; i++) ItemHandlerHelper.giveItemToPlayer(p, r.stack().copy());
+        p.displayClientMessage(Component.translatable("msg.zaiabench.done", r.stack().getHoverName(), u * r.stack().getCount()), true);
+        open(p, o);
+    }
+
     static Net.Detail detail(ServerPlayer p, BlockPos o, ResourceLocation id, int units) {
+        ResourceLocation rid = recipeOf(id);
+        if (rid != null) {
+            Planner.Rec r = Planner.tagged(p.serverLevel()).get(rid);
+            if (r != null && allowed(p, o, r.result())) return detailTagged(p, o, id, r, units);
+            return new Net.Detail(id, 0, 0, List.of(), List.of(), List.of());
+        }
         Item it = ForgeRegistries.ITEMS.getValue(id);
         List<Net.Cnt> none = List.of();
         if (it == null || it == Items.AIR || !allowed(p, o, it)) return new Net.Detail(id, 0, 0, none, none, none);
@@ -101,6 +153,12 @@ final class Service {
     }
 
     static void craft(ServerPlayer p, BlockPos o, ResourceLocation id, int units) {
+        ResourceLocation rid = recipeOf(id);
+        if (rid != null) {
+            Planner.Rec r = Planner.tagged(p.serverLevel()).get(rid);
+            if (r != null && allowed(p, o, r.result())) craftTagged(p, o, r, units);
+            return;
+        }
         Item it = ForgeRegistries.ITEMS.getValue(id);
         if (it == null || it == Items.AIR || !allowed(p, o, it)) return;
         Storage st = storage(p, o);

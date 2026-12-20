@@ -196,11 +196,15 @@ public class DroneEntity extends Entity {
         cooldown = Math.max(1, Math.round(1200f / Math.max(1, TaczLink.rpm(inv[0]))));
         Vec3 from = position().add(0, -0.1, 0), to = target.getEyePosition();
         Vec3 dir = to.subtract(from);
-        for (int i = 1; i <= 8; i++) { Vec3 q = from.add(dir.scale(i / 8.0)); sl.sendParticles(ParticleTypes.CRIT, q.x, q.y, q.z, 1, 0, 0, 0, 0); }
-        sl.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.NEUTRAL, 0.35f, 2.0f);
-        sl.playSound(null, getX(), getY(), getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 1.2f, 1.5f);
-        sl.playSound(null, getX(), getY(), getZ(), SoundEvents.CROSSBOW_SHOOT, SoundSource.NEUTRAL, 0.8f, 1.9f);
-        sl.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.NEUTRAL, 0.4f, 2.0f);
+        // red laser beam from both wing guns
+        var red = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1f, 0.1f, 0.08f), 0.9f);
+        Vec3 side = new Vec3(-dir.z, 0, dir.x).normalize().scale(0.9);
+        for (Vec3 g : new Vec3[]{from.add(side), from.subtract(side)}) {
+            Vec3 d = to.subtract(g);
+            int n = Math.max(6, (int) (d.length() * 3));
+            for (int i = 1; i <= n; i++) { Vec3 q = g.add(d.scale(i / (double) n)); sl.sendParticles(red, q.x, q.y, q.z, 1, 0, 0, 0, 0); }
+        }
+        sl.playSound(null, getX(), getY(), getZ(), Reg.LASER.get(), SoundSource.NEUTRAL, 1.2f, 0.9f + random.nextFloat() * 0.2f);
         target.invulnerableTime = 0;
         DamageSource src = op != null ? sl.damageSources().playerAttack(op) : sl.damageSources().generic();
         target.hurt(src, TaczLink.damage(inv[0]));

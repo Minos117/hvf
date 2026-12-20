@@ -100,9 +100,9 @@ public class BenchScreen extends Screen {
         all.clear();
         for (int k = 0; k < 2; k++) {
             for (ResourceLocation rl : k == 0 ? ids : others) {
-                Item it = ForgeRegistries.ITEMS.getValue(rl);
-                if (it == null || it == Items.AIR) continue;
-                all.add(new Entry(it, new ItemStack(it), it.getDescription().getString(), rl, k == 0));
+                ItemStack st = stackOf(rl);
+                if (st.isEmpty()) continue;
+                all.add(new Entry(st.getItem(), st, st.getHoverName().getString(), rl, k == 0));
             }
         }
         all.sort(Comparator.comparing((Entry e) -> !e.can()).thenComparing(e -> e.name().toLowerCase()));
@@ -211,8 +211,17 @@ public class BenchScreen extends Screen {
     }
 
     private static String nm(ResourceLocation id) {
-        Item it = ForgeRegistries.ITEMS.getValue(id);
-        return it == null ? id.toString() : it.getDescription().getString();
+        ItemStack st = stackOf(id);
+        return st.isEmpty() ? id.toString() : st.getHoverName().getString();
+    }
+
+    /** item id, or zaiarecipe:<ns>/<path> for a recipe with an NBT result (looked up in the client's recipe list) */
+    static ItemStack stackOf(ResourceLocation id) {
+        ResourceLocation rid = Service.recipeOf(id);
+        if (rid == null) { Item it = ForgeRegistries.ITEMS.getValue(id); return it == null || it == Items.AIR ? ItemStack.EMPTY : new ItemStack(it); }
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.level == null) return ItemStack.EMPTY;
+        return mc.level.getRecipeManager().byKey(rid).map(r -> r.getResultItem(mc.level.registryAccess()).copy()).orElse(ItemStack.EMPTY);
     }
 
     @Override

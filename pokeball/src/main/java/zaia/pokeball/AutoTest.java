@@ -164,6 +164,8 @@ public final class AutoTest {
         ServerLevel l = p.serverLevel();
         inf = origin.offset(17, 0, 0);
         say("infinity generator placed=" + useOn(p, "zaiagadgets:infinity_generator", inf) + " block=" + l.getBlockState(inf).getBlock());
+        if (l.getBlockEntity(inf) instanceof net.minecraft.world.Container box) box.setItem(0, new ItemStack(item("zaiagadgets:fusion_core")));
+        else say("FAIL fusion generator has no core slot");
         melt = inf.offset(2, 0, 1);
         say("cobble melter placed=" + useOn(p, "zaiacrusher:cobble_melter", melt) + " block=" + l.getBlockState(melt).getBlock());
         var top = l.getBlockEntity(melt.above(8));
@@ -204,6 +206,9 @@ public final class AutoTest {
             m.setAccessible(true);
             java.util.Map<?, ?> idx = (java.util.Map<?, ?>) m.invoke(null, l, false);
             boolean glass = idx.containsKey(Items.GLASS), cut = idx.containsKey(Items.STONE_BRICK_WALL), crafting = idx.containsKey(Items.CHEST);
+     int guns = 0;
+            try { var tg = Class.forName("zaia.bench.Planner").getDeclaredMethod("tagged", ServerLevel.class); tg.setAccessible(true); guns = ((java.util.Map<?, ?>) tg.invoke(null, l)).size(); } catch (Throwable ignored) { }
+            say("Workbench recipes with NBT results (TACZ guns need TACZ, not in this test): " + guns);
             say((glass && crafting ? "PASS" : "FAIL") + " Workbench recipes: " + idx.size() + " items, furnace (glass)=" + glass + ", stonecutter (stone brick wall)=" + cut + ", crafting (chest)=" + crafting);
         } catch (Throwable e) { say("FAIL Workbench index: " + e); }
     }
@@ -216,7 +221,7 @@ public final class AutoTest {
         if (mid != null) mid.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY, net.minecraft.core.Direction.EAST).ifPresent(e -> fe[0] = e.getEnergyStored());
         var bottom = l.getBlockEntity(melt);
         if (bottom != null) bottom.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER, net.minecraft.core.Direction.DOWN).ifPresent(f -> lava[0] = f.getFluidInTank(0).getAmount());
-        say((fe[0] > 0 ? "PASS" : "FAIL") + " Infinity Generator powered the melter: melter FE=" + fe[0]);
+        say((fe[0] > 0 ? "PASS" : "FAIL") + " Fusion Generator (with a Fusion Core) powered the melter: melter FE=" + fe[0]);
         say((lava[0] > 0 ? "PASS" : "FAIL") + " Cobble Melter made lava: " + lava[0] + " mB");
         say((l.getBlockState(drone).getBlock() != net.minecraft.world.level.block.Blocks.AIR ? "PASS" : "FAIL") + " drone block with the new model placed");
     }

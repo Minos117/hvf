@@ -26,12 +26,16 @@
  "gui.zaiagadgets.s.gun": "ปืน",
  "gui.zaiagadgets.s.battery": "แบต",
  "gui.zaiagadgets.s.ammo": "กระสุน",
- "block.zaiagadgets.infinity_generator": "ZAIA เครื่องปั่นไฟไม่จำกัด",
- "block.zaiagadgets.infinity_part": "ZAIA เครื่องปั่นไฟไม่จำกัด",
+ "block.zaiagadgets.infinity_generator": "ZAIA เครื่องปั่นไฟฟิวชั่น",
+ "block.zaiagadgets.infinity_part": "ZAIA เครื่องปั่นไฟฟิวชั่น",
  "msg.zaiagadgets.infinity": "เครื่องปั่นไฟไม่จำกัด: %s FE/t ต่อด้าน กำลังส่ง %s FE/t ให้ %s เครื่อง",
  "msg.zaiagadgets.infinity_space": "ต้องมีที่ว่าง ยาว 4 กว้าง 2 สูง 3",
  "item.zaiagadgets.drone_battery_2": "แบตเตอรี่โดรน II",
  "item.zaiagadgets.drone_battery_3": "แบตเตอรี่โดรน III",
  "item.zaiagadgets.drone_battery_infinity": "แบตเตอรี่โดรนไม่จำกัด",
- "tip.zaiagadgets.infinite": "ไฟไม่มีวันหมด"
+ "tip.zaiagadgets.infinite": "ไฟไม่มีวันหมด",
+ "gui.zaiagadgets.fusion.on": "ไฟไม่จำกัด",
+ "gui.zaiagadgets.fusion.off": "ใส่ Fusion Core",
+ "gui.zaiagadgets.fusion.fed": "ส่งไฟให้ %s เครื่อง",
+ "subtitles.zaiagadgets.laser": "โดรนยิงเลเซอร์"
 }

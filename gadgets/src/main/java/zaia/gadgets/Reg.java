@@ -21,6 +21,8 @@ public final class Reg {
     public static final DeferredRegister<BlockEntityType<?>> BES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, "zaiagadgets");
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, "zaiagadgets");
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, "zaiagadgets");
+    public static final DeferredRegister<net.minecraft.sounds.SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, "zaiagadgets");
+    public static final RegistryObject<net.minecraft.sounds.SoundEvent> LASER = SOUNDS.register("laser", () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new net.minecraft.resources.ResourceLocation("zaiagadgets", "laser")));
 
     public static final RegistryObject<Item> MIRAGE = ITEMS.register("mirage_edge", MirageEdge::new);
     /** Hidden item whose model is the 3D sword; only used to draw the orbiting / flying swords. */
@@ -59,10 +61,10 @@ public final class Reg {
     public static final RegistryObject<MenuType<DroneMenu>> DRONE_MENU = MENUS.register("drone", () -> IForgeMenuType.create(DroneMenu::new));
     public static final RegistryObject<EntityType<DroneEntity>> DRONE = ENTITIES.register("drone",
             () -> EntityType.Builder.<DroneEntity>of(DroneEntity::new, MobCategory.MISC)
-                    .sized(0.9f, 0.6f).clientTrackingRange(10).updateInterval(1).fireImmune().build("drone"));
+                    .sized(2.4f, 0.6f).clientTrackingRange(10).updateInterval(1).fireImmune().build("drone"));
 
     public static void tab(BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey() == CreativeModeTabs.COMBAT) { e.accept(MIRAGE); e.accept(DRONE_ITEM); e.accept(BATTERY); e.accept(BATTERY2); e.accept(BATTERY3); e.accept(BATTERY_INF); }
-        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(GENERATOR_ITEM); e.accept(CHARGER_ITEM); e.accept(CORE); e.accept(INFINITY_ITEM); }
+        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(CHARGER_ITEM); e.accept(CORE); e.accept(INFINITY_ITEM); }
     }
 }

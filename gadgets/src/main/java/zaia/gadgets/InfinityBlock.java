@@ -64,9 +64,13 @@ public class InfinityBlock extends BaseEntityBlock {
     }
 
     @Override public InteractionResult use(BlockState s, Level l, BlockPos p, Player pl, InteractionHand h, BlockHitResult r) { return info(l, p, pl); }
+    /** opens the Fusion Core slot */
     static InteractionResult info(Level l, BlockPos ctrl, Player pl) {
-        if (!l.isClientSide && l.getBlockEntity(ctrl) instanceof BE be)
-            pl.displayClientMessage(Component.translatable("msg.zaiagadgets.infinity", GConfig.INF_OUT.get(), be.lastSent, be.receivers), true);
+        if (!l.isClientSide && l.getBlockEntity(ctrl) instanceof BE be && pl instanceof net.minecraft.server.level.ServerPlayer sp)
+            net.minecraftforge.network.NetworkHooks.openScreen(sp, new net.minecraft.world.MenuProvider() {
+                @Override public Component getDisplayName() { return Component.translatable("block.zaiagadgets.infinity_generator"); }
+                @Override public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int id, net.minecraft.world.entity.player.Inventory inv, Player pp) { return new PowerMenu(Reg.GENERATOR_MENU.get(), id, inv, be, be.data); }
+            }, ctrl);
         return InteractionResult.sidedSuccess(l.isClientSide);
     }
 
@@ -80,6 +84,7 @@ public class InfinityBlock extends BaseEntityBlock {
         busy = true;
         try {
             boolean drop = !creative; creative = false;
+            if (l.getBlockEntity(c) instanceof BE be) { Containers.dropContents(l, c, be); }
             for (BlockPos q : blocks(c, k)) if (!q.equals(c) && l.getBlockState(q).is(Reg.INFINITY_PART.get())) l.removeBlock(q, false);
             if (l.getBlockState(c).is(Reg.INFINITY.get())) l.removeBlock(c, false);
             if (drop) Containers.dropItemStack(l, c.getX() + .5, c.getY() + .5, c.getZ() + .5, new ItemStack(Reg.INFINITY_ITEM.get()));
@@ -87,13 +92,35 @@ public class InfinityBlock extends BaseEntityBlock {
     }
 
     /** the controller: pushes power to every receiver around the whole machine */
-    public static class BE extends BlockEntity {
-        private List<BlockPos[]> faces;   // {neighbour, direction-from-neighbour encoded as pos of machine block}
+    public static class BE extends BlockEntity implements net.minecraft.world.Container {
+        private List<BlockPos[]> faces;   // {neighbour, machine block it touches}
         int lastSent, receivers, look;
+        ItemStack core = ItemStack.EMPTY;
         public BE(BlockPos p, BlockState s) { super(Reg.INFINITY_BE.get(), p, s); }
+
+        boolean running() { return core.getItem() instanceof FusionCoreItem; }
+
+        /** 0 = machines fed, 1 = 100 when a core is in, 2 = marker for the screen */
+        final net.minecraft.world.inventory.ContainerData data = new net.minecraft.world.inventory.ContainerData() {
+            @Override public int get(int i) { return i == 0 ? receivers : i == 1 ? (running() ? 100 : 0) : 9999; }
+            @Override public void set(int i, int v) { }
+            @Override public int getCount() { return 3; }
+        };
+
+        @Override public int getContainerSize() { return 1; }
+        @Override public boolean isEmpty() { return core.isEmpty(); }
+        @Override public ItemStack getItem(int i) { return core; }
+        @Override public ItemStack removeItem(int i, int n) { ItemStack r = core.split(n); setChanged(); return r; }
+        @Override public ItemStack removeItemNoUpdate(int i) { ItemStack r = core; core = ItemStack.EMPTY; return r; }
+        @Override public void setItem(int i, ItemStack s) { core = s; setChanged(); }
+        @Override public boolean stillValid(Player p) { return level != null && level.getBlockEntity(worldPosition) == this && p.distanceToSqr(worldPosition.getX() + .5, worldPosition.getY() + 1.5, worldPosition.getZ() + .5) <= 144; }
+        @Override public void clearContent() { core = ItemStack.EMPTY; setChanged(); }
+        @Override protected void saveAdditional(CompoundTag t) { super.saveAdditional(t); if (!core.isEmpty()) t.put("Core", core.save(new CompoundTag())); }
+        @Override public void load(CompoundTag t) { super.load(t); core = t.contains("Core") ? ItemStack.of(t.getCompound("Core")) : ItemStack.EMPTY; }
 
         void tick() {
             if (faces == null || ++look >= 100) { look = 0; rebuild(); }
+            if (!running()) { lastSent = 0; receivers = 0; return; }
             int amt = GConfig.INF_OUT.get(), sent = 0, n = 0;
             for (BlockPos[] f : faces) {
                 BlockEntity b = level.getBlockEntity(f[0]);
@@ -120,10 +147,10 @@ public class InfinityBlock extends BaseEntityBlock {
 
         final LazyOptional<IEnergyStorage> energy = LazyOptional.of(() -> new IEnergyStorage() {
             @Override public int receiveEnergy(int n, boolean sim) { return 0; }
-            @Override public int extractEnergy(int n, boolean sim) { return Math.min(n, GConfig.INF_OUT.get()); }
-            @Override public int getEnergyStored() { return Integer.MAX_VALUE / 2; }
+            @Override public int extractEnergy(int n, boolean sim) { return running() ? Math.min(n, GConfig.INF_OUT.get()) : 0; }
+            @Override public int getEnergyStored() { return running() ? Integer.MAX_VALUE / 2 : 0; }
             @Override public int getMaxEnergyStored() { return Integer.MAX_VALUE / 2; }
-            @Override public boolean canExtract() { return true; }
+            @Override public boolean canExtract() { return running(); }
             @Override public boolean canReceive() { return false; }
         });
         @NotNull @Override public <T> LazyOptional<T> getCapability(@NotNull Capability<T> c, @Nullable Direction side) {

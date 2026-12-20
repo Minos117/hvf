@@ -23,7 +23,14 @@ public class PowerScreen extends AbstractContainerScreen<PowerMenu> {
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         super.renderLabels(g, mx, my);
-String fe = "FE " + menu.data.get(0);
+        if (menu.data.get(2) == 9999) {
+            Gui.label(g, font, Component.translatable("gui.zaiagadgets.p.core"), 80, 25);
+            boolean on = menu.data.get(1) > 0;
+            g.drawString(font, Component.translatable(on ? "gui.zaiagadgets.fusion.on" : "gui.zaiagadgets.fusion.off"), 8, 58, on ? 0x2E7D32 : 0xA03030, false);
+            if (on) g.drawString(font, Component.translatable("gui.zaiagadgets.fusion.fed", menu.data.get(0)), 100, 58, 0x404040, false);
+            return;
+        }
+        String fe = "FE " + menu.data.get(0);
         g.drawString(font, fe, 8, 58, 0x404040, false);
         if (menu.slots() == 1) {
             Gui.label(g, font, Component.translatable("gui.zaiagadgets.p.core"), 80, 25);

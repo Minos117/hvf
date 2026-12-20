@@ -18,6 +18,7 @@ public class ZaiaGadgets {
         Reg.BES.register(bus);
         Reg.MENUS.register(bus);
         Reg.ENTITIES.register(bus);
+        Reg.SOUNDS.register(bus);
         bus.addListener(Reg::tab);
     }
 }
