@@ -52,6 +52,7 @@ public final class AutoTestClient {
                 case 180 -> server.execute(() -> AutoTest.checkBoss(sp, "after normal Poke Ball"));
                 case 186 -> server.execute(() -> AutoTest.throwBall(sp, true));
                 case 590 -> server.execute(() -> AutoTest.checkBoss(sp, "after Master Ball"));
+                case 120, 300 -> server.execute(() -> AutoTest.allyDebug("t" + t));
                 case 200 -> look(server, sp, AutoTest.origin.getX() + 1.5, AutoTest.origin.getY() + 9, AutoTest.origin.getZ() - 5, AutoTest.origin.getX() + 1.5, AutoTest.origin.getY(), AutoTest.origin.getZ() + 6);
                 case 280 -> shot(mc, "01_overview");
                 case 596 -> { var b = AutoTest.stations[2]; if (b != null) look(server, sp, b.getX() + 1.7, b.getY() + 2.2, b.getZ() + 1.4, b.getX() + 0.4, b.getY() + 1.45, b.getZ() + 0.4); }
@@ -75,6 +76,7 @@ public final class AutoTestClient {
                 case 980 -> shot(mc, "12_ally_panel");
                 case 990 -> { if (mc.player != null) mc.player.closeContainer(); mc.options.hideGui = true; }
                 case 1000 -> server.execute(() -> AutoTest.otherSetup(sp));
+                case 1010, 1060, 1150 -> server.execute(() -> AutoTest.allyDebug("t" + t));
                 case 1030 -> { var b = AutoTest.inf; if (b != null) look(server, sp, b.getX() + 9, b.getY() + 6, b.getZ() - 6, b.getX() + 1.5, b.getY() + 2.5, b.getZ() + 2); }
                 case 1080 -> shot(mc, "13_infinity_generator_and_melter");
                 case 1090 -> { var b = AutoTest.inf; if (b != null) look(server, sp, b.getX() - 4.5, b.getY() + 2.6, b.getZ() + 4.5, b.getX() - 0.2, b.getY() + 1.4, b.getZ() + 2); }

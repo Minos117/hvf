@@ -220,6 +220,17 @@ public final class AutoTest {
             l.addFreshEntity(gunTarget);
         } catch (Throwable e) { say("FAIL TACZ gun setup: " + e); }
     }
+    static void allyDebug(String when) {
+        for (Entity e : new Entity[]{ally, gunAlly}) {
+            if (!(e instanceof net.minecraft.world.entity.Mob m)) continue;
+            StringBuilder g = new StringBuilder();
+            m.goalSelector.getRunningGoals().forEach(w -> g.append(w.getGoal().getClass().getSimpleName()).append(' '));
+            StringBuilder t = new StringBuilder();
+            m.targetSelector.getAvailableGoals().forEach(w -> t.append(w.getGoal().getClass().getSimpleName()).append(w.isRunning() ? "* " : " "));
+            say("debug " + when + " " + m.getType().toShortString() + ": target=" + (m.getTarget() == null ? "none" : m.getTarget().getType().toShortString())
+                    + " noAi=" + m.isNoAi() + " gun=" + Guns.isGun(m.getMainHandItem()) + " armed=" + Guns.armed(m) + " running=[" + g + "] targetGoals=[" + t + "] mode=" + m.getPersistentData().getInt(Ally.MODE) + " ally=" + Ally.isAlly(m));
+        }
+    }
     static void gunResult() {
         if (gunAlly == null) return;
         int left = -1;
