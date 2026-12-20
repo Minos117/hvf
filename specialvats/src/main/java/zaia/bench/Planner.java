@@ -53,6 +53,11 @@ public final class Planner {
         return out;
     }
 
+    private static boolean taczType(net.minecraft.world.item.crafting.Recipe<?> r) {
+        var t = net.minecraftforge.registries.ForgeRegistries.RECIPE_TYPES.getKey(r.getType());
+        return t != null && t.getNamespace().equals("tacz");
+    }
+
     static synchronized Map<Item, List<Rec>> index(ServerLevel l, boolean small) {
         RecipeManager rm = l.getRecipeManager();
         if (rm != cacheKey) { cache = null; cacheSmall = null; }
@@ -66,10 +71,13 @@ public final class Planner {
             // the 2x2 pocket grid only knows crafting-table recipes; the Workbench takes every recipe type of every mod (furnace, stonecutter, Create, ...)
             if (small && !(r instanceof CraftingRecipe cr && cr.canCraftInDimensions(2, 2))) continue;
             if (r.getType() == RecipeType.SMITHING) continue;
+            if (taczType(r)) continue;       // TACZ guns, attachments and ammo are crafted at TACZ's own Gun Smith tables, not here
             try {
                 if (r instanceof CustomRecipe) { why.computeIfAbsent("custom", k -> new ArrayList<>()).add(r.getId().toString()); continue; }
                 ItemStack res = r.getResultItem(l.registryAccess());
                 if (res.isEmpty()) { why.computeIfAbsent("emptyResult", k -> new ArrayList<>()).add(r.getId().toString()); continue; }
+                var rk = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(res.getItem());
+                if (rk != null && rk.getNamespace().equals("tacz")) continue;
                 boolean withTag = !Storage.plainTag(res);
                 if (withTag && small) continue;
                 LinkedHashMap<List<Item>, Integer> g = new LinkedHashMap<>();
