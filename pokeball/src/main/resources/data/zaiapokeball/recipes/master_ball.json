@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "ADA",
+  "DBD",
+  "ADA"
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:amethyst_shard"
+  },
+  "D": {
+   "item": "minecraft:diamond"
+  },
+  "B": {
+   "item": "zaiapokeball:pokeball"
+  }
+ },
+ "result": {
+  "item": "zaiapokeball:master_ball"
+ }
+}

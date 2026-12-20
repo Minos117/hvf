@@ -1,0 +1,9 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "zaiapokeball:block/station_part"
+   }
+  }
+ ]
+}

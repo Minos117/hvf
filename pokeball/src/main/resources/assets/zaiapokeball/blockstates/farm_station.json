@@ -1,0 +1,160 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "rot": "0"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_farm",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "rot": "0",
+    "loaded": "true"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_ball",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "rot": "0",
+    "port_a": "true"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_port_a",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "rot": "0",
+    "port_b": "true"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_port_b",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "rot": "1"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_farm",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "rot": "1",
+    "loaded": "true"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_ball",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "rot": "1",
+    "port_a": "true"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_port_a",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "rot": "1",
+    "port_b": "true"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_port_b",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "rot": "2"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_farm",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "rot": "2",
+    "loaded": "true"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_ball",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "rot": "2",
+    "port_a": "true"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_port_a",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "rot": "2",
+    "port_b": "true"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_port_b",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "rot": "3"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_farm",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "rot": "3",
+    "loaded": "true"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_ball",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "rot": "3",
+    "port_a": "true"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_port_a",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "rot": "3",
+    "port_b": "true"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_port_b",
+    "y": 270
+   }
+  }
+ ]
+}

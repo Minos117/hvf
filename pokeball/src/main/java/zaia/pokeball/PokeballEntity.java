@@ -29,24 +29,28 @@ public class PokeballEntity extends ThrowableItemProjectile {
     @Override protected Item getDefaultItem() { return ZaiaPokeball.BALL.get(); }
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket() { return NetworkHooks.getEntitySpawningPacket(this); }
 
-    private boolean isFull() { return getItem().is(ZaiaPokeball.FULL.get()); }
+    private boolean isFull() { return getItem().is(ZaiaPokeball.FULL.get()) || getItem().is(ZaiaPokeball.MASTER_FULL.get()); }
+    private boolean isMaster() { return getItem().is(ZaiaPokeball.MASTER.get()) || getItem().is(ZaiaPokeball.MASTER_FULL.get()); }
+    private ItemStack empty() { return new ItemStack(isMaster() ? ZaiaPokeball.MASTER.get() : ZaiaPokeball.BALL.get()); }
 
     @Override protected void onHitEntity(EntityHitResult r) {
         if (level().isClientSide) return;
         Entity t = r.getEntity();
         if (isFull()) { release(t.position()); return; }
-        if (!(t instanceof LivingEntity le) || t instanceof Player || !le.isAlive() || t.getType().is(Tags.EntityTypes.BOSSES)) {
+        if (t instanceof net.minecraft.world.entity.boss.EnderDragonPart part) t = part.parentMob;
+        boolean boss = t.getType().is(Tags.EntityTypes.BOSSES) || t instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon || t instanceof net.minecraft.world.entity.boss.wither.WitherBoss;
+        if (!(t instanceof LivingEntity le) || t instanceof Player || !le.isAlive() || (boss && !isMaster())) {
             if (getOwner() instanceof Player p) p.displayClientMessage(Component.translatable("msg.zaiapokeball.cant"), true);
             giveBack(position());
             return;
         }
         Player owner = getOwner() instanceof Player p ? p : null;
-        double chance = owner != null && owner.getAbilities().instabuild ? 1.0 : Math.min(0.95, 0.2 + 0.75 * (1.0 - le.getHealth() / Math.max(1f, le.getMaxHealth())));
+        double chance = isMaster() || (owner != null && (owner.getAbilities().instabuild || Ally.sameTeam(le, owner))) ? 1.0 : Math.min(0.95, 0.2 + 0.75 * (1.0 - le.getHealth() / Math.max(1f, le.getMaxHealth())));
         String name = le.getName().getString();
         CompoundTag tag = new CompoundTag();
         if (random.nextDouble() < chance && le.save(tag)) {
             tag.remove("UUID"); tag.remove("Passengers"); tag.remove("Motion"); tag.remove("Pos");
-            ItemStack full = new ItemStack(ZaiaPokeball.FULL.get());
+            ItemStack full = new ItemStack(isMaster() ? ZaiaPokeball.MASTER_FULL.get() : ZaiaPokeball.FULL.get());
             CompoundTag it = full.getOrCreateTag();
             it.put("Mob", tag);
             it.putString("MobName", name);
@@ -80,6 +84,7 @@ public class PokeballEntity extends ThrowableItemProjectile {
         CompoundTag t = getItem().getTag();
         if (t != null && t.contains("Mob")) {
             CompoundTag mob = t.getCompound("Mob").copy();
+            Ally.tagNbt(mob, getOwner() instanceof Player p ? p.getUUID() : null);
             Entity e = EntityType.loadEntityRecursive(mob, level(), x -> { x.moveTo(at.x, at.y, at.z, random.nextFloat() * 360f, 0f); return x; });
             if (e != null) {
                 level().addFreshEntity(e);
@@ -87,11 +92,11 @@ public class PokeballEntity extends ThrowableItemProjectile {
                 level().playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.7f, 1.2f);
             }
         }
-        drop(new ItemStack(ZaiaPokeball.BALL.get()), at);
+        drop(empty(), at);
         discard();
     }
 
-    private void giveBack(Vec3 at) { drop(new ItemStack(ZaiaPokeball.BALL.get()), at); discard(); }
+    private void giveBack(Vec3 at) { drop(empty(), at); discard(); }
 
     private void drop(ItemStack s, Vec3 at) { level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level(), at.x, at.y + 0.2, at.z, s)); }
 }

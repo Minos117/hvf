@@ -1,0 +1,45 @@
+name: autotest
+on:
+  workflow_dispatch:
+  push:
+    paths: ['pokeball/**', '.github/workflows/autotest.yml']
+permissions:
+  contents: write
+jobs:
+  pokeball:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: '8.8' }
+      - name: Install virtual screen + software OpenGL
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils > /dev/null
+      - name: Prepare run folder
+        run: |
+          mkdir -p pokeball/run
+          printf 'onboardAccessibility:false\ntutorialStep:none\nrenderDistance:5\nsimulationDistance:5\npauseOnLostFocus:false\nnarrator:0\njoinedFirstServer:true\nskipMultiplayerWarning:true\ngraphicsMode:0\nmaxFps:30\nguiScale:2\nsoundCategory_master:0.0\n' > pokeball/run/options.txt
+      - name: Run Minecraft self test
+        env: { ZAIA_AUTOTEST: '1', LIBGL_ALWAYS_SOFTWARE: '1' }
+        run: |
+          set +e
+          timeout 30m xvfb-run -a -s "-screen 0 1280x720x24" gradle :pokeball:runClient --no-daemon > run.log 2>&1
+          echo "exit $?"
+          grep -E "ZAIA-AUTOTEST|Exception|Error|FATAL" run.log | grep -v "OpenAL\|ALC\|sound" | head -200
+          exit 0
+      - name: Save results to the autotest-results branch
+        run: |
+          mkdir -p /tmp/res
+          cp pokeball/run/zaia_autotest.txt /tmp/res/ 2>/dev/null || echo "no result file" > /tmp/res/zaia_autotest.txt
+          cp pokeball/run/screenshots/*.png /tmp/res/ 2>/dev/null || true
+          grep -E "ZAIA-AUTOTEST|Exception|ERROR|FATAL|Caused by" run.log | head -400 > /tmp/res/log_excerpt.txt || true
+          tail -300 run.log > /tmp/res/log_tail.txt
+          cp pokeball/run/crash-reports/*.txt /tmp/res/ 2>/dev/null || true
+          cd /tmp/res
+          git init -q && git checkout -q -b autotest-results
+          git config user.name "autotest" && git config user.email "autotest@users.noreply.github.com"
+          echo "run ${{ github.run_number }} commit ${{ github.sha }}" > RUN.txt
+          git add -A && git commit -qm "autotest run ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" autotest-results

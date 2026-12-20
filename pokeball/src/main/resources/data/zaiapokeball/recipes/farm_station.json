@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " C ",
+  "ITI",
+  "PPP"
+ ],
+ "key": {
+  "C": {
+   "item": "zaiapokeball:chip_blank"
+  },
+  "I": {
+   "item": "minecraft:iron_ingot"
+  },
+  "T": {
+   "item": "minecraft:iron_hoe"
+  },
+  "P": {
+   "tag": "minecraft:planks"
+  }
+ },
+ "result": {
+  "item": "zaiapokeball:farm_station"
+ }
+}

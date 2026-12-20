@@ -1,0 +1,11 @@
+{
+ "loader": "forge:obj",
+ "model": "zaiapokeball:models/block/station_ore.obj",
+ "flip_v": true,
+ "automatic_culling": false,
+ "ambient_occlusion": false,
+ "textures": {
+  "particle": "zaiapokeball:block/station_palette",
+  "tex": "zaiapokeball:block/station_palette"
+ }
+}

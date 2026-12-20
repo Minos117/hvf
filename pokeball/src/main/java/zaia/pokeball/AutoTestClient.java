@@ -1,0 +1,94 @@
+package zaia.pokeball;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+import java.util.function.Consumer;
+
+/** drives the self test from the client: makes a flat creative world, runs the server checks, takes screenshots, quits */
+public final class AutoTestClient {
+    static int state, t;
+
+    @SubscribeEvent
+    public static void tick(TickEvent.ClientTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getInstance();
+        try {
+            if (state == 0 && mc.screen instanceof TitleScreen) {
+                state = 1;
+                AutoTest.say("creating test world");
+                GameRules rules = new GameRules();
+                LevelSettings ls = new LevelSettings("zaia_autotest", GameType.CREATIVE, false, Difficulty.EASY, true, rules, WorldDataConfiguration.DEFAULT);
+                mc.createWorldOpenFlows().createFreshLevel("zaia_autotest", ls, new WorldOptions(12345L, false, false),
+                        ra -> ra.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions());
+                return;
+            }
+            if (state == 1 && mc.player != null && mc.getSingleplayerServer() != null && mc.level != null) { state = 2; t = 0; AutoTest.say("joined world"); }
+            if (state != 2) return;
+            t++;
+            var server = mc.getSingleplayerServer();
+            ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
+            if (sp == null) return;
+            switch (t) {
+                case 40 -> { mc.options.hideGui = true; server.execute(() -> { sp.getAbilities().flying = true; sp.onUpdateAbilities(); AutoTest.setup(sp); }); }
+                case 60 -> server.execute(() -> AutoTest.spawnWither(sp));
+                case 64 -> server.execute(() -> AutoTest.throwBall(sp, false));
+                case 90 -> server.execute(() -> AutoTest.checkBoss(sp, "after normal Poke Ball"));
+                case 95 -> server.execute(() -> AutoTest.throwBall(sp, true));
+                case 125 -> server.execute(() -> AutoTest.checkBoss(sp, "after Master Ball"));
+                case 200 -> look(server, sp, AutoTest.origin.getX() + 1.5, AutoTest.origin.getY() + 9, AutoTest.origin.getZ() - 5, AutoTest.origin.getX() + 1.5, AutoTest.origin.getY(), AutoTest.origin.getZ() + 6);
+                case 260 -> shot(mc, "01_overview");
+                case 640 -> look(server, sp, AutoTest.origin.getX() + 4, AutoTest.origin.getY() + 3, AutoTest.origin.getZ() - 13, AutoTest.origin.getX(), AutoTest.origin.getY(), AutoTest.origin.getZ() - 8);
+                case 700 -> shot(mc, "06_ally_fight");
+                case 760 -> { mc.options.hideGui = false; server.execute(() -> AutoTest.openGui(sp, 0)); }
+                case 800 -> shot(mc, "07_gui_logging");
+                case 810 -> { if (mc.player != null) mc.player.closeContainer(); server.execute(() -> AutoTest.openGui(sp, 2)); }
+                case 850 -> shot(mc, "08_gui_ore");
+                case 860 -> { if (mc.player != null) mc.player.closeContainer(); server.execute(() -> AutoTest.openGui(sp, 3)); }
+                case 900 -> shot(mc, "09_gui_farm");
+                case 910 -> { if (mc.player != null) mc.player.closeContainer(); mc.options.hideGui = true; }
+                case 1300 -> server.execute(() -> AutoTest.results(sp, 1300 - 40));
+                case 1340 -> { AutoTest.say("done, quitting"); Runtime.getRuntime().halt(0); }
+                default -> {
+                    for (int i = 0; i < 4; i++) {
+                        int s0 = 300 + i * 80;
+                        if (t == s0 && AutoTest.stations[i] != null) {
+                            var b = AutoTest.stations[i];
+                            look(server, sp, b.getX() + 4.2, b.getY() + 3.2, b.getZ() - 1.2, b.getX() + 1.0, b.getY() + 0.4, b.getZ() + 1.5);
+                        }
+                        if (t == s0 + 50) shot(mc, String.format("%02d_station_%s", 2 + i, Kind.values()[i].name().toLowerCase()));
+                    }
+                }
+            }
+        } catch (Throwable ex) {
+            AutoTest.say("ERROR " + ex);
+            ex.printStackTrace();
+        }
+    }
+
+    static void look(net.minecraft.server.MinecraftServer server, ServerPlayer sp, double x, double y, double z, double tx, double ty, double tz) {
+        double dx = tx - x, dy = ty - y, dz = tz - z;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        server.execute(() -> sp.connection.teleport(x, y, z, yaw, pitch));
+    }
+
+    static void shot(Minecraft mc, String name) {
+        Consumer<net.minecraft.network.chat.Component> cb = c -> AutoTest.say("screenshot " + name);
+        Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), cb);
+    }
+
+    private AutoTestClient() { }
+}

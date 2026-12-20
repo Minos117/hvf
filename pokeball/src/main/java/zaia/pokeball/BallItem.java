@@ -47,6 +47,10 @@ public class BallItem extends Item {
         CompoundTag t = s.getTag();
         if (full && t != null && t.contains("Hp")) {
             tip.add(Component.translatable("tip.zaiapokeball.hp", String.format("%.0f", t.getFloat("Hp")), String.format("%.0f", t.getFloat("MaxHp"))));
+            if (t.contains("Mob")) {
+                CompoundTag mob = t.getCompound("Mob");
+                tip.add(Component.translatable("tip.zaiapokeball.level", Ally.level(Ally.forgeData(mob)), String.format("%.1f", Ally.life(mob) / (double) Ally.DAY)));
+            }
             tip.add(Component.translatable("tip.zaiapokeball.throw"));
         }
     }
