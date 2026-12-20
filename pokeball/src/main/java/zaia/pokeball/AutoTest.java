@@ -228,6 +228,8 @@ public final class AutoTest {
             StringBuilder t = new StringBuilder();
             m.targetSelector.getAvailableGoals().forEach(w -> t.append(w.getGoal().getClass().getSimpleName()).append(w.isRunning() ? "* " : " "));
             say("debug " + when + " " + m.getType().toShortString() + ": target=" + (m.getTarget() == null ? "none" : m.getTarget().getType().toShortString())
+                    + " near=" + m.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, m.getBoundingBox().inflate(16, 6, 16), x -> x instanceof net.minecraft.world.entity.monster.Enemy).stream().map(x -> x.getType().toShortString() + (x.isAlive() ? "" : "(dead)") + "@" + x.blockPosition().toShortString()).toList()
+                    + " pos=" + m.blockPosition().toShortString() + " canAttackZombie=" + (gunTarget instanceof net.minecraft.world.entity.LivingEntity z && m.canAttack(z)) + " zombieRemoved=" + (gunTarget != null && gunTarget.isRemoved()) + " lastHurtBy=" + (m.getLastHurtByMob() == null ? "-" : m.getLastHurtByMob().getType().toShortString())
                     + " noAi=" + m.isNoAi() + " gun=" + Guns.isGun(m.getMainHandItem()) + " armed=" + Guns.armed(m) + " running=[" + g + "] targetGoals=[" + t + "] mode=" + m.getPersistentData().getInt(Ally.MODE) + " ally=" + Ally.isAlly(m));
         }
     }
