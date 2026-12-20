@@ -123,5 +123,7 @@
  "specialvats.sleep.now": "ตอนนี้ %s",
  "specialvats.sleep.wake": "ตื่นตอน %s",
  "specialvats.sleep.monsters": "นอนไม่ได้ มีมอนสเตอร์อยู่ใกล้",
- "specialvats.sleep.done": "นอน %s ชม. พืช %s ต้นโตขึ้น"
+ "specialvats.sleep.done": "นอน %s ชม. พืช %s ต้นโตขึ้น",
+ "specialvats.holster.away": "มือว่างแล้ว (เก็บของเข้ากระเป๋า กด C เพื่อหยิบกลับ)",
+ "specialvats.holster.full": "กระเป๋าไม่มีช่องว่างสำหรับเก็บของในมือ"
 }

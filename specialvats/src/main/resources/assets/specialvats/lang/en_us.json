@@ -123,5 +123,7 @@
  "specialvats.sleep.now": "Now %s",
  "specialvats.sleep.wake": "Wake up at %s",
  "specialvats.sleep.monsters": "You can't sleep, monsters are nearby",
- "specialvats.sleep.done": "Slept %s h - %s plants grew"
+ "specialvats.sleep.done": "Slept %s h - %s plants grew",
+ "specialvats.holster.away": "Hands free (items put in the backpack, C to take them back)",
+ "specialvats.holster.full": "No free inventory slot for bare hands"
 }

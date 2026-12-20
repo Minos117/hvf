@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 public final class Net {
-    private static final String V = "4";
+    private static final String V = "5";
     public static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(new ResourceLocation("specialvats", "main"), () -> V, V::equals, V::equals);
 
     public static void init() {
@@ -30,6 +30,7 @@ public final class Net {
         CH.registerMessage(9, Rad.class, Rad::enc, Rad::dec, Rad::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CH.registerMessage(8, VatsShot.class, VatsShot::enc, VatsShot::dec, VatsShot::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CH.registerMessage(10, SleepOpen.class, SleepOpen::enc, SleepOpen::dec, SleepOpen::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(12, HolsterKey.class, HolsterKey::enc, HolsterKey::dec, HolsterKey::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CH.registerMessage(11, SleepDo.class, SleepDo::enc, SleepDo::dec, SleepDo::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
@@ -42,6 +43,17 @@ public final class Net {
             c.get().setPacketHandled(true);
         }
     }
+
+    /** client -> server: C key, put both hands away / take them back */
+    public record HolsterKey() {
+        static void enc(HolsterKey m, FriendlyByteBuf b) { }
+        static HolsterKey dec(FriendlyByteBuf b) { return new HolsterKey(); }
+        static void handle(HolsterKey m, Supplier<NetworkEvent.Context> c) {
+            c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null) Holster.toggle(p); });
+            c.get().setPacketHandled(true);
+        }
+    }
+    public static void holster() { CH.sendToServer(new HolsterKey()); }
 
     /** client -> server: sleep this many hours */
     public record SleepDo(int hours) {
