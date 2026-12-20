@@ -87,7 +87,32 @@ public class MelterBE extends BlockEntity implements MenuProvider {
 
     public static void tick(Level l, BlockPos p, BlockState s, MelterBE be) { be.serverTick(); }
 
+    private int look;
+
+    /** a stub is drawn only where something (a pipe, a cable) touches the matching face */
+    private boolean touch(int dx, int dy, int dz) {
+        BlockPos q = worldPosition.offset(dx, dy, dz);
+        BlockEntity b = level.getBlockEntity(q);
+        return b != null && !(b instanceof MelterPartBE) && !(b instanceof MelterBE);
+    }
+    private void refreshLook() {
+        boolean top = false, down = false;
+        for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { top |= touch(a, MelterBlock.H, b); down |= touch(a, -1, b); }
+        boolean[] f = new boolean[4], e = new boolean[4];
+        int[][] d = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}}; // N E S W
+        for (int i = 0; i < 4; i++) for (int k = -1; k <= 1; k++) {
+            int ox = d[i][0] * 2 + (d[i][0] == 0 ? k : 0), oz = d[i][1] * 2 + (d[i][1] == 0 ? k : 0);
+            f[i] |= touch(ox, 0, oz);
+            for (int y = 1; y <= 3; y++) e[i] |= touch(ox, y, oz);
+        }
+        BlockState s = getBlockState(), n = s.setValue(MelterBlock.ITEM_TOP, top).setValue(MelterBlock.FLUID_DOWN, down)
+                .setValue(MelterBlock.FN, f[0]).setValue(MelterBlock.FE, f[1]).setValue(MelterBlock.FS, f[2]).setValue(MelterBlock.FW, f[3])
+                .setValue(MelterBlock.EN, e[0]).setValue(MelterBlock.EE, e[1]).setValue(MelterBlock.ES, e[2]).setValue(MelterBlock.EW, e[3]);
+        if (n != s) level.setBlock(worldPosition, n, 3);
+    }
+
     private void serverTick() {
+        if (++look >= 10) { look = 0; refreshLook(); }
         ItemStack in = inv.getItem(0);
         if (!in.isEmpty() && isCobble(in) && cobble < COBBLE_CAP) {
             int n = Math.min(in.getCount(), COBBLE_CAP - cobble);

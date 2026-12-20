@@ -25,7 +25,19 @@ public class MelterBlock extends BaseEntityBlock {
     public static final int W = 3, H = 5;
     private static boolean busy, creativeBreak;
 
-    public MelterBlock() { super(props()); }
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty ITEM_TOP = net.minecraft.world.level.block.state.properties.BooleanProperty.create("item_top"),
+            FLUID_DOWN = net.minecraft.world.level.block.state.properties.BooleanProperty.create("fluid_down"),
+            FN = net.minecraft.world.level.block.state.properties.BooleanProperty.create("fluid_north"), FE = net.minecraft.world.level.block.state.properties.BooleanProperty.create("fluid_east"),
+            FS = net.minecraft.world.level.block.state.properties.BooleanProperty.create("fluid_south"), FW = net.minecraft.world.level.block.state.properties.BooleanProperty.create("fluid_west"),
+            EN = net.minecraft.world.level.block.state.properties.BooleanProperty.create("energy_north"), EE = net.minecraft.world.level.block.state.properties.BooleanProperty.create("energy_east"),
+            ES = net.minecraft.world.level.block.state.properties.BooleanProperty.create("energy_south"), EW = net.minecraft.world.level.block.state.properties.BooleanProperty.create("energy_west");
+
+    public MelterBlock() {
+        super(props());
+        registerDefaultState(stateDefinition.any().setValue(ITEM_TOP, false).setValue(FLUID_DOWN, false).setValue(FN, false).setValue(FE, false).setValue(FS, false).setValue(FW, false)
+                .setValue(EN, false).setValue(EE, false).setValue(ES, false).setValue(EW, false));
+    }
+    @Override protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> b) { b.add(ITEM_TOP, FLUID_DOWN, FN, FE, FS, FW, EN, EE, ES, EW); }
 
     private static Properties props() {
         return Properties.of().mapColor(MapColor.METAL).strength(4f, 8f).sound(SoundType.METAL).noOcclusion().isViewBlocking((s, g, p) -> false);

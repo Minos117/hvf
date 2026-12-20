@@ -1,7 +1,89 @@
 {
- "variants": {
-  "": {
-   "model": "zaiacrusher:block/cobble_melter"
+ "multipart": [
+  {
+   "apply": {
+    "model": "zaiacrusher:block/cobble_melter"
+   }
+  },
+  {
+   "when": {
+    "item_top": "true"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/cobble_melter_port_top"
+   }
+  },
+  {
+   "when": {
+    "fluid_down": "true"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/cobble_melter_port_down"
+   }
+  },
+  {
+   "when": {
+    "fluid_north": "true"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/cobble_melter_port_fluid_north"
+   }
+  },
+  {
+   "when": {
+    "fluid_east": "true"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/cobble_melter_port_fluid_east"
+   }
+  },
+  {
+   "when": {
+    "fluid_south": "true"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/cobble_melter_port_fluid_south"
+   }
+  },
+  {
+   "when": {
+    "fluid_west": "true"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/cobble_melter_port_fluid_west"
+   }
+  },
+  {
+   "when": {
+    "energy_north": "true"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/cobble_melter_port_energy_north"
+   }
+  },
+  {
+   "when": {
+    "energy_east": "true"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/cobble_melter_port_energy_east"
+   }
+  },
+  {
+   "when": {
+    "energy_south": "true"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/cobble_melter_port_energy_south"
+   }
+  },
+  {
+   "when": {
+    "energy_west": "true"
+   },
+   "apply": {
+    "model": "zaiacrusher:block/cobble_melter_port_energy_west"
+   }
   }
- }
+ ]
 }
