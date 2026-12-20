@@ -47,6 +47,7 @@ final class Service {
     /** last list per player + bench: the same stock opens instantly (the list is the expensive part of opening the bench) */
     private record Cached(Object rm, Map<Item, Integer> base, boolean pip, List<ResourceLocation> can, List<ResourceLocation> others) { }
     private static final Map<String, Cached> LAST = new java.util.HashMap<>();
+    private static final Map<String, Integer> ROT = new java.util.HashMap<>();
     /** the highlight pass is a quick check, not the exact plan: smaller search per item, and a time limit for the whole pass; the detail view still plans with the full budget */
     private static final int LIST_BUDGET = 3000;
     private static final long LIST_NANOS = 250_000_000L;
@@ -58,25 +59,30 @@ final class Service {
         String ck = p.getUUID() + ":" + o.asLong() + ":" + (cook(p, o) ? "c" : "w");
         Object rm = p.serverLevel().getRecipeManager();
         Cached hit = LAST.get(ck);
+        if (hit != null && hit.rm() != rm) { LAST.clear(); hit = null; }
         if (hit != null && hit.rm() == rm && hit.pip() == pipMode && hit.base().equals(base)) { others.addAll(hit.others()); return new ArrayList<>(hit.can()); }
         Planner.Ctx c = Planner.ctx(p.serverLevel(), base, pipMode);
         c.limit = LIST_BUDGET;
         List<ResourceLocation> out = new ArrayList<>();
         long t0 = System.nanoTime();
         boolean capped = false;
-        for (Item it : c.idx.keySet()) {
+        List<Item> keys = new ArrayList<>(c.idx.keySet());
+        int n = keys.size(), start = n == 0 ? 0 : ROT.getOrDefault(ck, 0) % n, stop = -1;
+        for (int k = 0; k < n; k++) {
+            Item it = keys.get((start + k) % n);
             if (!allowed(p, o, it)) continue;
             if (!c.reach.contains(it)) { others.add(ForgeRegistries.ITEMS.getKey(it)); continue; }
-            if (!capped && System.nanoTime() - t0 > LIST_NANOS) capped = true;
+            if (!capped && System.nanoTime() - t0 > LIST_NANOS) { capped = true; stop = (start + k) % n; }
             if (!capped && Planner.test(c, it, 1)) out.add(ForgeRegistries.ITEMS.getKey(it)); else others.add(ForgeRegistries.ITEMS.getKey(it));
         }
+        if (capped) ROT.put(ck, stop);      // the next pass starts where this one ran out of time, so the same items are not always the ones left out
         for (var e : Planner.tagged(p.serverLevel()).entrySet()) {
             if (!allowed(p, o, e.getValue().result())) continue;
             ResourceLocation key = tagId(e.getKey());
             if (!capped && System.nanoTime() - t0 > LIST_NANOS) capped = true;
             if (!capped && Planner.testRec(c, e.getValue(), 1)) out.add(key); else others.add(key);
         }
-        com.mojang.logging.LogUtils.getLogger().info("[zaiabench] sources={} stock={} reachable={} craftable={} took {} ms{}", stg.sourceCount(), base.size(), c.reach.size(), out.size(), (System.nanoTime() - t0) / 1000000, capped ? " (time limit hit: the rest is shown as not craftable until you open the bench again)" : "");
+        com.mojang.logging.LogUtils.getLogger().info("[zaiabench] sources={} stock={} reachable={} craftable={} took {} ms{}", stg.sourceCount(), base.size(), c.reach.size(), out.size(), (System.nanoTime() - t0) / 1000000, capped ? " (time limit hit: some items are shown as not craftable; the next open continues from there)" : "");
         if (!capped) {
             if (LAST.size() > 16) LAST.clear();
             LAST.put(ck, new Cached(rm, new java.util.HashMap<>(base), pipMode, new ArrayList<>(out), new ArrayList<>(others)));
