@@ -44,42 +44,42 @@ final class Service {
         Net.toClient(p, new Net.Open(o, BenchConfig.RADIUS.get(), can, others));
     }
 
+    /** last list per player + bench: the same stock opens instantly (the list is the expensive part of opening the bench) */
+    private record Cached(Object rm, Map<Item, Integer> base, boolean pip, List<ResourceLocation> can, List<ResourceLocation> others) { }
+    private static final Map<String, Cached> LAST = new java.util.HashMap<>();
+    /** the highlight pass is a quick check, not the exact plan: smaller search per item, and a time limit for the whole pass; the detail view still plans with the full budget */
+    private static final int LIST_BUDGET = 3000;
+    private static final long LIST_NANOS = 250_000_000L;
+
     static List<ResourceLocation> list(ServerPlayer p, BlockPos o, List<ResourceLocation> others) {
         Storage stg = storage(p, o);
         Map<Item, Integer> base = stg.count(p);
-        Planner.Ctx c = Planner.ctx(p.serverLevel(), base, pip(p, o));
+        boolean pipMode = pip(p, o);
+        String ck = p.getUUID() + ":" + o.asLong() + ":" + (cook(p, o) ? "c" : "w");
+        Object rm = p.serverLevel().getRecipeManager();
+        Cached hit = LAST.get(ck);
+        if (hit != null && hit.rm() == rm && hit.pip() == pipMode && hit.base().equals(base)) { others.addAll(hit.others()); return new ArrayList<>(hit.can()); }
+        Planner.Ctx c = Planner.ctx(p.serverLevel(), base, pipMode);
+        c.limit = LIST_BUDGET;
         List<ResourceLocation> out = new ArrayList<>();
         long t0 = System.nanoTime();
+        boolean capped = false;
         for (Item it : c.idx.keySet()) {
             if (!allowed(p, o, it)) continue;
             if (!c.reach.contains(it)) { others.add(ForgeRegistries.ITEMS.getKey(it)); continue; }
-            if (Planner.test(c, it, 1)) out.add(ForgeRegistries.ITEMS.getKey(it)); else others.add(ForgeRegistries.ITEMS.getKey(it));
+            if (!capped && System.nanoTime() - t0 > LIST_NANOS) capped = true;
+            if (!capped && Planner.test(c, it, 1)) out.add(ForgeRegistries.ITEMS.getKey(it)); else others.add(ForgeRegistries.ITEMS.getKey(it));
         }
         for (var e : Planner.tagged(p.serverLevel()).entrySet()) {
             if (!allowed(p, o, e.getValue().result())) continue;
             ResourceLocation key = tagId(e.getKey());
-            if (Planner.testRec(c, e.getValue(), 1)) out.add(key); else others.add(key);
+            if (!capped && System.nanoTime() - t0 > LIST_NANOS) capped = true;
+            if (!capped && Planner.testRec(c, e.getValue(), 1)) out.add(key); else others.add(key);
         }
-        var log = com.mojang.logging.LogUtils.getLogger();
-        log.info("[zaiabench] sources={} stock={} reachable={} craftable={} took {} ms", stg.sourceCount(), base.size(), c.reach.size(), out.size(), (System.nanoTime() - t0) / 1000000);
-        int armorIdx = 0, armorOk = 0;
-        for (Item it : c.idx.keySet()) if (it instanceof net.minecraft.world.item.ArmorItem) { armorIdx++; if (out.contains(ForgeRegistries.ITEMS.getKey(it))) armorOk++; }
-        log.info("[zaiabench] armor in index={} craftable={}; iron_chestplate indexed={} ; iron_ingot stock={}", armorIdx, armorOk, c.idx.containsKey(Items.IRON_CHESTPLATE), base.getOrDefault(Items.IRON_INGOT, 0));
-        int shown = 0;
-        for (Item it : c.idx.keySet()) {
-            var k = ForgeRegistries.ITEMS.getKey(it);
-            if (k == null || !(k.getPath().contains("hammer") || k.getPath().endsWith("iron_chestplate") || k.getPath().endsWith("iron_helmet") || k.getPath().endsWith("diamond_sword")) || shown++ >= 14) continue;
-            StringBuilder sb = new StringBuilder();
-            for (Planner.Rec r : c.idx.get(it)) {
-                sb.append(" [");
-                for (Planner.Req q : r.reqs()) {
-                    boolean any = false;
-                    for (Item x : q.opts()) if (c.reach.contains(x)) { any = true; break; }
-                    sb.append(q.n()).append("x").append(q.opts().length).append("opts").append(any ? "+" : "-").append(" ");
-                }
-                sb.append("]");
-            }
-            log.info("[zaiabench] {} reach={} craftable={} recipes:{}", k, c.reach.contains(it), out.contains(k), sb);
+        com.mojang.logging.LogUtils.getLogger().info("[zaiabench] sources={} stock={} reachable={} craftable={} took {} ms{}", stg.sourceCount(), base.size(), c.reach.size(), out.size(), (System.nanoTime() - t0) / 1000000, capped ? " (time limit hit: the rest is shown as not craftable until you open the bench again)" : "");
+        if (!capped) {
+            if (LAST.size() > 16) LAST.clear();
+            LAST.put(ck, new Cached(rm, new java.util.HashMap<>(base), pipMode, new ArrayList<>(out), new ArrayList<>(others)));
         }
         return out;
     }

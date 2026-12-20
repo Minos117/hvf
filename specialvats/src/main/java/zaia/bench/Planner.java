@@ -132,9 +132,11 @@ public final class Planner {
         final Set<Item> reach;
         final List<Step> steps = new ArrayList<>();
         final Set<Item> path = new HashSet<>();
+        /** search budget per test(); the big craftable-list pass uses a smaller one */
+        int limit = BUDGET;
         int budget = BUDGET;
         Ctx(Map<Item, List<Rec>> idx, Map<Item, Integer> base) { this.idx = idx; this.st = new Stock(base); this.reach = reach(idx, base); }
-        void reset() { steps.clear(); path.clear(); budget = BUDGET; }
+        void reset() { steps.clear(); path.clear(); budget = limit; }
     }
 
     static Ctx ctx(ServerLevel l, Map<Item, Integer> base, boolean small) { return new Ctx(index(l, small), base); }
