@@ -22,7 +22,7 @@ import net.minecraftforge.fluids.FluidUtil;
 
 /** Industrial Cobble Melter: controller block (bottom centre of a 3x3x5 volume) and the 44 invisible part blocks around it. */
 public class MelterBlock extends BaseEntityBlock {
-    public static final int W = 3, H = 5;
+    public static final int W = 3, H = 9;
     private static boolean busy, creativeBreak;
 
     public static final net.minecraft.world.level.block.state.properties.BooleanProperty ITEM_TOP = net.minecraft.world.level.block.state.properties.BooleanProperty.create("item_top"),

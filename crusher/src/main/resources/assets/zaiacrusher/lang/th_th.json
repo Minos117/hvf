@@ -11,7 +11,7 @@
  "block.zaiacrusher.fluid_valve": "วาล์วเปิดปิดท่อของเหลว ZAIA",
  "block.zaiacrusher.cobble_melter": "ZAIA เครื่องหลอมคอบเบิลอุตสาหกรรม",
  "item.zaiacrusher.melter_upgrade": "ตัวอัพเกรดเครื่องหลอม",
- "msg.zaiacrusher.melter_space": "ต้องมีที่ว่าง 3x3x5",
+ "msg.zaiacrusher.melter_space": "ต้องมีที่ว่าง 3x3x9",
  "gui.zaiacrusher.melter.upgrades": "อัพเกรด",
  "gui.zaiacrusher.melter.stats": "ขั้น %s | %s mB/วิ | %s คอบเบิล/บัคเก็ต",
  "gui.zaiacrusher.melter.cobble": "คอบเบิลที่เก็บ: %s",

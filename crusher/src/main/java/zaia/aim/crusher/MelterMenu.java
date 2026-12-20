@@ -53,6 +53,6 @@ public class MelterMenu extends AbstractContainerMenu {
     public boolean stillValid(Player p) {
         if (be == null || be.getLevel() == null) return true;
         var c = be.getBlockPos();
-        return be.getLevel().getBlockEntity(c) == be && p.distanceToSqr(c.getX() + .5, c.getY() + 2.5, c.getZ() + .5) <= 144;
+        return be.getLevel().getBlockEntity(c) == be && p.distanceToSqr(c.getX() + .5, c.getY() + 4.5, c.getZ() + .5) <= 144;
     }
 }

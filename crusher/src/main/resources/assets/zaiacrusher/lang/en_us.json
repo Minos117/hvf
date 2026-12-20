@@ -11,7 +11,7 @@
  "block.zaiacrusher.fluid_valve": "ZAIA Fluid Valve",
  "block.zaiacrusher.cobble_melter": "ZAIA Industrial Cobble Melter",
  "item.zaiacrusher.melter_upgrade": "Melter Upgrade",
- "msg.zaiacrusher.melter_space": "Needs a free 3x3x5 space",
+ "msg.zaiacrusher.melter_space": "Needs a free 3x3x9 space",
  "gui.zaiacrusher.melter.upgrades": "Upgrades",
  "gui.zaiacrusher.melter.stats": "Tier %s | %s mB/s | %s cobble/bucket",
  "gui.zaiacrusher.melter.cobble": "Cobble stored: %s",

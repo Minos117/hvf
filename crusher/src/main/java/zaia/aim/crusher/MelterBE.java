@@ -103,7 +103,7 @@ public class MelterBE extends BlockEntity implements MenuProvider {
         for (int i = 0; i < 4; i++) for (int k = -1; k <= 1; k++) {
             int ox = d[i][0] * 2 + (d[i][0] == 0 ? k : 0), oz = d[i][1] * 2 + (d[i][1] == 0 ? k : 0);
             f[i] |= touch(ox, 0, oz);
-            for (int y = 1; y <= 3; y++) e[i] |= touch(ox, y, oz);
+            for (int y = 1; y <= MelterBlock.H - 2; y++) e[i] |= touch(ox, y, oz);
         }
         BlockState s = getBlockState(), n = s.setValue(MelterBlock.ITEM_TOP, top).setValue(MelterBlock.FLUID_DOWN, down)
                 .setValue(MelterBlock.FN, f[0]).setValue(MelterBlock.FE, f[1]).setValue(MelterBlock.FS, f[2]).setValue(MelterBlock.FW, f[3])
