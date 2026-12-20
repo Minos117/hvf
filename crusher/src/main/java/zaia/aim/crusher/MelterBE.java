@@ -148,7 +148,7 @@ public class MelterBE extends BlockEntity implements MenuProvider {
         }
     });
     private final LazyOptional<IEnergyStorage> energyCap = LazyOptional.of(() -> new IEnergyStorage() {
-        @Override public int receive(int n, boolean sim) {
+        @Override public int receiveEnergy(int n, boolean sim) {
             int d = Math.min(Math.min(n, ZConfig.melterFeCap() - fe), ZConfig.melterFeIn());
             if (d > 0 && !sim) { fe += d; setChanged(); }
             return Math.max(d, 0);
