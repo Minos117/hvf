@@ -249,8 +249,11 @@ public final class Ally {
 
         private boolean ok(LivingEntity t) { return t != null && t.isAlive() && t != mob && !sameTeam(mob, t) && !(t instanceof Player pl && pl.isCreative()); }
 
+        private int wait;
+        // goal checks run only every other tick (odd or even depending on the mob id), so count calls instead of using tickCount
         @Override public boolean canUse() {
-            if (mob.tickCount % 10 != 0) return false;
+            if (++wait < 5) return false;
+            wait = 0;
             Player o = ownerPlayer(mob);
             pick = null;
             if (o != null) {
@@ -295,7 +298,7 @@ public final class Ally {
             if (m.distanceToSqr(o) > 24 * 24) {
                 m.getNavigation().stop();
                 m.teleportTo(o.getX() + m.getRandom().nextInt(3) - 1, o.getY(), o.getZ() + m.getRandom().nextInt(3) - 1);
-            } else if (m.tickCount % 10 == 0) m.getNavigation().moveTo(o, 1.2);
+            } else if ((m.tickCount + m.getId()) % 10 < 2) m.getNavigation().moveTo(o, 1.2);
         }
         @Override public void stop() { m.getNavigation().stop(); }
     }

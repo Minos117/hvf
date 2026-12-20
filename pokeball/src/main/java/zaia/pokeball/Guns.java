@@ -201,7 +201,8 @@ public final class Guns {
         Shoot(Mob m) { this.m = m; setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
 
         private LivingEntity t() { LivingEntity t = m.getTarget(); return t != null && t.isAlive() ? t : null; }
-        @Override public boolean canUse() { return t() != null && m.tickCount % 5 == 0 && armed(m); }
+        private int wait;
+        @Override public boolean canUse() { if (t() == null || ++wait < 3) return false; wait = 0; return armed(m); }
         @Override public boolean canContinueToUse() { return t() != null && isGun(m.getMainHandItem()) && m.distanceToSqr(t()) < 40 * 40; }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void stop() { m.getNavigation().stop(); }

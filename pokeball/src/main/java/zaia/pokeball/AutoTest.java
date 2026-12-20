@@ -209,7 +209,7 @@ public final class AutoTest {
             ItemStack emptyBox = gunBox.copy(); emptyBox.getTag().putInt("AmmoCount", 0);
             say("panel status: matching box=" + Guns.status(gun, gunBox) + " (0 ready), wrong ammo=" + Guns.status(gun, wrong) + " (2), empty box=" + Guns.status(gun, emptyBox) + " (3), nothing=" + Guns.status(gun, ItemStack.EMPTY) + " (1)");
             ItemStack b = ball(EntityType.SKELETON, l, p, false);
-            Vec3 a = Vec3.atBottomCenterOf(origin.offset(-12, 0, 12));
+            Vec3 a = Vec3.atBottomCenterOf(origin.offset(30, 0, 30));
             gunAlly = EntityType.loadEntityRecursive(b.getTag().getCompound("Mob").copy(), l, x -> { x.moveTo(a.x, a.y, a.z, 0, 0); return x; });
             gunAlly.getPersistentData().putInt(Ally.MODE, 1);
             l.addFreshEntity(gunAlly);
@@ -237,7 +237,7 @@ public final class AutoTest {
         if (gunAlly == null) return;
         int left = -1;
         try { left = gunBox.getTag().getInt("AmmoCount"); } catch (Throwable ignored) { }
-        say(((gunTarget != null && !gunTarget.isAlive()) ? "PASS" : "FAIL") + " ally skeleton with a TACZ Glock killed the zombie: zombie alive=" + (gunTarget != null && gunTarget.isAlive())
+        say(((gunTarget != null && !gunTarget.isAlive() && left >= 0 && left < 30) ? "PASS" : "FAIL") + " ally skeleton with a TACZ Glock killed the zombie: zombie alive=" + (gunTarget != null && gunTarget.isAlive())
                 + ", rounds left in box " + left + "/30, ally alive=" + gunAlly.isAlive());
     }
 
