@@ -57,6 +57,7 @@ public class ZaiaPokeball {
             () -> BlockEntityType.Builder.of(StationBE::new, STATIONS.values().stream().map(Supplier::get).toArray(Block[]::new)).build(null));
     public static final RegistryObject<BlockEntityType<StationPart.PartBE>> PART_BE = BES.register("station_part",
             () -> BlockEntityType.Builder.of(StationPart.PartBE::new, STATION_PART.get()).build(null));
+    public static final RegistryObject<MenuType<AllyMenu>> ALLY_MENU = MENUS.register("ally", () -> IForgeMenuType.create(AllyMenu::client));
     public static final RegistryObject<MenuType<StationMenu>> STATION_MENU = MENUS.register("station", () -> IForgeMenuType.create(StationMenu::client));
 
     public static final RegistryObject<Item> CHIP_BLANK = ITEMS.register("chip_blank", () -> new ChipItem(ChipItem.Type.BLANK, () -> Items.AIR, 1));
@@ -93,6 +94,7 @@ public class ZaiaPokeball {
         e.enqueueWork(() -> {
             net.minecraft.client.renderer.entity.EntityRenderers.register(THROWN.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
             net.minecraft.client.gui.screens.MenuScreens.register(STATION_MENU.get(), StationScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(ALLY_MENU.get(), AllyScreen::new);
             net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(STATION_BE.get(), StationRenderer::new);
         });
     }

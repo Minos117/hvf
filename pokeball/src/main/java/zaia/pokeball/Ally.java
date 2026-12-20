@@ -58,8 +58,10 @@ public final class Ally {
 
     // ---- NBT of a mob kept inside a ball ----
     public static CompoundTag forgeData(CompoundTag mob) { return mob.getCompound("ForgeData"); }
-    public static void tagNbt(CompoundTag mob, UUID owner) {
+    public static void tagNbt(CompoundTag mob, UUID owner) { tagNbt(mob, owner, false); }
+    public static void tagNbt(CompoundTag mob, UUID owner, boolean master) {
         CompoundTag fd = forgeData(mob);
+        if (master) fd.putBoolean("zaiaMaster", true);
         if (owner != null) fd.putUUID(OWNER, owner);
         if (!fd.contains(LIFE)) fd.putInt(LIFE, START_LIFE);
         mob.put("ForgeData", fd);
@@ -143,39 +145,53 @@ public final class Ally {
         Player p = e.getEntity();
         if (!isAlly(m) || !sameTeam(m, p)) return;
         ItemStack s = e.getItemStack();
+        if (s.isEmpty()) {
+            if (p.isShiftKeyDown()) { toggle(m); stats(p, m); }
+            else if (p instanceof net.minecraft.server.level.ServerPlayer sp) AllyMenu.open(sp, m);
+        } else { int r = feed(p, m, s); if (r == 0) return; if (r == 1) stats(p, m); }
+        e.setCanceled(true);
+        e.setCancellationResult(InteractionResult.SUCCESS);
+    }
+
+    static void toggle(Mob m) { setMode(m, staying(m) ? 0 : 1); }
+    static void setMode(Mob m, int mode) { m.getPersistentData().putInt(MODE, mode); m.getNavigation().stop(); }
+
+    /** uses one item on the ally. returns 0 = not a feed item, 1 = used, 2 = known item but nothing to raise */
+    static int feed(Player p, Mob m, ItemStack s) {
         CompoundTag t = m.getPersistentData();
         String up = null;
         if (s.is(Items.DIAMOND) && m.getAttribute(Attributes.ATTACK_DAMAGE) != null) up = DMG;
         else if (s.is(Items.GOLD_INGOT)) up = HP;
         else if (s.is(Items.SUGAR)) up = SPD;
         if (up != null) {
-            if (t.getInt(up) >= MAX_UP) { p.displayClientMessage(Component.translatable("msg.zaiapokeball.maxed"), true); }
-            else {
-                t.putInt(up, t.getInt(up) + 1);
-                applyStats(m);
-                if (up.equals(HP)) m.heal(4);
-                if (!p.getAbilities().instabuild) s.shrink(1);
-                ((ServerLevel) m.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, m.getX(), m.getY() + m.getBbHeight(), m.getZ(), 8, 0.3, 0.3, 0.3, 0);
-                stats(p, m);
-            }
+            if (t.getInt(up) >= MAX_UP) { p.displayClientMessage(Component.translatable("msg.zaiapokeball.maxed"), true); return 2; }
+            t.putInt(up, t.getInt(up) + 1);
+            applyStats(m);
+            if (up.equals(HP)) m.heal(4);
         } else if (s.isEdible()) {
             int life = t.contains(LIFE) ? t.getInt(LIFE) : START_LIFE;
-            if (life >= MAX_LIFE - 100) p.displayClientMessage(Component.translatable("msg.zaiapokeball.full"), true);
-            else {
-                t.putInt(LIFE, Math.min(MAX_LIFE, life + DAY));
-                m.heal(4);
-                if (!p.getAbilities().instabuild) s.shrink(1);
-                stats(p, m);
-            }
-        } else if (s.isEmpty()) {
-            if (p.isShiftKeyDown()) {
-                t.putInt(MODE, staying(m) ? 0 : 1);
-                m.getNavigation().stop();
-            }
-            stats(p, m);
-        } else return;
-        e.setCanceled(true);
-        e.setCancellationResult(InteractionResult.SUCCESS);
+            if (life >= MAX_LIFE - 100) { p.displayClientMessage(Component.translatable("msg.zaiapokeball.full"), true); return 2; }
+            t.putInt(LIFE, Math.min(MAX_LIFE, life + DAY));
+            m.heal(4);
+        } else return 0;
+        if (!p.getAbilities().instabuild) s.shrink(1);
+        if (m.level() instanceof ServerLevel sl) sl.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, m.getX(), m.getY() + m.getBbHeight(), m.getZ(), 8, 0.3, 0.3, 0.3, 0);
+        return 1;
+    }
+
+    /** packs a live ally back into a full ball */
+    static ItemStack ballOf(Mob m) {
+        CompoundTag tag = new CompoundTag();
+        m.save(tag);
+        tag.remove("UUID"); tag.remove("Passengers"); tag.remove("Motion"); tag.remove("Pos");
+        boolean master = m.getPersistentData().getBoolean("zaiaMaster");
+        ItemStack full = new ItemStack(master ? ZaiaPokeball.MASTER_FULL.get() : ZaiaPokeball.FULL.get());
+        CompoundTag it = full.getOrCreateTag();
+        it.put("Mob", tag);
+        it.putString("MobName", m.getName().getString());
+        it.putFloat("Hp", m.getHealth());
+        it.putFloat("MaxHp", m.getMaxHealth());
+        return full;
     }
 
     static void stats(Player p, Mob m) {

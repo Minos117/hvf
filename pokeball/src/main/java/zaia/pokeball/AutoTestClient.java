@@ -65,7 +65,15 @@ public final class AutoTestClient {
                 case 855 -> { if (mc.player != null) mc.player.closeContainer(); stationView(server, sp, 3); }
                 case 865 -> server.execute(() -> AutoTest.openGui(sp, 3));
                 case 900 -> shot(mc, "09_gui_farm");
-                case 910 -> { if (mc.player != null) mc.player.closeContainer(); mc.options.hideGui = true; }
+                case 910 -> { if (mc.player != null) mc.player.closeContainer(); }
+                case 920 -> server.execute(() -> { if (AutoTest.ally != null) { var a = AutoTest.ally.position(); look(server, sp, a.x + 3, a.y + 2, a.z - 3, a.x, a.y + 1, a.z); } });
+                case 940 -> server.execute(() -> AutoTest.openAlly(sp));
+                case 980 -> shot(mc, "12_ally_panel");
+                case 990 -> { if (mc.player != null) mc.player.closeContainer(); mc.options.hideGui = true; }
+                case 1260 -> server.execute(() -> AutoTest.allyResult(sp));
+                case 1265 -> server.execute(() -> AutoTest.openAlly(sp));
+                case 1275 -> server.execute(() -> AutoTest.recall(sp));
+                case 1290 -> server.execute(() -> AutoTest.recallCheck(sp));
                 case 1300 -> server.execute(() -> AutoTest.results(sp, 1300 - 40));
                 case 1340 -> { AutoTest.say("done, quitting"); Runtime.getRuntime().halt(0); }
                 default -> {

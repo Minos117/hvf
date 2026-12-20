@@ -53,5 +53,18 @@
  "item.zaiapokeball.ore_chip_emerald": "Ore Chip (Emerald)",
  "item.zaiapokeball.ore_chip_quartz": "Ore Chip (Quartz)",
  "item.zaiapokeball.ore_chip_netherite": "Ore Chip (Netherite)",
- "block.zaiapokeball.station_part": "Work Station"
+ "block.zaiapokeball.station_part": "Work Station",
+ "gui.zaiapokeball.ally.follow": "Follow",
+ "gui.zaiapokeball.ally.stay": "Stay",
+ "gui.zaiapokeball.ally.recall": "Ball",
+ "gui.zaiapokeball.ally.recall_tip": "Put it back into a ball (goes to your inventory)",
+ "gui.zaiapokeball.ally.feed": "Feed",
+ "gui.zaiapokeball.ally.feed_all": "Feed all",
+ "gui.zaiapokeball.ally.hp": "HP %s/%s  (+%s)",
+ "gui.zaiapokeball.ally.dmg": "DMG %s  (+%s)",
+ "gui.zaiapokeball.ally.nodmg": "DMG -  (can't attack)",
+ "gui.zaiapokeball.ally.spd": "Speed %s  (+%s)",
+ "gui.zaiapokeball.ally.life": "Life %s days",
+ "gui.zaiapokeball.ally.feed_tip1": "Diamond = +DMG, Gold ingot = +HP, Sugar = +Speed",
+ "gui.zaiapokeball.ally.feed_tip2": "Any food = +1 day of life"
 }

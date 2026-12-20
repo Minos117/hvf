@@ -84,7 +84,7 @@ public class PokeballEntity extends ThrowableItemProjectile {
         CompoundTag t = getItem().getTag();
         if (t != null && t.contains("Mob")) {
             CompoundTag mob = t.getCompound("Mob").copy();
-            Ally.tagNbt(mob, getOwner() instanceof Player p ? p.getUUID() : null);
+            Ally.tagNbt(mob, getOwner() instanceof Player p ? p.getUUID() : null, isMaster());
             Entity e = EntityType.loadEntityRecursive(mob, level(), x -> { x.moveTo(at.x, at.y, at.z, random.nextFloat() * 360f, 0f); return x; });
             if (e != null) {
                 level().addFreshEntity(e);

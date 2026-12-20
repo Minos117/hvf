@@ -1,0 +1,108 @@
+package zaia.pokeball;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.network.NetworkHooks;
+
+/** pet panel: stats, follow / stay / back into the ball, and a slot to feed upgrades */
+public class AllyMenu extends AbstractContainerMenu {
+    public static final int B_FOLLOW = 0, B_STAY = 1, B_RECALL = 2, B_FEED = 3, B_FEED_ALL = 4;
+    final Mob mob;
+    final ContainerData data;
+    final SimpleContainer feed = new SimpleContainer(1);
+
+    static void open(ServerPlayer p, Mob m) {
+        NetworkHooks.openScreen(p, new SimpleMenuProvider((id, inv, pl) -> new AllyMenu(id, inv, m, server(m)), m.getName()), b -> b.writeVarInt(m.getId()));
+    }
+
+    static ContainerData server(Mob m) {
+        return new ContainerData() {
+            @Override public int get(int i) {
+                CompoundTag t = m.getPersistentData();
+                var dmg = m.getAttribute(Attributes.ATTACK_DAMAGE);
+                var spd = m.getAttribute(Attributes.MOVEMENT_SPEED);
+                return switch (i) {
+                    case 0 -> (int) Math.ceil(m.getHealth());
+                    case 1 -> (int) Math.ceil(m.getMaxHealth());
+                    case 2 -> dmg == null ? -1 : (int) Math.round(dmg.getValue() * 10);
+                    case 3 -> spd == null ? 0 : (int) Math.round(spd.getValue() * 1000);
+                    case 4 -> (t.contains(Ally.LIFE) ? t.getInt(Ally.LIFE) : Ally.START_LIFE) / 20;
+                    case 5 -> Ally.level(t);
+                    case 6 -> t.getInt(Ally.MODE);
+                    case 7 -> t.getInt(Ally.HP);
+                    case 8 -> t.getInt(Ally.DMG);
+                    default -> t.getInt(Ally.SPD);
+                };
+            }
+            @Override public void set(int i, int v) { }
+            @Override public int getCount() { return 10; }
+        };
+    }
+
+    public static AllyMenu client(int id, Inventory inv, FriendlyByteBuf b) {
+        Entity e = inv.player.level().getEntity(b.readVarInt());
+        return new AllyMenu(id, inv, e instanceof Mob m ? m : null, new SimpleContainerData(10));
+    }
+
+    public AllyMenu(int id, Inventory inv, Mob mob, ContainerData data) {
+        super(ZaiaPokeball.ALLY_MENU.get(), id);
+        this.mob = mob; this.data = data;
+        addSlot(new Slot(feed, 0, 8, 96));
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 118 + r * 18));
+        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 176));
+        addDataSlots(data);
+    }
+
+    @Override public boolean clickMenuButton(Player p, int id) {
+        if (mob == null || !mob.isAlive()) return false;
+        switch (id) {
+            case B_FOLLOW -> Ally.setMode(mob, 0);
+            case B_STAY -> Ally.setMode(mob, 1);
+            case B_RECALL -> {
+                ItemStack ball = Ally.ballOf(mob);
+                mob.discard();
+                net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(p, ball);
+                p.closeContainer();
+            }
+            case B_FEED, B_FEED_ALL -> {
+                ItemStack s = feed.getItem(0);
+                int guard = 64;
+                while (!s.isEmpty() && guard-- > 0) {
+                    if (Ally.feed(p, mob, s) != 1) break;
+                    if (p.getAbilities().instabuild) s.shrink(1);
+                    if (id == B_FEED) break;
+                }
+                feed.setChanged();
+            }
+            default -> { return false; }
+        }
+        return true;
+    }
+
+    @Override public void removed(Player p) { super.removed(p); clearContainer(p, feed); }
+
+    @Override public ItemStack quickMoveStack(Player pl, int index) {
+        Slot slot = slots.get(index);
+        if (slot == null || !slot.hasItem()) return ItemStack.EMPTY;
+        ItemStack st = slot.getItem(), copy = st.copy();
+        if (index == 0) { if (!moveItemStackTo(st, 1, slots.size(), true)) return ItemStack.EMPTY; }
+        else if (!moveItemStackTo(st, 0, 1, false)) return ItemStack.EMPTY;
+        if (st.isEmpty()) slot.set(ItemStack.EMPTY); else slot.setChanged();
+        return copy;
+    }
+
+    @Override public boolean stillValid(Player p) { return mob == null || (mob.isAlive() && !mob.isRemoved() && p.distanceToSqr(mob) < 16 * 16); }
+}

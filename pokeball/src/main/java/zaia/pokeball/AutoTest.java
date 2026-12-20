@@ -122,6 +122,24 @@ public final class AutoTest {
         if (stations[i] != null && p.serverLevel().getBlockEntity(stations[i]) instanceof StationBE be) NetworkHooks.openScreen(p, be, b -> b.writeBlockPos(stations[i]));
     }
 
+    static void allyResult(ServerPlayer p) {
+        say((ally != null && ally.isAlive() ? "PASS" : "FAIL") + " ally husk alive=" + (ally != null && ally.isAlive()) + " pos=" + (ally == null ? "-" : ally.blockPosition().toShortString()));
+        say((enemy != null && !enemy.isAlive() ? "PASS" : "FAIL") + " spider killed by ally=" + (enemy != null && !enemy.isAlive()));
+    }
+
+    static void openAlly(ServerPlayer p) { if (ally instanceof net.minecraft.world.entity.Mob m && m.isAlive()) AllyMenu.open(p, m); else say("FAIL ally panel: no ally"); }
+
+    static void recall(ServerPlayer p) {
+        if (p.containerMenu instanceof AllyMenu am) { am.clickMenuButton(p, AllyMenu.B_RECALL); }
+        else say("FAIL ally panel not open on server: " + p.containerMenu.getClass().getSimpleName());
+    }
+
+    static void recallCheck(ServerPlayer p) {
+        boolean back = false;
+        for (ItemStack s : p.getInventory().items) if (s.is(ZaiaPokeball.FULL.get()) && s.getTag() != null && s.getTag().getString("MobName").toLowerCase().contains("husk")) back = true;
+        say((back && (ally == null || ally.isRemoved()) ? "PASS" : "FAIL") + " Ball button put the husk back into a ball: " + back);
+    }
+
     static void results(ServerPlayer p, int ticks) {
         ServerLevel l = p.serverLevel();
         say("---- results after " + ticks + " ticks ----");
@@ -138,8 +156,6 @@ public final class AutoTest {
             say((ok ? "PASS " : "FAIL ") + be.kind() + ": status=" + be.status() + " made=" + be.produced + " life " + lifeStart + " -> " + life
                     + " food left=" + be.inventory().getItem(StationBE.FOOD).getCount() + " | " + sb);
         }
-        say((ally != null && ally.isAlive() ? "PASS" : "FAIL") + " ally husk alive=" + (ally != null && ally.isAlive()) + " pos=" + (ally == null ? "-" : ally.blockPosition().toShortString()));
-        say((enemy != null && !enemy.isAlive() ? "PASS" : "FAIL") + " spider killed by ally=" + (enemy != null && !enemy.isAlive()));
         say("owner health=" + p.getHealth());
         say("ally life left (ticks)=" + (ally == null ? -1 : ally.getPersistentData().getInt(Ally.LIFE)));
         try {

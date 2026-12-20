@@ -53,5 +53,18 @@
  "item.zaiapokeball.ore_chip_emerald": "ชิปแร่ (มรกต)",
  "item.zaiapokeball.ore_chip_quartz": "ชิปแร่ (ควอตซ์)",
  "item.zaiapokeball.ore_chip_netherite": "ชิปแร่ (เนเธอไรต์)",
- "block.zaiapokeball.station_part": "สถานีทำงาน"
+ "block.zaiapokeball.station_part": "สถานีทำงาน",
+ "gui.zaiapokeball.ally.follow": "ตาม",
+ "gui.zaiapokeball.ally.stay": "อยู่",
+ "gui.zaiapokeball.ally.recall": "เก็บ",
+ "gui.zaiapokeball.ally.recall_tip": "เก็บกลับเข้าบอล (เข้ากระเป๋าเรา)",
+ "gui.zaiapokeball.ally.feed": "ป้อน",
+ "gui.zaiapokeball.ally.feed_all": "ป้อนหมด",
+ "gui.zaiapokeball.ally.hp": "เลือด %s/%s  (+%s)",
+ "gui.zaiapokeball.ally.dmg": "ดาเมจ %s  (+%s)",
+ "gui.zaiapokeball.ally.nodmg": "ดาเมจ -  (โจมตีไม่ได้)",
+ "gui.zaiapokeball.ally.spd": "ความเร็ว %s  (+%s)",
+ "gui.zaiapokeball.ally.life": "อายุ %s วัน",
+ "gui.zaiapokeball.ally.feed_tip1": "เพชร = +ดาเมจ, ทองแท่ง = +เลือด, น้ำตาล = +ความเร็ว",
+ "gui.zaiapokeball.ally.feed_tip2": "อาหารอะไรก็ได้ = +อายุ 1 วัน"
 }
