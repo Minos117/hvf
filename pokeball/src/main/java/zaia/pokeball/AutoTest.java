@@ -177,7 +177,7 @@ public final class AutoTest {
         // sentry mount check: a cow and a big slime holding a crossbow (stands in for a TACZ gun)
         var cow = EntityType.COW.create(l); cow.moveTo(origin.getX() + 3.5, origin.getY(), origin.getZ() - 4.5, 0, 0);
         cow.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW)); cow.setNoAi(true); l.addFreshEntity(cow);
-        var sl = EntityType.SLIME.create(l); sl.setSize(3, true); sl.moveTo(origin.getX() + 6.5, origin.getY(), origin.getZ() - 4.5, 0, 0);
+        var sl = EntityType.SLIME.create(l); { CompoundTag st = new CompoundTag(); sl.saveWithoutId(st); st.putInt("Size", 2); sl.load(st); } sl.moveTo(origin.getX() + 6.5, origin.getY(), origin.getZ() - 4.5, 0, 0);
         sl.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW)); sl.setNoAi(true); l.addFreshEntity(sl);
         drone = origin.offset(10, 0, -6);
         say("drone placed=" + useOn(p, "zaiagadgets:drone", drone) + " block=" + l.getBlockState(drone).getBlock());
