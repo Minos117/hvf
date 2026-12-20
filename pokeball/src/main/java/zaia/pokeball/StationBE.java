@@ -175,7 +175,7 @@ public class StationBE extends BlockEntity implements MenuProvider {
     private void age(CompoundTag mob, ItemStack ball) {
         int life = Ally.life(mob) - (int) Math.round(20 * Math.pow(0.7, chips(ChipItem.Type.LIFE)));
         ItemStack food = inv.getItem(FOOD);
-        if (life <= Ally.MAX_LIFE - Ally.DAY && food.isEdible()) { food.shrink(1); life += Ally.DAY; }
+        if (life < 2 * Ally.DAY && food.isEdible()) { food.shrink(1); life += Ally.DAY; }
         Ally.setLife(mob, life);
         if (life <= 0) {
             inv.setItem(BALL, new ItemStack(ball.is(ZaiaPokeball.MASTER_FULL.get()) ? ZaiaPokeball.MASTER.get() : ZaiaPokeball.BALL.get()));
@@ -194,7 +194,8 @@ public class StationBE extends BlockEntity implements MenuProvider {
         int k = rot();
         int[] a = Kind.rotI(k, -1, 0), b = Kind.rotI(k, 0, -1);
         BlockState s = getBlockState();
-        BlockState n = s.setValue(StationBlock.PORT_A, touch(a[0], a[1])).setValue(StationBlock.PORT_B, touch(b[0], b[1])).setValue(StationBlock.LOADED, !inv.getItem(BALL).isEmpty());
+        BlockState n = s.setValue(StationBlock.PORT_A, touch(a[0], a[1])).setValue(StationBlock.PORT_B, touch(b[0], b[1])).setValue(StationBlock.LOADED, !inv.getItem(BALL).isEmpty())
+                .setValue(StationBlock.MASTER, inv.getItem(BALL).is(ZaiaPokeball.MASTER.get()) || inv.getItem(BALL).is(ZaiaPokeball.MASTER_FULL.get()));
         if (n != s) level.setBlock(worldPosition, n, 3);
     }
 

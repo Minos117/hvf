@@ -30,18 +30,18 @@ import net.minecraftforge.network.NetworkHooks;
 /** controller of a 2 x 3 x 2 work station (the pillar corner); the other 11 blocks are invisible parts */
 public class StationBlock extends BaseEntityBlock {
     public static final IntegerProperty ROT = IntegerProperty.create("rot", 0, 3);
-    public static final BooleanProperty PORT_A = BooleanProperty.create("port_a"), PORT_B = BooleanProperty.create("port_b"), LOADED = BooleanProperty.create("loaded");
+    public static final BooleanProperty PORT_A = BooleanProperty.create("port_a"), PORT_B = BooleanProperty.create("port_b"), LOADED = BooleanProperty.create("loaded"), MASTER = BooleanProperty.create("master");
     public final Kind kind;
     static boolean busy, creative;
 
     public StationBlock(Kind k) {
         super(props());
         kind = k;
-        registerDefaultState(stateDefinition.any().setValue(ROT, 0).setValue(PORT_A, false).setValue(PORT_B, false).setValue(LOADED, false));
+        registerDefaultState(stateDefinition.any().setValue(ROT, 0).setValue(PORT_A, false).setValue(PORT_B, false).setValue(LOADED, false).setValue(MASTER, false));
     }
     static Properties props() { return Properties.of().mapColor(MapColor.WOOD).strength(2.5f, 6f).sound(SoundType.WOOD).noOcclusion().isViewBlocking((s, g, p) -> false); }
 
-    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(ROT, PORT_A, PORT_B, LOADED); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(ROT, PORT_A, PORT_B, LOADED, MASTER); }
     @Override public RenderShape getRenderShape(BlockState s) { return RenderShape.MODEL; }
     @Override public BlockEntity newBlockEntity(BlockPos p, BlockState s) { return new StationBE(p, s); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l, BlockState s, BlockEntityType<T> t) {

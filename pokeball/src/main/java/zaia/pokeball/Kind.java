@@ -5,7 +5,7 @@ import net.minecraft.world.item.Items;
 
 /** the four work stations; positions are in the model's own frame (x 0..2 wide, z 0..3 long, controller at 0,0) */
 public enum Kind {
-    WOOD("logging_station", "station_wood", Items.IRON_AXE, 1.1, 1.95, 1.45, 1.15),
+    WOOD("logging_station", "station_wood", Items.IRON_AXE, 0.8, 1.7, 1.45, 1.15),
     STONE("stone_station", "station_stone", Items.IRON_PICKAXE, 0.95, 1.95, 1.35, 0.85),
     ORE("ore_station", "station_ore", Items.DIAMOND_PICKAXE, 0.95, 1.95, 1.35, 0.85),
     FARM("farm_station", "station_farm", Items.IRON_HOE, 0.78, 1.55, 1.35, 1.0);

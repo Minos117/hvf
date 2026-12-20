@@ -12,10 +12,22 @@
   {
    "when": {
     "rot": "0",
-    "loaded": "true"
+    "loaded": "true",
+    "master": "true"
    },
    "apply": {
     "model": "zaiapokeball:block/station_ball",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "rot": "0",
+    "loaded": "true",
+    "master": "false"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_ball_red",
     "y": 0
    }
   },
@@ -51,10 +63,22 @@
   {
    "when": {
     "rot": "1",
-    "loaded": "true"
+    "loaded": "true",
+    "master": "true"
    },
    "apply": {
     "model": "zaiapokeball:block/station_ball",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "rot": "1",
+    "loaded": "true",
+    "master": "false"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_ball_red",
     "y": 90
    }
   },
@@ -90,10 +114,22 @@
   {
    "when": {
     "rot": "2",
-    "loaded": "true"
+    "loaded": "true",
+    "master": "true"
    },
    "apply": {
     "model": "zaiapokeball:block/station_ball",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "rot": "2",
+    "loaded": "true",
+    "master": "false"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_ball_red",
     "y": 180
    }
   },
@@ -129,10 +165,22 @@
   {
    "when": {
     "rot": "3",
-    "loaded": "true"
+    "loaded": "true",
+    "master": "true"
    },
    "apply": {
     "model": "zaiapokeball:block/station_ball",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "rot": "3",
+    "loaded": "true",
+    "master": "false"
+   },
+   "apply": {
+    "model": "zaiapokeball:block/station_ball_red",
     "y": 270
    }
   },

@@ -57,7 +57,7 @@ public class StationRenderer implements BlockEntityRenderer<StationBE> {
             le.attackAnim = le.oAttackAnim = ph;
             le.swinging = be.clientWorking;
         }
-        float s = Math.min(1f, Math.min(1.3f / Math.max(0.1f, e.getBbHeight()), 1.0f / Math.max(0.1f, e.getBbWidth())));
+        float s = Math.min(1f, Math.min(1.15f / Math.max(0.1f, e.getBbHeight()), 1.0f / Math.max(0.1f, e.getBbWidth())));
         EntityRenderDispatcher d = Minecraft.getInstance().getEntityRenderDispatcher();
         ps.pushPose();
         ps.translate(p[0], 0.18, p[1]);

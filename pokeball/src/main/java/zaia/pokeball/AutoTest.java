@@ -89,7 +89,7 @@ public final class AutoTest {
         ally = EntityType.loadEntityRecursive(mt, l, x -> { x.moveTo(a.x, a.y, a.z, 0, 0); return x; });
         l.addFreshEntity(ally);
         enemy = EntityType.SPIDER.create(l);
-        enemy.moveTo(a.x + 4, a.y, a.z, 0, 0);
+        enemy.moveTo(a.x + 3, a.y, a.z, 0, 0);
         l.addFreshEntity(enemy);
         say("ally husk is ally=" + Ally.isAlly(ally) + ", spider spawned");
     }
@@ -141,6 +141,7 @@ public final class AutoTest {
         say((ally != null && ally.isAlive() ? "PASS" : "FAIL") + " ally husk alive=" + (ally != null && ally.isAlive()) + " pos=" + (ally == null ? "-" : ally.blockPosition().toShortString()));
         say((enemy != null && !enemy.isAlive() ? "PASS" : "FAIL") + " spider killed by ally=" + (enemy != null && !enemy.isAlive()));
         say("owner health=" + p.getHealth());
+        say("ally life left (ticks)=" + (ally == null ? -1 : ally.getPersistentData().getInt(Ally.LIFE)));
         try {
             Files.write(FMLPaths.GAMEDIR.get().resolve("zaia_autotest.txt"), log, StandardCharsets.UTF_8);
         } catch (Exception ex) { ex.printStackTrace(); }

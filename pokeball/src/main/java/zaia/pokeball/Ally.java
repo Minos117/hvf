@@ -75,7 +75,7 @@ public final class Ally {
         m.targetSelector.removeAllGoals(g -> true);
         m.targetSelector.addGoal(1, new AllyTarget(m));
         if (m instanceof PathfinderMob pm) {
-            m.goalSelector.addGoal(2, new Follow(pm));
+            m.goalSelector.addGoal(6, new Follow(pm));
             boolean melee = m.goalSelector.getAvailableGoals().stream().anyMatch(w -> w.getGoal() instanceof MeleeAttackGoal);
             if (!melee && !(m instanceof RangedAttackMob) && m.getAttribute(Attributes.ATTACK_DAMAGE) != null)
                 m.goalSelector.addGoal(3, new MeleeAttackGoal(pm, 1.2, true));
@@ -225,9 +225,15 @@ public final class Ally {
             o = ownerPlayer(m);
             if (o == null || o.isSpectator()) return false;
             double d = m.distanceToSqr(o);
-            return d > (m.getTarget() != null ? 256 : 49);
+            LivingEntity t = m.getTarget();
+            if (t != null && t.isAlive()) return d > 24 * 24;
+            return d > 49;
         }
-        @Override public boolean canContinueToUse() { return o != null && !staying(m) && m.distanceToSqr(o) > 9 && !m.getNavigation().isDone(); }
+        @Override public boolean canContinueToUse() {
+            if (o == null || staying(m) || m.getNavigation().isDone()) return false;
+            LivingEntity t = m.getTarget();
+            return (t == null || !t.isAlive()) && m.distanceToSqr(o) > 9;
+        }
         @Override public void start() { m.getNavigation().moveTo(o, 1.2); }
         @Override public void tick() {
             if (o == null) return;

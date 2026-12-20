@@ -49,14 +49,17 @@ public final class AutoTestClient {
                 case 95 -> server.execute(() -> AutoTest.throwBall(sp, true));
                 case 125 -> server.execute(() -> AutoTest.checkBoss(sp, "after Master Ball"));
                 case 200 -> look(server, sp, AutoTest.origin.getX() + 1.5, AutoTest.origin.getY() + 9, AutoTest.origin.getZ() - 5, AutoTest.origin.getX() + 1.5, AutoTest.origin.getY(), AutoTest.origin.getZ() + 6);
-                case 260 -> shot(mc, "01_overview");
-                case 640 -> look(server, sp, AutoTest.origin.getX() + 4, AutoTest.origin.getY() + 3, AutoTest.origin.getZ() - 13, AutoTest.origin.getX(), AutoTest.origin.getY(), AutoTest.origin.getZ() - 8);
+                case 280 -> shot(mc, "01_overview");
+                case 640 -> server.execute(() -> { var a = AutoTest.ally != null ? AutoTest.ally.position() : net.minecraft.world.phys.Vec3.atCenterOf(AutoTest.origin); look(server, sp, a.x + 4, a.y + 3, a.z - 4, a.x, a.y + 0.5, a.z); });
                 case 700 -> shot(mc, "06_ally_fight");
+                case 740 -> stationView(server, sp, 0);
                 case 760 -> { mc.options.hideGui = false; server.execute(() -> AutoTest.openGui(sp, 0)); }
                 case 800 -> shot(mc, "07_gui_logging");
-                case 810 -> { if (mc.player != null) mc.player.closeContainer(); server.execute(() -> AutoTest.openGui(sp, 2)); }
+                case 805 -> { if (mc.player != null) mc.player.closeContainer(); stationView(server, sp, 2); }
+                case 815 -> server.execute(() -> AutoTest.openGui(sp, 2));
                 case 850 -> shot(mc, "08_gui_ore");
-                case 860 -> { if (mc.player != null) mc.player.closeContainer(); server.execute(() -> AutoTest.openGui(sp, 3)); }
+                case 855 -> { if (mc.player != null) mc.player.closeContainer(); stationView(server, sp, 3); }
+                case 865 -> server.execute(() -> AutoTest.openGui(sp, 3));
                 case 900 -> shot(mc, "09_gui_farm");
                 case 910 -> { if (mc.player != null) mc.player.closeContainer(); mc.options.hideGui = true; }
                 case 1300 -> server.execute(() -> AutoTest.results(sp, 1300 - 40));
@@ -65,8 +68,7 @@ public final class AutoTestClient {
                     for (int i = 0; i < 4; i++) {
                         int s0 = 300 + i * 80;
                         if (t == s0 && AutoTest.stations[i] != null) {
-                            var b = AutoTest.stations[i];
-                            look(server, sp, b.getX() + 4.2, b.getY() + 3.2, b.getZ() - 1.2, b.getX() + 1.0, b.getY() + 0.4, b.getZ() + 1.5);
+                            stationView(server, sp, i);
                         }
                         if (t == s0 + 50) shot(mc, String.format("%02d_station_%s", 2 + i, Kind.values()[i].name().toLowerCase()));
                     }
@@ -78,11 +80,16 @@ public final class AutoTestClient {
         }
     }
 
+    static void stationView(net.minecraft.server.MinecraftServer server, ServerPlayer sp, int i) {
+        var b = AutoTest.stations[i];
+        if (b != null) look(server, sp, b.getX() + 4.2, b.getY() + 3.2, b.getZ() - 1.2, b.getX() + 1.0, b.getY() + 0.4, b.getZ() + 1.5);
+    }
+
     static void look(net.minecraft.server.MinecraftServer server, ServerPlayer sp, double x, double y, double z, double tx, double ty, double tz) {
         double dx = tx - x, dy = ty - y, dz = tz - z;
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
         float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-        server.execute(() -> sp.connection.teleport(x, y, z, yaw, pitch));
+        server.execute(() -> { sp.getAbilities().flying = true; sp.onUpdateAbilities(); sp.connection.teleport(x, y, z, yaw, pitch); });
     }
 
     static void shot(Minecraft mc, String name) {
