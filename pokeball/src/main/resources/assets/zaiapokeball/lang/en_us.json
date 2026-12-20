@@ -66,5 +66,10 @@
  "gui.zaiapokeball.ally.spd": "Speed %s  (+%s)",
  "gui.zaiapokeball.ally.life": "Life %s days",
  "gui.zaiapokeball.ally.feed_tip1": "Diamond = +DMG, Gold ingot = +HP, Sugar = +Speed",
- "gui.zaiapokeball.ally.feed_tip2": "Any food = +1 day of life"
+ "gui.zaiapokeball.ally.feed_tip2": "Any food = +1 day of life",
+ "gui.zaiapokeball.ally.gun": "Gun",
+ "gui.zaiapokeball.ally.gun_tip": "TACZ gun for the mob to hold",
+ "gui.zaiapokeball.ally.ammo_tip": "TACZ ammo box for its gun (one round per shot)",
+ "gui.zaiapokeball.ally.ammo": "Ammo box",
+ "item.zaiapokeball.sentry_mount": "Sentry Mount"
 }

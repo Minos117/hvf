@@ -14,7 +14,7 @@ public class AllyScreen extends AbstractContainerScreen<AllyMenu> {
 
     public AllyScreen(AllyMenu m, Inventory inv, Component t) {
         super(m, inv, t);
-        imageWidth = 176; imageHeight = 200; inventoryLabelY = 107;
+        imageWidth = 176; imageHeight = 226; inventoryLabelY = 300;
     }
 
     @Override protected void init() {
@@ -72,13 +72,19 @@ public class AllyScreen extends AbstractContainerScreen<AllyMenu> {
         g.drawString(font, Component.translatable("gui.zaiapokeball.ally.hp", menu.data.get(0), menu.data.get(1), menu.data.get(7)), 66, 17, 0x404040, false);
         g.drawString(font, dmg < 0 ? Component.translatable("gui.zaiapokeball.ally.nodmg") : Component.translatable("gui.zaiapokeball.ally.dmg", String.format("%.1f", dmg / 10.0), menu.data.get(8)), 66, 30, 0x404040, false);
         g.drawString(font, Component.translatable("gui.zaiapokeball.ally.spd", String.format("%.2f", menu.data.get(3) / 1000.0), menu.data.get(9)), 66, 43, 0x404040, false);
+        g.drawString(font, Component.translatable("gui.zaiapokeball.ally.gun"), 28, 125, 0x404040, false);
+        g.drawString(font, Component.translatable("gui.zaiapokeball.ally.ammo"), 64, 125, 0x404040, false);
         g.drawString(font, Component.translatable("gui.zaiapokeball.ally.life", String.format("%.1f", menu.data.get(4) * 20.0 / Ally.DAY)), 66, 56, 0x404040, false);
     }
 
     @Override public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
         super.render(g, mx, my, pt);
-        if (hoveredSlot != null && hoveredSlot.index == 0 && !hoveredSlot.hasItem())
+        if (hoveredSlot != null && hoveredSlot.index == 1 && !hoveredSlot.hasItem())
+            g.renderTooltip(font, Component.translatable("gui.zaiapokeball.ally.gun_tip"), mx, my);
+        else if (hoveredSlot != null && hoveredSlot.index >= 2 && hoveredSlot.index < 2 + Guns.AMMO_SLOTS && !hoveredSlot.hasItem())
+            g.renderTooltip(font, Component.translatable("gui.zaiapokeball.ally.ammo_tip"), mx, my);
+        else if (hoveredSlot != null && hoveredSlot.index == 0 && !hoveredSlot.hasItem())
             g.renderComponentTooltip(font, java.util.List.of(Component.translatable("gui.zaiapokeball.ally.feed_tip1"), Component.translatable("gui.zaiapokeball.ally.feed_tip2")), mx, my);
         else renderTooltip(g, mx, my);
     }

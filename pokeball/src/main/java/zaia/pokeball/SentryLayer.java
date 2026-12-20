@@ -1,0 +1,75 @@
+package zaia.pokeball;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.CrossedArmsItemLayer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+
+import java.util.List;
+
+/** mobs without arms that hold a gun get a sentry mount on their back with the gun on top, aimed where they look */
+public class SentryLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
+    public SentryLayer(RenderLayerParent<T, M> p) { super(p); }
+
+    @Override
+    public void render(PoseStack ps, MultiBufferSource buf, int light, T e, float limb, float limbAmt, float pt, float age, float headYaw, float headPitch) {
+        ItemStack gun = e.getMainHandItem();
+        if (gun.isEmpty() || !Guns.isGun(gun)) return;
+        float top = 1.501f - e.getBbHeight() / Math.max(0.01f, e.getScale());
+        var ir = Minecraft.getInstance().getItemRenderer();
+        ps.pushPose();
+        ps.translate(0, top, 0);
+        // mount (model is y-up, the entity model space is y-down)
+        ps.pushPose();
+        ps.scale(-1, -1, 1);
+        ps.mulPose(Axis.YP.rotationDegrees(-headYaw));
+        ps.translate(-0.5, 0, -0.5);
+        ir.renderStatic(new ItemStack(ZaiaPokeball.SENTRY_MOUNT.get()), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, ps, buf, e.level(), 0);
+        ps.popPose();
+        // gun on the mount head, held the same way a hand holds it
+        ps.translate(0, -0.42, 0);
+        ps.mulPose(Axis.YP.rotationDegrees(headYaw));
+        ps.mulPose(Axis.XP.rotationDegrees(headPitch));
+        ps.mulPose(Axis.XP.rotationDegrees(-90f));
+        ps.mulPose(Axis.YP.rotationDegrees(180f));
+        ps.translate(0, 0.1, -0.1);
+        ir.renderStatic(e, gun, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, ps, buf, e.level(), light, OverlayTexture.NO_OVERLAY, e.getId());
+        ps.popPose();
+    }
+
+    @Mod.EventBusSubscriber(modid = ZaiaPokeball.ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    public static final class Reg {
+        @SubscribeEvent
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        public static void layers(EntityRenderersEvent.AddLayers e) {
+            for (EntityType<?> t : e.getEntityTypes()) {
+                EntityRenderer<?> r;
+                try { r = e.getRenderer((EntityType) t); } catch (Throwable x) { continue; }
+                if (!(r instanceof LivingEntityRenderer lr)) continue;
+                boolean hands = false;
+                try {
+                    List<?> ls = ObfuscationReflectionHelper.getPrivateValue(LivingEntityRenderer.class, lr, "f_115291_");
+                    if (ls != null) for (Object o : ls) if (o instanceof ItemInHandLayer || o instanceof CrossedArmsItemLayer) { hands = true; break; }
+                } catch (Throwable x) { continue; }
+                if (!hands) lr.addLayer(new SentryLayer(lr));
+            }
+        }
+    }
+}

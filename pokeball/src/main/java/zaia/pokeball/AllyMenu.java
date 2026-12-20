@@ -23,6 +23,8 @@ public class AllyMenu extends AbstractContainerMenu {
     final Mob mob;
     final ContainerData data;
     final SimpleContainer feed = new SimpleContainer(1);
+    final net.minecraft.world.Container gunBox;
+    final net.minecraft.world.Container ammo;
 
     static void open(ServerPlayer p, Mob m) {
         NetworkHooks.openScreen(p, new SimpleMenuProvider((id, inv, pl) -> new AllyMenu(id, inv, m, server(m)), m.getName()), b -> b.writeVarInt(m.getId()));
@@ -60,9 +62,17 @@ public class AllyMenu extends AbstractContainerMenu {
     public AllyMenu(int id, Inventory inv, Mob mob, ContainerData data) {
         super(ZaiaPokeball.ALLY_MENU.get(), id);
         this.mob = mob; this.data = data;
+        boolean server = mob != null && !inv.player.level().isClientSide;
+        gunBox = server ? new HandBox(mob) : new SimpleContainer(1);
+        ammo = server ? Guns.bag(mob) : new SimpleContainer(Guns.AMMO_SLOTS);
         addSlot(new Slot(feed, 0, 8, 96));
-        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 118 + r * 18));
-        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 176));
+        addSlot(new Slot(gunBox, 0, 8, 120) {
+            @Override public boolean mayPlace(ItemStack s) { return Guns.isGun(s); }
+            @Override public int getMaxStackSize() { return 1; }
+        });
+        for (int i = 0; i < Guns.AMMO_SLOTS; i++) addSlot(new Slot(ammo, i, 44 + i * 18, 120) { @Override public boolean mayPlace(ItemStack s) { return Guns.isAnyAmmo(s); } });
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 144 + r * 18));
+        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 202));
         addDataSlots(data);
     }
 
@@ -98,10 +108,28 @@ public class AllyMenu extends AbstractContainerMenu {
         Slot slot = slots.get(index);
         if (slot == null || !slot.hasItem()) return ItemStack.EMPTY;
         ItemStack st = slot.getItem(), copy = st.copy();
-        if (index == 0) { if (!moveItemStackTo(st, 1, slots.size(), true)) return ItemStack.EMPTY; }
+        int mine = 2 + Guns.AMMO_SLOTS;
+        if (index < mine) { if (!moveItemStackTo(st, mine, slots.size(), true)) return ItemStack.EMPTY; }
+        else if (Guns.isGun(st)) { if (!moveItemStackTo(st, 1, 2, false)) return ItemStack.EMPTY; }
+        else if (Guns.isAnyAmmo(st)) { if (!moveItemStackTo(st, 2, mine, false)) return ItemStack.EMPTY; }
         else if (!moveItemStackTo(st, 0, 1, false)) return ItemStack.EMPTY;
         if (st.isEmpty()) slot.set(ItemStack.EMPTY); else slot.setChanged();
         return copy;
+    }
+
+    /** the mob's main hand seen as a one-slot container */
+    static class HandBox implements net.minecraft.world.Container {
+        final Mob m;
+        HandBox(Mob m) { this.m = m; }
+        @Override public int getContainerSize() { return 1; }
+        @Override public boolean isEmpty() { return m.getMainHandItem().isEmpty(); }
+        @Override public ItemStack getItem(int i) { return m.getMainHandItem(); }
+        @Override public ItemStack removeItem(int i, int n) { ItemStack s = m.getMainHandItem().split(n); if (m.getMainHandItem().isEmpty()) Guns.equip(m, ItemStack.EMPTY); return s; }
+        @Override public ItemStack removeItemNoUpdate(int i) { ItemStack s = m.getMainHandItem(); Guns.equip(m, ItemStack.EMPTY); return s; }
+        @Override public void setItem(int i, ItemStack s) { Guns.equip(m, s); }
+        @Override public void setChanged() { }
+        @Override public boolean stillValid(Player p) { return m.isAlive(); }
+        @Override public void clearContent() { Guns.equip(m, ItemStack.EMPTY); }
     }
 
     @Override public boolean stillValid(Player p) { return mob == null || (mob.isAlive() && !mob.isRemoved() && p.distanceToSqr(mob) < 16 * 16); }

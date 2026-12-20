@@ -60,6 +60,7 @@ public class ZaiaPokeball {
     public static final RegistryObject<MenuType<AllyMenu>> ALLY_MENU = MENUS.register("ally", () -> IForgeMenuType.create(AllyMenu::client));
     public static final RegistryObject<MenuType<StationMenu>> STATION_MENU = MENUS.register("station", () -> IForgeMenuType.create(StationMenu::client));
 
+    public static final RegistryObject<Item> SENTRY_MOUNT = ITEMS.register("sentry_mount", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> CHIP_BLANK = ITEMS.register("chip_blank", () -> new ChipItem(ChipItem.Type.BLANK, () -> Items.AIR, 1));
     public static final RegistryObject<Item> CHIP_SPEED = ITEMS.register("chip_speed", () -> new ChipItem(ChipItem.Type.SPEED, () -> Items.AIR, 1));
     public static final RegistryObject<Item> CHIP_YIELD = ITEMS.register("chip_yield", () -> new ChipItem(ChipItem.Type.YIELD, () -> Items.AIR, 1));

@@ -76,6 +76,8 @@ public final class Ally {
         m.setPersistenceRequired();
         m.targetSelector.removeAllGoals(g -> true);
         m.targetSelector.addGoal(1, new AllyTarget(m));
+        m.goalSelector.addGoal(1, new Guns.Shoot(m));
+        m.setCanPickUpLoot(false);
         if (m instanceof PathfinderMob pm) {
             m.goalSelector.addGoal(6, new Follow(pm));
             boolean melee = m.goalSelector.getAvailableGoals().stream().anyMatch(w -> w.getGoal() instanceof MeleeAttackGoal);
@@ -104,6 +106,17 @@ public final class Ally {
     static boolean staying(Mob m) { return m.getPersistentData().getInt(MODE) == 1; }
 
     // ---- events ----
+    @SubscribeEvent
+    public static void drops(net.minecraftforge.event.entity.living.LivingDropsEvent e) {
+        if (!(e.getEntity() instanceof Mob m) || !isAlly(m)) return;
+        var bag = Guns.bag(m);
+        for (int i = 0; i < bag.getContainerSize(); i++) {
+            ItemStack s = bag.getItem(i);
+            if (!s.isEmpty()) e.getDrops().add(new net.minecraft.world.entity.item.ItemEntity(m.level(), m.getX(), m.getY(), m.getZ(), s.copy()));
+        }
+        bag.clearContent();
+    }
+
     @SubscribeEvent
     public static void join(EntityJoinLevelEvent e) {
         if (!e.getLevel().isClientSide && e.getEntity() instanceof Mob m && isAlly(m)) setup(m);
