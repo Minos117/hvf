@@ -354,7 +354,7 @@ public class RecipeScreen extends Screen {
         int[][] pos = new int[jl.size()][];
         int x = 0, y = 0, rowH = 0, avail = rw - 10;
         for (int i = 0; i < jl.size(); i++) {
-            int w = Math.max(Jei.w(jl.get(i)), font.width(Jei.title(jl.get(i)))) + 8, h = Jei.h(jl.get(i)) + 16;
+            int w = Math.max(Jei.w(jl.get(i)), font.width(Jei.title(jl.get(i)))) + 8, h = Jei.h(jl.get(i)) + 18;
             if (x > 0 && x + w > avail) { x = 0; y += rowH + 6; rowH = 0; }
             pos[i] = new int[]{x, y, w, h};
             x += w + 6; rowH = Math.max(rowH, h);
@@ -371,7 +371,7 @@ public class RecipeScreen extends Screen {
             g.fill(x, y, x + pos[i][2], y + pos[i][3], 0xFF06150A);
             g.renderOutline(x, y, pos[i][2], pos[i][3], Ui.LINE);
             g.drawString(font, font.plainSubstrByWidth(Jei.title(jl.get(i)).toUpperCase(), pos[i][2] - 6), x + 4, y + 3, Ui.DIM, false);
-            Jei.draw(jl.get(i), g, x + 4, y + 13, mx, my);
+            Jei.draw(jl.get(i), g, x + 4 + Jei.padX(jl.get(i)), y + 14 + Jei.padY(jl.get(i)), mx, my);
             if (mx >= x && mx < x + pos[i][2] && my >= y && my < y + pos[i][3] && my > ry + 20 && my < ry + rh) jeiHover = jl.get(i);
         }
         g.disableScissor();

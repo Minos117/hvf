@@ -62,8 +62,12 @@ final class JeiBridge {
     }
 
     private static Rect2i rect(Object l) { return ((IRecipeLayoutDrawable<?>) l).getRect(); }
-    static int w(Object l) { return rect(l).getWidth(); }
-    static int h(Object l) { return rect(l).getHeight(); }
+    /** size including JEI's own border around the recipe */
+    static int w(Object l) { return ((IRecipeLayoutDrawable<?>) l).getRectWithBorder().getWidth(); }
+    static int h(Object l) { return ((IRecipeLayoutDrawable<?>) l).getRectWithBorder().getHeight(); }
+    /** how far the border reaches left of / above the recipe position */
+    static int padX(Object l) { var d = (IRecipeLayoutDrawable<?>) l; return d.getRect().getX() - d.getRectWithBorder().getX(); }
+    static int padY(Object l) { var d = (IRecipeLayoutDrawable<?>) l; return d.getRect().getY() - d.getRectWithBorder().getY(); }
     static String title(Object l) { return ((IRecipeLayoutDrawable<?>) l).getRecipeCategory().getTitle().getString(); }
 
     static void draw(Object l, GuiGraphics g, int x, int y, int mx, int my) {

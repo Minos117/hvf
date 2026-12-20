@@ -16,6 +16,8 @@ final class Jei {
     static int count(ItemStack s, boolean uses) { return JeiBridge.count(s, uses); }
     static int w(Object l) { return JeiBridge.w(l); }
     static int h(Object l) { return JeiBridge.h(l); }
+    static int padX(Object l) { return JeiBridge.padX(l); }
+    static int padY(Object l) { return JeiBridge.padY(l); }
     static String title(Object l) { return JeiBridge.title(l); }
     static void draw(Object l, GuiGraphics g, int x, int y, int mx, int my) { JeiBridge.draw(l, g, x, y, mx, my); }
     static void overlays(Object l, GuiGraphics g, int mx, int my) { JeiBridge.overlays(l, g, mx, my); }
