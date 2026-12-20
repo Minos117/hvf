@@ -32,7 +32,7 @@
  "gui.zaiapokeball.status.4": "คนงานตายแล้ว",
  "gui.zaiapokeball.slot.ball": "บอลที่มีมอน",
  "gui.zaiapokeball.slot.food": "อาหาร (เพิ่มอายุ 1 วัน)",
- "gui.zaiapokeball.slot.chip": "ชิปอัพเกรด",
+ "gui.zaiapokeball.slot.chip": "ชิปอัพเกรด (ใส่ได้ช่องละ 3)",
  "gui.zaiapokeball.slot.ore": "ชิปแร่",
  "gui.zaiapokeball.slot.seed": "เมล็ดพืช",
  "block.zaiapokeball.logging_station": "สถานีตัดไม้",
@@ -52,5 +52,6 @@
  "item.zaiapokeball.ore_chip_diamond": "ชิปแร่ (เพชร)",
  "item.zaiapokeball.ore_chip_emerald": "ชิปแร่ (มรกต)",
  "item.zaiapokeball.ore_chip_quartz": "ชิปแร่ (ควอตซ์)",
- "item.zaiapokeball.ore_chip_netherite": "ชิปแร่ (เนเธอไรต์)"
+ "item.zaiapokeball.ore_chip_netherite": "ชิปแร่ (เนเธอไรต์)",
+ "block.zaiapokeball.station_part": "สถานีทำงาน"
 }

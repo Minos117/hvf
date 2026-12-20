@@ -69,7 +69,7 @@ public class StationBE extends BlockEntity implements MenuProvider {
 
     int chips(ChipItem.Type t) {
         int n = 0;
-        for (int i = CHIP0; i < CHIP0 + 3; i++) if (inv.getItem(i).getItem() instanceof ChipItem c && c.type == t) n++;
+        for (int i = CHIP0; i < CHIP0 + 3; i++) if (inv.getItem(i).getItem() instanceof ChipItem c && c.type == t) n += Math.min(3, inv.getItem(i).getCount());
         return n;
     }
 

@@ -32,7 +32,7 @@
  "gui.zaiapokeball.status.4": "Worker died",
  "gui.zaiapokeball.slot.ball": "Ball with a mob",
  "gui.zaiapokeball.slot.food": "Food (adds a day of life)",
- "gui.zaiapokeball.slot.chip": "Upgrade chip",
+ "gui.zaiapokeball.slot.chip": "Upgrade chip (up to 3 per slot)",
  "gui.zaiapokeball.slot.ore": "Ore chip",
  "gui.zaiapokeball.slot.seed": "Seeds",
  "block.zaiapokeball.logging_station": "Logging Station",
@@ -52,5 +52,6 @@
  "item.zaiapokeball.ore_chip_diamond": "Ore Chip (Diamond)",
  "item.zaiapokeball.ore_chip_emerald": "Ore Chip (Emerald)",
  "item.zaiapokeball.ore_chip_quartz": "Ore Chip (Quartz)",
- "item.zaiapokeball.ore_chip_netherite": "Ore Chip (Netherite)"
+ "item.zaiapokeball.ore_chip_netherite": "Ore Chip (Netherite)",
+ "block.zaiapokeball.station_part": "Work Station"
 }

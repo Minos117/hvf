@@ -50,7 +50,6 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
         int st = menu.data.get(4);
         int col = st == StationBE.ST_OK ? 0x2E7D32 : 0xA03030;
         g.drawString(font, Component.translatable("gui.zaiapokeball.status." + st), 32, 80, col, false);
-        g.drawString(font, Component.translatable("gui.zaiapokeball.chips"), 116, 8, 0x404040, false);
     }
 
     @Override public boolean mouseClicked(double mx, double my, int b) {

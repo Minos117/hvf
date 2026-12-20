@@ -35,7 +35,8 @@ public class StationMenu extends AbstractContainerMenu {
         addSlot(new Slot(box, StationBE.FOOD, 8, 40) { @Override public boolean mayPlace(ItemStack s) { return s.isEdible(); } });
         for (int i = 0; i < 3; i++) addSlot(new Slot(box, StationBE.CHIP0 + i, 116 + i * 18, 18) {
             @Override public boolean mayPlace(ItemStack s) { return s.getItem() instanceof ChipItem c && c.isUpgrade(); }
-            @Override public int getMaxStackSize() { return 1; }
+            @Override public int getMaxStackSize() { return 3; }
+            @Override public int getMaxStackSize(ItemStack s) { return 3; }
         });
         for (int i = 0; i < kind.cfgSlots(); i++) addSlot(new Slot(box, StationBE.CFG0 + i, 32 + i * 18, 18) {
             @Override public boolean mayPlace(ItemStack s) {

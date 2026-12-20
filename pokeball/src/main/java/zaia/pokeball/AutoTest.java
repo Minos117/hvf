@@ -75,7 +75,7 @@ public final class AutoTest {
                 case 2 -> new Item[]{ZaiaPokeball.CHIP_SPEED.get(), ZaiaPokeball.CHIP_YIELD.get(), ZaiaPokeball.CHIP_LIFE.get()};
                 default -> new Item[]{ZaiaPokeball.CHIP_SPEED.get(), ZaiaPokeball.CHIP_SPEED.get(), ZaiaPokeball.CHIP_SPEED.get()};
             };
-            for (int c = 0; c < 3; c++) inv.setItem(StationBE.CHIP0 + c, new ItemStack(chips[c]));
+            for (int c = 0; c < 3; c++) inv.setItem(StationBE.CHIP0 + c, new ItemStack(chips[c], i == 1 ? 3 : 1));
             if (i == 0) be.setChoice(2);
             if (i == 2) inv.setItem(StationBE.CFG0, new ItemStack(ZaiaPokeball.ORE_CHIPS.get(1).get()));
             if (i == 3) { inv.setItem(StationBE.CFG0, new ItemStack(Items.WHEAT_SEEDS)); inv.setItem(StationBE.CFG0 + 1, new ItemStack(Items.CARROT)); inv.setItem(StationBE.CFG0 + 2, new ItemStack(Items.POTATO)); }

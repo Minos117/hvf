@@ -50,9 +50,13 @@ public final class AutoTestClient {
                 case 125 -> server.execute(() -> AutoTest.checkBoss(sp, "after Master Ball"));
                 case 200 -> look(server, sp, AutoTest.origin.getX() + 1.5, AutoTest.origin.getY() + 9, AutoTest.origin.getZ() - 5, AutoTest.origin.getX() + 1.5, AutoTest.origin.getY(), AutoTest.origin.getZ() + 6);
                 case 280 -> shot(mc, "01_overview");
+                case 596 -> { var b = AutoTest.stations[2]; if (b != null) look(server, sp, b.getX() + 1.7, b.getY() + 2.2, b.getZ() + 1.4, b.getX() + 0.4, b.getY() + 1.45, b.getZ() + 0.4); }
+                case 626 -> shot(mc, "10_closeup_pillar");
                 case 640 -> server.execute(() -> { var a = AutoTest.ally != null ? AutoTest.ally.position() : net.minecraft.world.phys.Vec3.atCenterOf(AutoTest.origin); look(server, sp, a.x + 4, a.y + 3, a.z - 4, a.x, a.y + 0.5, a.z); });
                 case 700 -> shot(mc, "06_ally_fight");
-                case 740 -> stationView(server, sp, 0);
+                case 705 -> { var b = AutoTest.stations[2]; if (b != null) look(server, sp, b.getX() + 2.6, b.getY() + 1.5, b.getZ() + 2.6, b.getX() + 1.3, b.getY() + 0.3, b.getZ() + 1.2); }
+                case 735 -> shot(mc, "11_closeup_rocks");
+                case 742 -> stationView(server, sp, 0);
                 case 760 -> { mc.options.hideGui = false; server.execute(() -> AutoTest.openGui(sp, 0)); }
                 case 800 -> shot(mc, "07_gui_logging");
                 case 805 -> { if (mc.player != null) mc.player.closeContainer(); stationView(server, sp, 2); }
