@@ -136,7 +136,12 @@ public final class ClientEvents {
     public static void lockKey(ScreenEvent.KeyPressed.Pre e) {
         if (!(e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) || cs instanceof PipContainerScreen) return;
         var slot = cs.getSlotUnderMouse();
-        if (slot != null && Lock.isMenuSlot(slot) && Minecraft.getInstance().options.keyDrop.matches(e.getKeyCode(), e.getScanCode())) { e.setCanceled(true); lockBlocked(); }
+        var mc = Minecraft.getInstance();
+        if (slot == null || mc.player == null) return;
+        boolean hit = Lock.isMenuSlot(slot) && mc.options.keyDrop.matches(e.getKeyCode(), e.getScanCode());
+        for (int i = 0; i < 9 && !hit; i++)   // number key over a container slot swaps with that hotbar slot
+            hit = mc.options.keyHotbarSlots[i].matches(e.getKeyCode(), e.getScanCode()) && Lock.is(i, mc.player.getInventory().items.get(i));
+        if (hit) { e.setCanceled(true); lockBlocked(); }
     }
 
     /** vanilla chest / shulker screens: a favourite cannot be shift-clicked or dropped into the container side; a locked slot cannot be touched at all */

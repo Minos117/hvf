@@ -61,6 +61,7 @@ public final class Holster {
         int at = -1;
         if (slot >= 0 && slot < inv.items.size() && match(inv.items.get(slot), want)) at = slot;
         else if (!want.isEmpty()) for (int i = 0; i < inv.items.size(); i++) if (match(inv.items.get(i), want)) { at = i; break; }
+        if (at < 0 && !want.isEmpty() && slot >= 0 && slot < inv.items.size() && ItemStack.isSameItem(inv.items.get(slot), want)) at = slot;   // tags changed while it sat in the backpack
         if (at < 0) return;
         p.setItemInHand(h, inv.items.get(at).copy());
         inv.items.set(at, ItemStack.EMPTY);

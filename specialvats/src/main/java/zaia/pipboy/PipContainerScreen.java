@@ -71,6 +71,11 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
         if (slot < menu.slots.size() && !menu.slots.get(slot).getItem().isEmpty()) transfer(slot);
     }
 
+    /** width of the HAND strip: it ends before the right-aligned hint */
+    private int handW() { return Math.max(40, Math.min(cw, pw - font.width(HINT) - 24)); }
+
+    private static final String HINT = "Space move  R take  T store  L lock  Q/E type";
+
     /** L: lock / unlock the selected item of the YOU list */
     private void toggleLock() {
         List<Integer> l = slots(1);
@@ -134,7 +139,7 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
             }
         }
         int hy = py + ph - 30;
-        if (mx >= px + 8 && mx < px + 8 + cw && my >= hy && my < hy + 12) { storeHand(); return true; }
+        if (mx >= px + 8 && mx < px + 8 + handW() && my >= hy && my < hy + 12) { storeHand(); return true; }
         if (my >= py + 20 && my < py + 32) {
             for (int i = 0; i < Cat.values().length; i++) if (mx >= catX[i] && mx < catX[i + 1]) { cat = i; sel[0] = sel[1] = scroll[0] = scroll[1] = 0; return true; }
         }
@@ -169,8 +174,10 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
         renderBackground(g);
         Ui.panel(g, px, py, pw, ph);
         int ty = py + 6;
-        g.drawString(font, "CONTAINER", px + 8, ty, Ui.G, false);
         int x = px + pw - 8;
+        for (String b : BT) x -= font.width(b) + 10;
+        if (x > px + 8 + font.width("CONTAINER") + 6) g.drawString(font, "CONTAINER", px + 8, ty, Ui.G, false);
+        x = px + pw - 8;
         for (int bi = BT.length - 1; bi >= 0; bi--) {
             String s = BT[bi];
             x -= font.width(s);
@@ -220,12 +227,12 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
         double cur = Weights.total(inv), max = Ui.maxWeight();
         String c = Ui.weight(cur, max);
         g.drawString(font, c, px + 8 + cw + 12, fy, cur > max ? Ui.RED : Ui.G, false);
-        String hint = "Space move  R take  T store  L lock  Q/E type";
+        String hint = HINT;
         g.drawString(font, hint, px + pw - font.width(hint) - 8, fy - 14, Ui.DIM, false);
         ItemStack held = inv.getSelected();
-        boolean hh = mx >= px + 8 && mx < px + 8 + cw && my >= fy - 14 && my < fy - 2;
+        boolean hh = mx >= px + 8 && mx < px + 8 + handW() && my >= fy - 14 && my < fy - 2;
         String hs = "HAND: " + (held.isEmpty() ? "empty" : held.getHoverName().getString()) + (held.getCount() > 1 ? " (" + held.getCount() + ")" : "") + "  [H] store";
-        g.drawString(font, font.plainSubstrByWidth(hs, cw), px + 8, fy - 14, held.isEmpty() ? Ui.DIM : hh ? 0xFFFFFFFF : Ui.G, false);
+        g.drawString(font, font.plainSubstrByWidth(hs, handW()), px + 8, fy - 14, held.isEmpty() ? Ui.DIM : hh ? 0xFFFFFFFF : Ui.G, false);
         if (!hover.isEmpty()) g.renderTooltip(font, hover, mx, my);
     }
 }

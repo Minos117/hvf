@@ -100,7 +100,7 @@ final class Fav {
     static boolean is(ItemStack s) {
         load();
         if (s.isEmpty()) return false;
-        for (ItemStack f : SLOT) if (!f.isEmpty() && same(f, s)) return true;
+        for (ItemStack f : SLOT) if (!f.isEmpty() && f.getItem() == s.getItem() && same(f, s)) return true;      // exact item: a full bucket is not blocked just because an empty one is favourite
         return false;
     }
 

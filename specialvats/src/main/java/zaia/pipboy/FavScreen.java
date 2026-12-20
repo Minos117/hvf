@@ -130,6 +130,11 @@ public class FavScreen extends Screen {
             g.drawString(font, "Z", x + B - 3 - font.width("Z"), y + 3, hv ? 0xFF050D06 : 0xFFFFD84A, false);
             if (hv) g.drawCenteredString(font, "Left hand: " + (oh.isEmpty() ? "empty" : oh.getHoverName().getString()) + " - swap with main hand", width / 2, height / 2 - B / 2 - 2 * (B + GAP) - B - 14, 0xFFFFD84A);
         }
+        ItemStack s = Fav.SLOT[sel];
+        String head = !assign.isEmpty() ? "Put " + assign.getHoverName().getString() + " here" : s.isEmpty() ? "Empty" : s.getHoverName().getString() + (Fav.find(inv, s) < 0 ? " (not in inventory)" : "");
+        g.drawCenteredString(font, head, width / 2, height / 2 + B / 2 + 4 + 2 * (B + GAP) + B + 8, 0xFF3CF06A);
+        String hint = !assign.isEmpty() ? "1-9 0 - =  put in slot   click put here   Esc cancel" : "1-9 0 - =  use slot   W/A/S/D move   Space/click use   X clear   Z swap hands   F/Esc close";
+        g.drawCenteredString(font, hint, width / 2, height - 24, 0xFF1F9A40);
         int hov = -1;
         for (int i = 0; i < 12; i++) { int[] p = pos(i); if (mx >= p[0] && mx < p[0] + B && my >= p[1] && my < p[1] + B) hov = i; }
         if (hov >= 0 && !Fav.SLOT[hov].isEmpty()) {
@@ -138,10 +143,5 @@ public class FavScreen extends Screen {
             if (!have) tip.add(Component.literal("Not in inventory").withStyle(net.minecraft.ChatFormatting.RED));
             g.renderComponentTooltip(font, tip, mx, my);
         } else if (assign.isEmpty() && inHand(mx, my) && !inv.offhand.get(0).isEmpty()) g.renderTooltip(font, inv.offhand.get(0), mx, my);
-        ItemStack s = Fav.SLOT[sel];
-        String head = !assign.isEmpty() ? "Put " + assign.getHoverName().getString() + " here" : s.isEmpty() ? "Empty" : s.getHoverName().getString() + (Fav.find(inv, s) < 0 ? " (not in inventory)" : "");
-        g.drawCenteredString(font, head, width / 2, height / 2 + B / 2 + 4 + 2 * (B + GAP) + B + 8, 0xFF3CF06A);
-        String hint = !assign.isEmpty() ? "1-9 0 - =  put in slot   click put here   Esc cancel" : "1-9 0 - =  use slot   W/A/S/D move   Space/click use   X clear   Z swap hands   F/Esc close";
-        g.drawCenteredString(font, hint, width / 2, height - 24, 0xFF1F9A40);
     }
 }
