@@ -73,7 +73,6 @@ public class AllyScreen extends AbstractContainerScreen<AllyMenu> {
         g.drawString(font, dmg < 0 ? Component.translatable("gui.zaiapokeball.ally.nodmg") : Component.translatable("gui.zaiapokeball.ally.dmg", String.format("%.1f", dmg / 10.0), menu.data.get(8)), 66, 30, 0x404040, false);
         g.drawString(font, Component.translatable("gui.zaiapokeball.ally.spd", String.format("%.2f", menu.data.get(3) / 1000.0), menu.data.get(9)), 66, 43, 0x404040, false);
         g.drawString(font, Component.translatable("gui.zaiapokeball.ally.life", String.format("%.1f", menu.data.get(4) * 20.0 / Ally.DAY)), 66, 56, 0x404040, false);
-        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
     }
 
     @Override public void render(GuiGraphics g, int mx, int my, float pt) {
