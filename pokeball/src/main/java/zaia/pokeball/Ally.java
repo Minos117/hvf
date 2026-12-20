@@ -77,6 +77,8 @@ public final class Ally {
         m.targetSelector.removeAllGoals(g -> true);
         m.targetSelector.addGoal(1, new AllyTarget(m));
         m.goalSelector.addGoal(1, new Guns.Shoot(m));
+        m.goalSelector.addGoal(1, new Weapons.Archer(m));
+        if (m instanceof PathfinderMob pm) m.goalSelector.addGoal(2, new Weapons.Melee(pm));
         m.setCanPickUpLoot(false);
         if (m instanceof PathfinderMob pm) {
             m.goalSelector.addGoal(6, new Follow(pm));

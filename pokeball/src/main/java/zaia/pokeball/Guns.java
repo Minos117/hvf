@@ -113,9 +113,38 @@ public final class Guns {
     static float damage(ItemStack gun) {
         return index(gun).map(i -> { try { Object b = bulletData.invoke(i); return ((Number) dmg.invoke(b)).floatValue() * Math.max(1, ((Number) pellets.invoke(b)).intValue()); } catch (Throwable e) { return 5f; } }).orElse(5f);
     }
+    /** everything one shot of this gun does, read from its TACZ data */
+    static Shot.Spec spec(ItemStack gun) {
+        return index(gun).map(i -> {
+            try {
+                Object b = bulletData.invoke(i), g = gunData.invoke(i);
+                Class<?> bc = b.getClass();
+                float spread = 2f;
+                try {
+                    Class<?> it = Class.forName("com.tacz.guns.resource.pojo.data.gun.InaccuracyType");
+                    @SuppressWarnings({"unchecked", "rawtypes"}) Object stand = Enum.valueOf((Class) it, "STAND");
+                    spread = ((Number) g.getClass().getMethod("getInaccuracy", it).invoke(g, stand)).floatValue();
+                } catch (Throwable ignored) { }
+                float kb = num(b, "getKnockback"); int pierce = (int) num(b, "getPierce");
+                boolean ign = false; int ignT = (int) num(b, "getIgniteEntityTime");
+                try { Object ig = bc.getMethod("getIgnite").invoke(b); ign = ig != null && (Boolean) ig.getClass().getMethod("isIgniteEntity").invoke(ig); } catch (Throwable ignored) { }
+                boolean ex = false, brk = false; float rad = 0;
+                try {
+                    Object e = bc.getMethod("getExplosionData").invoke(b);
+                    if (e != null) { Class<?> ec = e.getClass();
+                        ex = (Boolean) ec.getMethod("isExplode").invoke(e);
+                        rad = ((Number) ec.getMethod("getRadius").invoke(e)).floatValue();
+                        brk = (Boolean) ec.getMethod("isDestroyBlock").invoke(e); }
+                } catch (Throwable ignored) { }
+                return new Shot.Spec(((Number) dmg.invoke(b)).floatValue(), Math.max(1, ((Number) pellets.invoke(b)).intValue()), spread, kb, Math.max(0, pierce - 1), ex, rad, brk, ign, ignT);
+            } catch (Throwable e) { return Shot.Spec.plain(5f); }
+        }).orElse(Shot.Spec.plain(5f));
+    }
+    private static float num(Object o, String m) { try { return ((Number) o.getClass().getMethod(m).invoke(o)).floatValue(); } catch (Throwable e) { return 0; } }
+
     static int interval(ItemStack gun) {
         int r = index(gun).map(i -> { try { return ((Number) rpm.invoke(gunData.invoke(i))).intValue(); } catch (Throwable e) { return 300; } }).orElse(300);
-        return Math.max(3, 1200 / Math.max(60, r));
+        return Math.max(2, Math.round(1200f / Math.max(30, r)));
     }
 
     /** true when this stack can feed the gun */
@@ -223,12 +252,9 @@ public final class Guns {
             if (!takeRound(m, gun, true)) return;
             cool = interval(gun);
             m.swing(InteractionHand.MAIN_HAND);
-            t.invulnerableTime = 0;
-            t.hurt(m.damageSources().mobAttack(m), damage(gun));
             if (m.level() instanceof ServerLevel sl) {
-                Vec3 a = m.getEyePosition(), b = t.position().add(0, t.getBbHeight() * 0.6, 0);
-                for (int i = 1; i <= 8; i++) { Vec3 p = a.lerp(b, i / 8.0); sl.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0); }
-                sl.sendParticles(ParticleTypes.SMOKE, a.x, a.y, a.z, 3, 0.05, 0.05, 0.05, 0.01);
+                Shot.fire(sl, m, m, gun, spec(gun), m.getEyePosition(), t, m.damageSources().mobAttack(m), m.damageSources().explosion(m, m),
+                        x -> x == m || Ally.sameTeam(m, x));
                 if (!gunSound(m, gun)) sl.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.HOSTILE, 1.2f, 1.6f + sl.random.nextFloat() * 0.2f);
             }
         }

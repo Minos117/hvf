@@ -152,7 +152,7 @@ public class DroneEntity extends Entity {
             float yaw = (float) Math.toRadians(op.getYRot());
             double bob = Math.sin(tickCount * 0.12) * 0.15;
             double fx = -Math.sin(yaw), fz = Math.cos(yaw), rx = -Math.cos(yaw), rz = -Math.sin(yaw);
-            goal = op.position().add(-fx * 1.0 + rx * 1.3, 2.2 + bob, -fz * 1.0 + rz * 1.3);
+            goal = op.position().add(-fx * 1.0 + rx * 1.3, 3.8 + bob, -fz * 1.0 + rz * 1.3);
         } else goal = position();
         flyTo(goal, 0.35);
         if (target != null && target.isAlive()) {
@@ -220,9 +220,15 @@ public class DroneEntity extends Entity {
             for (int i = 1; i <= n; i++) { Vec3 q = g.add(d.scale(i / (double) n)); sl.sendParticles(red, q.x, q.y, q.z, 1, 0, 0, 0, 0); }
         }
         sl.broadcastEntityEvent(this, SHOT);
-        target.invulnerableTime = 0;
         DamageSource src = op != null ? sl.damageSources().playerAttack(op) : sl.damageSources().generic();
-        target.hurt(src, TaczLink.damage(inv[0]));
+        Shot.fire(sl, this, null, inv[0], TaczLink.spec(inv[0]), from, target, src, sl.damageSources().explosion(this, op), e -> friend(e, op));
+    }
+
+    /** never hit by the drone's pellets or blasts: players, the owner's pets and Poke Ball allies */
+    boolean friend(Entity e, Player op) {
+        if (e == this || e instanceof Player) return true;
+        if (e instanceof TamableAnimal t && t.isTame()) return true;
+        return e.getPersistentData().hasUUID("zaiaOwner");
     }
 
     /** TACZ creative ammo boxes never run out */

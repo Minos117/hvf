@@ -65,14 +65,14 @@ public class AllyMenu extends AbstractContainerMenu {
         boolean server = mob != null && !inv.player.level().isClientSide;
         gunBox = server ? new HandBox(mob) : new SimpleContainer(1);
         ammo = server ? Guns.bag(mob) : new SimpleContainer(Guns.AMMO_SLOTS);
-        addSlot(new Slot(feed, 0, 8, 96));
-        addSlot(new Slot(gunBox, 0, 8, 120) {
-            @Override public boolean mayPlace(ItemStack s) { return Guns.isGun(s); }
+        addSlot(new Slot(feed, 0, 8, 114));
+        addSlot(new Slot(gunBox, 0, 8, 138) {
+            @Override public boolean mayPlace(ItemStack s) { return Weapons.isWeapon(s); }
             @Override public int getMaxStackSize() { return 1; }
         });
-        for (int i = 0; i < Guns.AMMO_SLOTS; i++) addSlot(new Slot(ammo, i, 66 + i * 18, 120) { @Override public boolean mayPlace(ItemStack s) { return Guns.isAnyAmmo(s); } });
-        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 156 + r * 18));
-        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 214));
+        for (int i = 0; i < Guns.AMMO_SLOTS; i++) addSlot(new Slot(ammo, i, 84 + i * 18, 138) { @Override public boolean mayPlace(ItemStack s) { return Guns.isAnyAmmo(s) || Weapons.isArrow(s); } });
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 172 + r * 18));
+        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 230));
         addDataSlots(data);
     }
 
@@ -110,8 +110,8 @@ public class AllyMenu extends AbstractContainerMenu {
         ItemStack st = slot.getItem(), copy = st.copy();
         int mine = 2 + Guns.AMMO_SLOTS;
         if (index < mine) { if (!moveItemStackTo(st, mine, slots.size(), true)) return ItemStack.EMPTY; }
-        else if (Guns.isGun(st)) { if (!moveItemStackTo(st, 1, 2, false)) return ItemStack.EMPTY; }
-        else if (Guns.isAnyAmmo(st)) { if (!moveItemStackTo(st, 2, mine, false)) return ItemStack.EMPTY; }
+        else if (Weapons.isWeapon(st) && !slots.get(1).hasItem()) { if (!moveItemStackTo(st, 1, 2, false)) return ItemStack.EMPTY; }
+        else if (Guns.isAnyAmmo(st) || Weapons.isArrow(st)) { if (!moveItemStackTo(st, 2, mine, false)) return ItemStack.EMPTY; }
         else if (!moveItemStackTo(st, 0, 1, false)) return ItemStack.EMPTY;
         if (st.isEmpty()) slot.set(ItemStack.EMPTY); else slot.setChanged();
         return copy;
