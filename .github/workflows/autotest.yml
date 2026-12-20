@@ -2,7 +2,7 @@ name: autotest
 on:
   workflow_dispatch:
   push:
-    paths: ['pokeball/**', '.github/workflows/autotest.yml']
+    paths: ['pokeball/**', 'gadgets/**', 'crusher/**', 'specialvats/**', '.github/workflows/autotest.yml']
 permissions:
   contents: write
 jobs:
@@ -15,6 +15,10 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: '8.8' }
+      - name: Download TACZ (compile-only API, from Modrinth)
+        run: |
+          url=$(curl -s 'https://api.modrinth.com/v2/project/timeless-and-classics-zero/version?loaders=%5B%22forge%22%5D&game_versions=%5B%221.20.1%22%5D' | jq -r '.[0].files[0].url')
+          curl -sL "$url" -o libs/tacz.jar; ls -l libs/tacz.jar
       - name: Install virtual screen + software OpenGL
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils > /dev/null
       - name: Prepare run folder
@@ -25,7 +29,7 @@ jobs:
         env: { ZAIA_AUTOTEST: '1', LIBGL_ALWAYS_SOFTWARE: '1' }
         run: |
           set +e
-          timeout 30m xvfb-run -a -s "-screen 0 1280x720x24" gradle :pokeball:runClient --no-daemon > run.log 2>&1
+          ZAIA_AUTOTEST=1 timeout 30m xvfb-run -a -s "-screen 0 1280x720x24" gradle :pokeball:runClient --no-daemon > run.log 2>&1
           echo "exit $?"
           grep -E "ZAIA-AUTOTEST|Exception|Error|FATAL" run.log | grep -v "OpenAL\|ALC\|sound" | head -200
           exit 0

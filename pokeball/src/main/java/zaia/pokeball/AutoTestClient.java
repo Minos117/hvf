@@ -70,6 +70,13 @@ public final class AutoTestClient {
                 case 940 -> server.execute(() -> AutoTest.openAlly(sp));
                 case 980 -> shot(mc, "12_ally_panel");
                 case 990 -> { if (mc.player != null) mc.player.closeContainer(); mc.options.hideGui = true; }
+                case 1000 -> server.execute(() -> AutoTest.otherSetup(sp));
+                case 1030 -> { var b = AutoTest.inf; if (b != null) look(server, sp, b.getX() + 9, b.getY() + 6, b.getZ() - 6, b.getX() + 1.5, b.getY() + 2.5, b.getZ() + 2); }
+                case 1080 -> shot(mc, "13_infinity_generator_and_melter");
+                case 1090 -> { var b = AutoTest.inf; if (b != null) look(server, sp, b.getX() - 4.5, b.getY() + 2.6, b.getZ() + 4.5, b.getX() - 0.2, b.getY() + 1.4, b.getZ() + 2); }
+                case 1130 -> shot(mc, "14_infinity_generator_close");
+                case 1140 -> { var b = AutoTest.drone; if (b != null) look(server, sp, b.getX() + 2.2, b.getY() + 1.6, b.getZ() + 2.2, b.getX() + 0.5, b.getY() + 0.3, b.getZ() + 0.5); }
+                case 1180 -> shot(mc, "15_drone");
                 case 1260 -> server.execute(() -> AutoTest.allyResult(sp));
                 case 1265 -> server.execute(() -> AutoTest.openAlly(sp));
                 case 1275 -> server.execute(() -> AutoTest.recall(sp));

@@ -140,7 +140,85 @@ public final class AutoTest {
         say((back && (ally == null || ally.isRemoved()) ? "PASS" : "FAIL") + " Ball button put the husk back into a ball: " + back);
     }
 
+    // ---------- other ZAIA mods (found through the registry / reflection, they may be missing) ----------
+    static BlockPos inf, melt, drone;
+
+    static net.minecraft.world.item.Item item(String id) { return net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation(id)); }
+
+    static boolean useOn(ServerPlayer p, String id, BlockPos target) {
+        net.minecraft.world.item.Item it = item(id);
+        if (it == null || it == Items.AIR) { say("FAIL item missing: " + id); return false; }
+        p.setYRot(0); p.setYHeadRot(0);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(it));
+        var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(target.below()).add(0, 0.5, 0), net.minecraft.core.Direction.UP, target.below(), false);
+        var r = it.useOn(new net.minecraft.world.item.context.UseOnContext(p, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        return r.consumesAction();
+    }
+
+    static void otherSetup(ServerPlayer p) {
+        ServerLevel l = p.serverLevel();
+        inf = origin.offset(17, 0, 0);
+        say("infinity generator placed=" + useOn(p, "zaiagadgets:infinity_generator", inf) + " block=" + l.getBlockState(inf).getBlock());
+        melt = inf.offset(2, 0, 1);
+        say("cobble melter placed=" + useOn(p, "zaiacrusher:cobble_melter", melt) + " block=" + l.getBlockState(melt).getBlock());
+        var top = l.getBlockEntity(melt.above(8));
+        if (top != null) top.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER, net.minecraft.core.Direction.UP).ifPresent(h -> {
+            int in = 0;
+            for (int i = 0; i < 4; i++) in += 64 - h.insertItem(0, new ItemStack(Items.COBBLESTONE, 64), false).getCount();
+            say("cobble pushed into melter top: " + in);
+        }); else say("FAIL melter top has no block entity");
+        drone = origin.offset(10, 0, -6);
+        say("drone placed=" + useOn(p, "zaiagadgets:drone", drone) + " block=" + l.getBlockState(drone).getBlock());
+        // batteries
+        try {
+            Class<?> ch = Class.forName("zaia.gadgets.Charge");
+            var get = ch.getMethod("get", ItemStack.class); var cap = ch.getMethod("cap", ItemStack.class); var ext = ch.getMethod("extract", ItemStack.class, int.class, boolean.class);
+            ItemStack b1 = new ItemStack(item("zaiagadgets:drone_battery")), b3 = new ItemStack(item("zaiagadgets:drone_battery_3")), bi = new ItemStack(item("zaiagadgets:drone_battery_infinity"));
+            int c1 = (Integer) cap.invoke(null, b1), c3 = (Integer) cap.invoke(null, b3), before = (Integer) get.invoke(null, bi);
+            int took = (Integer) ext.invoke(null, bi, 5000, false), after = (Integer) get.invoke(null, bi);
+            say((c3 == c1 * 16 ? "PASS" : "FAIL") + " battery III holds 16x battery I (" + c1 + " -> " + c3 + ")");
+            say((took == 5000 && after == before ? "PASS" : "FAIL") + " infinity battery gave " + took + " FE and still has " + after + "/" + before);
+        } catch (Throwable e) { say("FAIL batteries: " + e); }
+        // C key (specialvats)
+        try {
+            var tog = Class.forName("zaia.vats.Holster").getMethod("toggle", ServerPlayer.class);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+            p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+            tog.invoke(null, p);
+            boolean empty = p.getMainHandItem().isEmpty() && p.getOffhandItem().isEmpty();
+            boolean stored = p.getInventory().contains(new ItemStack(Items.IRON_SWORD)) && p.getInventory().contains(new ItemStack(Items.SHIELD));
+            tog.invoke(null, p);
+            boolean back = p.getMainHandItem().is(Items.IRON_SWORD) && p.getOffhandItem().is(Items.SHIELD);
+            say((empty && stored && back ? "PASS" : "FAIL") + " C key: both hands emptied=" + empty + ", items in backpack=" + stored + ", C again gave them back=" + back);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY); p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            p.getInventory().clearOrCountMatchingItems(x -> x.is(Items.IRON_SWORD) || x.is(Items.SHIELD), -1, p.inventoryMenu.getCraftSlots());
+        } catch (Throwable e) { say("FAIL C key: " + e); }
+        // Workbench sees every recipe type
+        try {
+            var m = Class.forName("zaia.bench.Planner").getDeclaredMethod("index", ServerLevel.class, boolean.class);
+            m.setAccessible(true);
+            java.util.Map<?, ?> idx = (java.util.Map<?, ?>) m.invoke(null, l, false);
+            boolean glass = idx.containsKey(Items.GLASS), cut = idx.containsKey(Items.STONE_BRICK_WALL), crafting = idx.containsKey(Items.CHEST);
+            say((glass && crafting ? "PASS" : "FAIL") + " Workbench recipes: " + idx.size() + " items, furnace (glass)=" + glass + ", stonecutter (stone brick wall)=" + cut + ", crafting (chest)=" + crafting);
+        } catch (Throwable e) { say("FAIL Workbench index: " + e); }
+    }
+
+    static void otherResults(ServerPlayer p) {
+        ServerLevel l = p.serverLevel();
+        if (melt == null) return;
+        int[] fe = {-1}, lava = {-1};
+        var mid = l.getBlockEntity(melt.offset(1, 2, 0));
+        if (mid != null) mid.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY, net.minecraft.core.Direction.EAST).ifPresent(e -> fe[0] = e.getEnergyStored());
+        var bottom = l.getBlockEntity(melt);
+        if (bottom != null) bottom.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER, net.minecraft.core.Direction.DOWN).ifPresent(f -> lava[0] = f.getFluidInTank(0).getAmount());
+        say((fe[0] > 0 ? "PASS" : "FAIL") + " Infinity Generator powered the melter: melter FE=" + fe[0]);
+        say((lava[0] > 0 ? "PASS" : "FAIL") + " Cobble Melter made lava: " + lava[0] + " mB");
+        say((l.getBlockState(drone).getBlock() != net.minecraft.world.level.block.Blocks.AIR ? "PASS" : "FAIL") + " drone block with the new model placed");
+    }
+
     static void results(ServerPlayer p, int ticks) {
+        otherResults(p);
         ServerLevel l = p.serverLevel();
         say("---- results after " + ticks + " ticks ----");
         for (int i = 0; i < 4; i++) {

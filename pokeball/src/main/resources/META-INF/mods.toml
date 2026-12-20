@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="All-Rights-Reserved"
 [[mods]]
 modId="zaiapokeball"
-version="1.3.0"
+version="1.3.1"
 displayName="ZAIA Pokeball"
 description='''Throw a Poke Ball at a mob to capture it (the more hurt it is, the easier). The full ball keeps the whole mob; throw it again to let the mob out. Ball model: "Pokemon basic pokeball" (Sketchfab), used as supplied by the author of this pack.'''
 [[dependencies.zaiapokeball]]

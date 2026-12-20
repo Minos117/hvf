@@ -1,5 +1,5 @@
 plugins { id 'java'; id 'net.minecraftforge.gradle' version '[6.0,6.2)' }
-version = "1.3.0"; group = 'zaia.pokeball'
+version = "1.3.1"; group = 'zaia.pokeball'
 base { archivesName = 'zaia_pokeball-1.20.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft {
@@ -9,7 +9,16 @@ minecraft {
       workingDirectory project.file('run')
       property 'forge.logging.console.level', 'info'
       args '--width', '1280', '--height', '720'
-      mods { zaiapokeball { source sourceSets.main } }
+      mods {
+        zaiapokeball { source sourceSets.main }
+        if (System.getenv('ZAIA_AUTOTEST')) {
+          zaiagadgets { source project(':gadgets').sourceSets.main }
+          zaiacrusher { source project(':crusher').sourceSets.main }
+          specialvats { source project(':specialvats').sourceSets.main }
+          pipboy { source project(':specialvats').sourceSets.main }
+          zaiabench { source project(':specialvats').sourceSets.main }
+        }
+      }
     }
   }
 }
@@ -17,3 +26,11 @@ dependencies {
   minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
 }
 jar { finalizedBy 'reobfJar' }
+
+if (System.getenv('ZAIA_AUTOTEST')) {
+  afterEvaluate {
+    tasks.matching { it.name == 'runClient' || it.name == 'prepareRunClient' }.configureEach {
+      dependsOn ':gadgets:classes', ':crusher:classes', ':specialvats:classes'
+    }
+  }
+}
