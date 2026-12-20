@@ -6,5 +6,6 @@ minecraft { mappings channel: 'official', version: '1.20.1' }
 dependencies {
   minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
   compileOnly files('../libs/tacz.jar')
+  compileOnly files('../libs/jei.jar')
 }
 jar { finalizedBy 'reobfJar' }

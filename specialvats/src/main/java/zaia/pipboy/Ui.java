@@ -80,4 +80,20 @@ final class Ui {
         String[] p = {"  #  ", " ### ", "#####", " ### ", " # # "};
         for (int r = 0; r < 5; r++) for (int c = 0; c < 5; c++) if (p[r].charAt(c) == '#') g.fill(x + c, y + r, x + c + 1, y + r + 1, col);
     }
+
+    /** Pip-Boy green button */
+    static final class Btn extends net.minecraft.client.gui.components.Button {
+        boolean on;
+        Btn(int x, int y, int w, int h, net.minecraft.network.chat.Component t, OnPress p) { super(x, y, w, h, t, p, DEFAULT_NARRATION); }
+        @Override
+        public void renderWidget(GuiGraphics g, int mx, int my, float pt) {
+            boolean hot = isHoveredOrFocused() && active;
+            g.fill(getX(), getY(), getX() + width, getY() + height, on || hot ? (active ? G : LINE) : 0xFF06150A);
+            g.renderOutline(getX(), getY(), width, height, active ? G : LINE);
+            var f = net.minecraft.client.Minecraft.getInstance().font;
+            int fg = !active ? LINE : on || hot ? 0xFF050D06 : G;
+            String t = f.plainSubstrByWidth(getMessage().getString(), width - 4);
+            g.drawString(f, t, getX() + (width - f.width(t)) / 2, getY() + (height - 8) / 2, fg, false);
+        }
+    }
 }

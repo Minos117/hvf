@@ -43,18 +43,6 @@ final class TaczLink {
             }).orElse(4f);
         }
 
-        static Shot.Spec spec(ItemStack s) {
-            return idx(s).map(i -> {
-                var b = i.getBulletData();
-                float spread = 2f;
-                try { spread = i.getGunData().getInaccuracy(com.tacz.guns.resource.pojo.data.gun.InaccuracyType.STAND); } catch (Throwable ignored) { }
-                var ig = b.getIgnite();
-                var ex = b.getExplosionData();
-                return new Shot.Spec(b.getDamageAmount(), Math.max(1, b.getBulletAmount()), spread, b.getKnockback(), Math.max(0, b.getPierce() - 1),
-                        ex != null && ex.isExplode(), ex == null ? 0f : ex.getRadius(), ex != null && ex.isDestroyBlock(),
-                        ig != null && ig.isIgniteEntity(), b.getIgniteEntityTime());
-            }).orElse(Shot.Spec.plain(4f));
-        }
 
         static Shot.Spec spec(ItemStack s) {
             return idx(s).map(i -> {

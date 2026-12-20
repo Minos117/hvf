@@ -33,6 +33,10 @@ if (System.getenv('ZAIA_AUTOTEST') && file('../libs/tacz-1.jar').exists()) {
   repositories { flatDir { dirs '../libs' } }
   dependencies { runtimeOnly fg.deobf('local:tacz:1') }
 }
+if (System.getenv('ZAIA_AUTOTEST') && file('../libs/jei-1.jar').exists()) {
+  repositories { flatDir { dirs '../libs' } }
+  dependencies { runtimeOnly fg.deobf('local:jei:1') }
+}
 jar { finalizedBy 'reobfJar' }
 
 if (System.getenv('ZAIA_AUTOTEST')) {

@@ -42,15 +42,25 @@ public class RecipeScreen extends Screen {
     private static List<K> all = List.of();
     private static List<String> mods = List.of();
     private static Map<K, ItemStack> rep = new HashMap<>();
+    private static boolean jeiList;
+    /** JEI recipe layouts for the selected item and tab, plus both tab counts */
+    private List<Object> jl = List.of();
+    private final int[] jcount = new int[2];
+    private void loadJei() {
+        if (!Jei.ok() || sel == null) { jl = List.of(); return; }
+        ItemStack st = stackOf(sel);
+        jl = Jei.layouts(st, uses, 300);
+    }
+    private int listDrag = -1, recDrag = -1;
     private boolean giveMode;
     private int amt = 1;
-    private final Button[] amtBtn = new Button[4];
+    private final Ui.Btn[] amtBtn = new Ui.Btn[4];
     private static final int[] AMTS = {1, 8, 16, 64};
-    private Button giveBtn;
+    private Ui.Btn giveBtn;
 
     private static ItemStack stackOf(K i) { ItemStack r = rep.get(i); return r != null ? r.copy() : i.item().getDefaultInstance(); }
     private int modIdx = -1; // -1 = every mod
-    private Button modBtn;
+    private Ui.Btn modBtn;
 
     private EditBox box;
     private List<K> view = List.of();
@@ -79,7 +89,7 @@ public class RecipeScreen extends Screen {
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
         RecipeManager rm = mc.level.getRecipeManager();
-        if (rm == cacheKey) return;
+        if (rm == cacheKey && (jeiList || !Jei.ok())) return;
         cacheKey = rm;
         made = new HashMap<>(); used = new HashMap<>(); rep = new HashMap<>();
         Set<K> items = new LinkedHashSet<>();
@@ -100,6 +110,21 @@ public class RecipeScreen extends Screen {
                 }
                 items.addAll(seen);
             } catch (Throwable ignored) { }
+        }
+        if (Jei.ok()) {
+            // the same item list JEI shows (NBT variants included), in JEI's order
+            Set<K> j = new LinkedHashSet<>();
+            for (ItemStack st : Jei.items()) { K k = key(st); if (st.hasTag()) { ItemStack c = st.copy(); c.setCount(1); rep.putIfAbsent(k, c); } j.add(k); }
+            j.addAll(items);
+            jeiList = true;
+            all = new ArrayList<>(j);
+            java.util.TreeSet<String> ms = new java.util.TreeSet<>();
+            for (K i : all) ms.add(ns(i));
+            List<String> ml = new ArrayList<>();
+            if (ms.remove("minecraft")) ml.add("minecraft");
+            ml.addAll(ms);
+            mods = ml;
+            return;
         }
         List<K> l = new ArrayList<>(items);
         // grouped by mod (minecraft first), inside a mod in registration order like JEI
@@ -159,22 +184,24 @@ public class RecipeScreen extends Screen {
     protected void init() {
         index();
         int m = 8;
-        lx = m; ly = 40; lw = Math.max(150, width * 38 / 100);
+        lx = m; ly = 40; lw = Math.max(150, width * 52 / 100);
         rx = lx + lw + 8; ry = 40; rw = width - rx - m; rh = height - ry - m;
-        cols = Math.max(1, (lw - 6) / 18);
+        cols = Math.max(1, (lw - 12) / 18);
         rows = Math.max(1, (height - ly - m - 4) / 18);
-        box = new EditBox(font, lx + 2, 22, lw - 112, 14, Component.literal("search"));
-        modBtn = addRenderableWidget(Button.builder(modText(), b -> { modIdx = modIdx + 1 >= mods.size() ? -1 : modIdx + 1; listScroll = 0; b.setMessage(modText()); refilter(); }).bounds(lx + lw - 106, 21, 106, 16).build());
+        box = new EditBox(font, lx + 5, 25, lw - 118, 12, Component.literal("search"));
+        box.setBordered(false);
+        box.setTextColor(Ui.G);
+        modBtn = addRenderableWidget(new Ui.Btn(lx + lw - 106, 21, 106, 16, modText(), b -> cycleMod(1)));
         box.setHint(Component.literal("Search item / mod..."));
         box.setResponder(s -> { listScroll = 0; refilter(); });
         addRenderableWidget(box);
         if (cheats()) {
             for (int i = 0; i < 4; i++) {
                 final int a = AMTS[i], k = i;
-                amtBtn[i] = addRenderableWidget(Button.builder(amtText(a), b -> { amt = a; for (int j = 0; j < 4; j++) amtBtn[j].setMessage(amtText(AMTS[j])); }).bounds(rx + k * 30, 21, 28, 16).build());
+                amtBtn[i] = addRenderableWidget(new Ui.Btn(rx + k * 30, 21, 28, 16, amtText(a), b -> { amt = a; for (int j = 0; j < 4; j++) amtBtn[j].setMessage(amtText(AMTS[j])); }));
             }
-            addRenderableWidget(Button.builder(Component.literal("GIVE"), b -> { if (sel != null) give(sel, amt); }).bounds(rx + 124, 21, 40, 16).build());
-            giveBtn = addRenderableWidget(Button.builder(giveText(), b -> { giveMode = !giveMode; b.setMessage(giveText()); }).bounds(rx + 168, 21, 120, 16).build());
+            addRenderableWidget(new Ui.Btn(rx + 124, 21, 40, 16, Component.literal("GIVE"), b -> { if (sel != null) give(sel, amt); }));
+            giveBtn = addRenderableWidget(new Ui.Btn(rx + 168, 21, Math.min(120, rw - 170), 16, giveText(), b -> { giveMode = !giveMode; b.setMessage(giveText()); }));
         }
         box.setFocused(false);
         if (autoQ != null) { box.setValue(autoQ); autoQ = null; }
@@ -210,6 +237,16 @@ public class RecipeScreen extends Screen {
         sel = i;
         recScroll = 0;
         uses = !made.containsKey(i) && used.containsKey(i);
+        if (Jei.ok()) { ItemStack st = stackOf(i); jcount[0] = Jei.count(st, false); jcount[1] = Jei.count(st, true); uses = jcount[0] == 0 && jcount[1] > 0; }
+        loadJei();
+    }
+
+    private void cycleMod(int d) {
+        int n = mods.size() + 1; // -1 = all
+        modIdx = ((modIdx + 1 + d) % n + n) % n - 1;
+        listScroll = 0;
+        modBtn.setMessage(modText());
+        refilter();
     }
 
     private List<Recipe<?>> recipes() {
@@ -231,8 +268,18 @@ public class RecipeScreen extends Screen {
         g.drawString(font, hint, width - 12 - font.width(hint), 9, Ui.DIM, false);
         hover = ItemStack.EMPTY;
         if (cheats() && sel != null) g.drawString(font, "x" + Math.min(amt, sel.item().getMaxStackSize()) + " " + stackOf(sel).getHoverName().getString(), rx + 292, 25, Ui.G, false);
-        // item list
+        // search box frame
+        g.fill(lx + 2, 21, lx + lw - 110, 37, 0xFF06150A);
+        g.renderOutline(lx + 2, 21, lw - 112, 16, box.isFocused() ? Ui.G : Ui.LINE);
+        // item list + scrollbar
         g.renderOutline(lx - 1, ly - 1, lw + 2, rows * 18 + 6, Ui.LINE);
+        {
+            int maxRow = maxListRow(), sx = lx + lw - 5, th = rows * 18;
+            g.fill(sx, ly + 1, sx + 4, ly + 1 + th, 0xFF06150A);
+            int hh = Math.max(10, maxRow == 0 ? th : th * rows / (maxRow + rows));
+            int yy = ly + 1 + (maxRow == 0 ? 0 : (th - hh) * listScroll / maxRow);
+            g.fill(sx, yy, sx + 4, yy + hh, Ui.G);
+        }
         int start = listScroll * cols;
         for (int r = 0; r < rows; r++) for (int c = 0; c < cols; c++) {
             int idx = start + r * cols + c;
@@ -253,13 +300,16 @@ public class RecipeScreen extends Screen {
             ItemStack ss = stackOf(sel);
             g.renderItem(ss, rx + 2, ry);
             g.drawString(font, font.plainSubstrByWidth(ss.getHoverName().getString(), rw - 150), rx + 22, ry + 4, Ui.G, false);
-            String t1 = "RECIPES (" + made.getOrDefault(sel, List.of()).size() + ")", t2 = "USES (" + used.getOrDefault(sel, List.of()).size() + ")";
+            boolean j = Jei.ok();
+            String t1 = "RECIPES (" + (j ? jcount[0] : made.getOrDefault(sel, List.of()).size()) + ")", t2 = "USES (" + (j ? jcount[1] : used.getOrDefault(sel, List.of()).size()) + ")";
             int w2 = font.width(t2) + 10, w1 = font.width(t1) + 10;
             tab2x = rx + rw - w2 - 2;
             tab1x = tab2x - w1 - 6;
             Ui.tab(g, font, t1, tab1x, ry + 4, !uses);
             Ui.tab(g, font, t2, tab2x, ry + 4, uses);
             Ui.line(g, rx, ry + 18, rx + rw);
+            if (j) renderJei(g, mx, my);
+            else {
             List<Recipe<?>> rs = recipes();
             long t = System.currentTimeMillis() / 1000;
             g.enableScissor(rx, ry + 20, rx + rw, ry + rh);
@@ -267,9 +317,18 @@ public class RecipeScreen extends Screen {
             for (int i = 0; i < rs.size(); i++) card(g, rs.get(i), rx + pos[i][0], ry + 22 - recScroll + pos[i][1], mx, my, t);
             g.disableScissor();
             if (rs.isEmpty()) g.drawString(font, uses ? "Not used in any recipe." : "No recipe makes this.", rx + 4, ry + 26, Ui.DIM, false);
+            }
+            // recipe scrollbar
+            int max = Math.max(0, totalHeight() - (rh - 24)), sx = rx + rw - 4, th = rh - 22;
+            if (max > 0) {
+                g.fill(sx, ry + 20, sx + 4, ry + 20 + th, 0xFF06150A);
+                int hh = Math.max(10, th * th / (th + max));
+                g.fill(sx, ry + 20 + (th - hh) * recScroll / max, sx + 4, ry + 20 + (th - hh) * recScroll / max + hh, Ui.G);
+            }
         }
         super.render(g, mx, my, pt);
-        if (!hover.isEmpty()) g.renderTooltip(font, hover, mx, my);
+        if (!hover.isEmpty() && !hoverFromJei) g.renderTooltip(font, hover, mx, my);
+        hoverFromJei = false;
     }
 
     private static final int CARD_MIN = 200;
@@ -289,7 +348,42 @@ public class RecipeScreen extends Screen {
         return pos;
     }
 
+    /** JEI layouts flow in columns like the vanilla cards; JEI draws each one */
+    private Object jeiHover;
+    private int[][] jeiLayout() {
+        int[][] pos = new int[jl.size()][];
+        int x = 0, y = 0, rowH = 0, avail = rw - 10;
+        for (int i = 0; i < jl.size(); i++) {
+            int w = Math.max(Jei.w(jl.get(i)), font.width(Jei.title(jl.get(i)))) + 8, h = Jei.h(jl.get(i)) + 16;
+            if (x > 0 && x + w > avail) { x = 0; y += rowH + 6; rowH = 0; }
+            pos[i] = new int[]{x, y, w, h};
+            x += w + 6; rowH = Math.max(rowH, h);
+        }
+        return pos;
+    }
+    private void renderJei(GuiGraphics g, int mx, int my) {
+        int[][] pos = jeiLayout();
+        jeiHover = null;
+        g.enableScissor(rx, ry + 20, rx + rw, ry + rh);
+        for (int i = 0; i < jl.size(); i++) {
+            int x = rx + pos[i][0], y = ry + 22 - recScroll + pos[i][1];
+            if (y + pos[i][3] < ry + 20 || y > ry + rh) continue;
+            g.fill(x, y, x + pos[i][2], y + pos[i][3], 0xFF06150A);
+            g.renderOutline(x, y, pos[i][2], pos[i][3], Ui.LINE);
+            g.drawString(font, font.plainSubstrByWidth(Jei.title(jl.get(i)).toUpperCase(), pos[i][2] - 6), x + 4, y + 3, Ui.DIM, false);
+            Jei.draw(jl.get(i), g, x + 4, y + 13, mx, my);
+            if (mx >= x && mx < x + pos[i][2] && my >= y && my < y + pos[i][3] && my > ry + 20 && my < ry + rh) jeiHover = jl.get(i);
+        }
+        g.disableScissor();
+        if (jeiHover != null) { hover = Jei.under(jeiHover, mx, my); Jei.overlays(jeiHover, g, mx, my); if (!hover.isEmpty()) hoverFromJei = true; }
+        if (jl.isEmpty()) g.drawString(font, uses ? "Not used in any recipe." : "No recipe makes this.", rx + 4, ry + 26, Ui.DIM, false);
+    }
+    private boolean hoverFromJei;
+
+    private int maxListRow() { return Math.max(0, (view.size() + cols - 1) / cols - rows); }
+
     private int totalHeight() {
+        if (Jei.ok()) { int[][] p = jeiLayout(); int h = 0; for (int[] q : p) h = Math.max(h, q[1] + q[3] + 6); return h; }
         List<Recipe<?>> rs = recipes();
         int[][] pos = layout(rs);
         int h = 0;
@@ -343,12 +437,25 @@ public class RecipeScreen extends Screen {
         return hover;
     }
 
+    private void dragTo(double my) {
+        if (listDrag >= 0) { int th = rows * 18, mr = maxListRow(); listScroll = (int) Math.max(0, Math.min(mr, Math.round((my - ly) / th * mr))); }
+        if (recDrag >= 0) { int th = rh - 22, max = Math.max(0, totalHeight() - (rh - 24)); recScroll = (int) Math.max(0, Math.min(max, (my - ry - 20) / th * max)); }
+    }
+    @Override public boolean mouseDragged(double mx, double my, int b, double dx, double dy) {
+        if (listDrag >= 0 || recDrag >= 0) { dragTo(my); return true; }
+        return super.mouseDragged(mx, my, b, dx, dy);
+    }
+    @Override public boolean mouseReleased(double mx, double my, int b) { listDrag = recDrag = -1; return super.mouseReleased(mx, my, b); }
+
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 0 && mx >= lx + lw - 6 && mx < lx + lw && my >= ly && my < ly + rows * 18) { listDrag = 1; dragTo(my); return true; }
+        if (button == 0 && sel != null && mx >= rx + rw - 5 && mx < rx + rw && my >= ry + 20 && my < ry + rh) { recDrag = 1; dragTo(my); return true; }
         boolean hit = super.mouseClicked(mx, my, button);
         if (box.isMouseOver(mx, my)) setFocused(box);
         else { box.setFocused(false); setFocused(null); }
         if (hit) return true;
+        if (button == 1 && modBtn.isMouseOver(mx, my)) { cycleMod(-1); return true; }
         if (button == 1) {
             if (giveMode && !hover.isEmpty()) { select(key(hover), true); return true; }
             goBack();
@@ -358,6 +465,7 @@ public class RecipeScreen extends Screen {
         if (sel != null && my >= ry && my < ry + 16 && mx >= tab1x) {
             uses = mx >= tab2x;
             recScroll = 0;
+            loadJei();
             return true;
         }
         if (!hover.isEmpty()) {
@@ -370,13 +478,18 @@ public class RecipeScreen extends Screen {
         return false;
     }
 
-    private void goBack() { if (!back.isEmpty()) { sel = back.pop(); recScroll = 0; uses = !made.containsKey(sel) && used.containsKey(sel); } }
+    private void goBack() { if (!back.isEmpty()) { K k = back.pop(); sel = null; select(k, false); } }
 
     @Override
     public boolean mouseScrolled(double mx, double my, double d) {
+        if (modBtn.isMouseOver(mx, my)) { cycleMod(d < 0 ? 1 : -1); return true; }
         if (mx < lx + lw + 4) {
-            int maxRow = Math.max(0, (view.size() + cols - 1) / cols - rows);
-            listScroll = Math.max(0, Math.min(maxRow, listScroll - (int) Math.signum(d) * 2));
+            int maxRow = maxListRow();
+            int step = (int) Math.signum(d) * 2;
+            // wraps around: past the end goes back to the top and the other way
+            if (step < 0 && listScroll >= maxRow) listScroll = 0;
+            else if (step > 0 && listScroll <= 0) listScroll = maxRow;
+            else listScroll = Math.max(0, Math.min(maxRow, listScroll - step));
         } else recScroll = Math.max(0, Math.min(Math.max(0, totalHeight() - (rh - 24)), recScroll - (int) Math.signum(d) * 24));
         return true;
     }
@@ -393,7 +506,9 @@ public class RecipeScreen extends Screen {
         if (!box.isFocused() && (key == 47 || (key == 70 && hasControlDown()))) { setFocused(box); box.setFocused(true); return true; } // / or Ctrl+F
         if (!box.isFocused() && !hover.isEmpty() && (key == 82 || key == 85)) { // R / U over an item, like JEI
             select(key(hover), true);
-            uses = key == 85 ? used.containsKey(sel) : made.containsKey(sel) || !used.containsKey(sel);
+            uses = Jei.ok() ? key == 85 : key == 85 ? used.containsKey(sel) : made.containsKey(sel) || !used.containsKey(sel);
+            recScroll = 0;
+            loadJei();
             return true;
         }
         if (!box.isFocused() && (key == 268 || key == 266 || key == 267 || key == 269)) { // Home / PgUp / PgDn / End scroll the recipe panel (list when the mouse is over it)
