@@ -46,7 +46,7 @@ public class SentryLayer<T extends LivingEntity, M extends EntityModel<T>> exten
         ps.pushPose();
         ps.scale(-1, -1, 1);
         ps.mulPose(Axis.YP.rotationDegrees(-headYaw));
-        ps.translate(-0.5, 0, -0.5);
+        ps.translate(0, 0.5, 0);   // the item renderer moves the model by -0.5 on every axis
         ir.renderStatic(new ItemStack(ZaiaPokeball.SENTRY_MOUNT.get()), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, ps, buf, e.level(), 0);
         ps.popPose();
         // gun on the mount head, held the same way a hand holds it
