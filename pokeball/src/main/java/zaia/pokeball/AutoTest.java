@@ -135,8 +135,9 @@ public final class AutoTest {
     static Entity sz; static float hp0;
     static void survivalStart(ServerPlayer p) {
         ServerLevel l = p.serverLevel();
+        p.teleportTo(origin.getX() + 0.5, origin.getY(), origin.getZ() - 14.5);
         p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-        p.setHealth(20f); hp0 = p.getHealth();
+        p.fallDistance = 0; p.setHealth(20f); hp0 = p.getHealth();
         ItemStack b = ball(EntityType.ZOMBIE, l, p, false);
         CompoundTag mt = b.getTag().getCompound("Mob").copy();
         Vec3 at = p.position().add(1, 0, 0);
