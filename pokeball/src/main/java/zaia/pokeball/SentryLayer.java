@@ -59,7 +59,7 @@ public class SentryLayer<T extends LivingEntity, M extends EntityModel<T>> exten
         @SubscribeEvent
         @SuppressWarnings({"unchecked", "rawtypes"})
         public static void layers(EntityRenderersEvent.AddLayers e) {
-            for (EntityType<?> t : e.getEntityTypes()) {
+            for (EntityType<?> t : net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValues()) {
                 EntityRenderer<?> r;
                 try { r = e.getRenderer((EntityType) t); } catch (Throwable x) { continue; }
                 if (!(r instanceof LivingEntityRenderer lr)) continue;
