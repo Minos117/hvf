@@ -36,6 +36,7 @@ if (System.getenv('ZAIA_AUTOTEST') && file('../libs/tacz-1.jar').exists()) {
 if (System.getenv('ZAIA_AUTOTEST') && file('../libs/jei-1.jar').exists()) {
   repositories { flatDir { dirs '../libs' } }
   dependencies { runtimeOnly fg.deobf('local:jei:1') }
+  if (file('../libs/mezzconfig-1.jar').exists() && file('../libs/mezzconfig-1.jar').length() > 10000) dependencies { runtimeOnly fg.deobf('local:mezzconfig:1') }
 }
 jar { finalizedBy 'reobfJar' }
 

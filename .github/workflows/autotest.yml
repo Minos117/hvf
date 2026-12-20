@@ -20,6 +20,10 @@ jobs:
           vers=$(curl -s 'https://api.modrinth.com/v2/project/jei/version?loaders=%5B%22forge%22%5D&game_versions=%5B%221.20.1%22%5D')
           url=$(echo "$vers" | jq -r '[.[] | select(.version_number | contains("15.75"))][0].files[0].url // .[0].files[0].url')
           echo "downloading $url"; curl -sL "$url" -o libs/jei.jar; cp libs/jei.jar libs/jei-1.jar; ls -l libs/jei.jar
+          pid=$(curl -s 'https://api.modrinth.com/v2/search?query=mezz%20config&limit=10' | jq -r '[.hits[] | select((.title + .slug) | test("(?i)mezz"))][0].project_id')
+          echo "mezz_config project $pid"
+          url=$(curl -s "https://api.modrinth.com/v2/project/$pid/version?loaders=%5B%22forge%22%5D&game_versions=%5B%221.20.1%22%5D" | jq -r '.[0].files[0].url')
+          echo "downloading $url"; curl -sL "$url" -o libs/mezzconfig-1.jar; ls -l libs/mezzconfig-1.jar || true
       - name: Download TACZ (compile-only API, from Modrinth)
         run: |
           url=$(curl -s 'https://api.modrinth.com/v2/project/timeless-and-classics-zero/version?loaders=%5B%22forge%22%5D&game_versions=%5B%221.20.1%22%5D' | jq -r '.[0].files[0].url')
