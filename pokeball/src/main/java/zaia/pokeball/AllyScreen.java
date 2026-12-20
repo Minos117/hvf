@@ -49,7 +49,7 @@ public class AllyScreen extends AbstractContainerScreen<AllyMenu> {
         }
         g.fill(x + 8, y + 16, x + 60, y + 90, 0xFF000000);
         g.fill(x + 9, y + 17, x + 59, y + 89, 0xFF2B2F36);
-        if (menu.mob instanceof LivingEntity le) {
+        if (menu.mob != null) { LivingEntity le = menu.mob;
             float hgt = Math.max(0.5f, le.getBbHeight()), wid = Math.max(0.5f, le.getBbWidth());
             int scale = (int) Math.max(6, Math.min(34, Math.min(60f / hgt, 40f / wid)));
             try { InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + 34, y + 84, scale, x + 34 - mx, y + 50 - my, le); } catch (Throwable ignored) { }
