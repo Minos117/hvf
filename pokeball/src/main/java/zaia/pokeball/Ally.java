@@ -131,6 +131,30 @@ public final class Ally {
         if (a instanceof Player p && isAlly(v) && sameTeam(v, p) && !p.isShiftKeyDown()) e.setCanceled(true);
     }
 
+    /** second line of defence: some mobs and mods skip the attack event, so the hurt and damage events are checked too */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+    public static void hurt(net.minecraftforge.event.entity.living.LivingHurtEvent e) {
+        Entity a = e.getSource().getEntity();
+        if (a != null && a != e.getEntity() && isAlly(a) && sameTeam(a, e.getEntity())) e.setCanceled(true);
+    }
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+    public static void damage(net.minecraftforge.event.entity.living.LivingDamageEvent e) {
+        Entity a = e.getSource().getEntity();
+        if (a != null && a != e.getEntity() && isAlly(a) && sameTeam(a, e.getEntity())) e.setCanceled(true);
+    }
+
+    /** forget the owner as a target, also for brain-driven mobs (piglins, hoglins, wardens...) and angry neutral mobs */
+    static void calm(Mob m) {
+        LivingEntity t = m.getTarget();
+        if (t != null && sameTeam(m, t)) m.setTarget(null);
+        try {
+            var b = m.getBrain();
+            b.getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET).ifPresent(x -> { if (sameTeam(m, x)) b.eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET); });
+            b.getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ANGRY_AT).ifPresent(id -> { UUID o = owner(m); if (id.equals(o)) b.eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ANGRY_AT); });
+        } catch (Throwable ignored) { }
+        if (m instanceof net.minecraft.world.entity.NeutralMob nm && nm.getPersistentAngerTarget() != null && nm.getPersistentAngerTarget().equals(owner(m))) nm.stopBeingAngry();
+    }
+
     @SubscribeEvent
     public static void target(LivingChangeTargetEvent e) {
         if (isAlly(e.getEntity()) && e.getNewTarget() != null && sameTeam(e.getEntity(), e.getNewTarget())) e.setCanceled(true);
@@ -138,7 +162,9 @@ public final class Ally {
 
     @SubscribeEvent
     public static void tick(LivingEvent.LivingTickEvent e) {
-        if (!(e.getEntity() instanceof Mob m) || m.level().isClientSide || m.tickCount % 20 != 0 || !isAlly(m)) return;
+        if (!(e.getEntity() instanceof Mob m) || m.level().isClientSide || !isAlly(m)) return;
+        calm(m);
+        if (m.tickCount % 20 != 0) return;
         CompoundTag t = m.getPersistentData();
         int life = (t.contains(LIFE) ? t.getInt(LIFE) : START_LIFE) - 20;
         t.putInt(LIFE, life);

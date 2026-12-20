@@ -83,6 +83,8 @@ public final class AutoTestClient {
                 case 1180 -> shot(mc, "15_drone");
                 case 1190 -> look(server, sp, AutoTest.origin.getX() + 5, AutoTest.origin.getY() + 2.5, AutoTest.origin.getZ() - 9.5, AutoTest.origin.getX() + 5, AutoTest.origin.getY() + 1, AutoTest.origin.getZ() - 4.5);
                 case 1230 -> shot(mc, "16_sentry_mount");
+                case 1236 -> server.execute(() -> AutoTest.survivalStart(sp));
+                case 1256 -> server.execute(() -> AutoTest.survivalEnd(sp));
                 case 1260 -> server.execute(() -> AutoTest.allyResult(sp));
                 case 1265 -> server.execute(() -> AutoTest.openAlly(sp));
                 case 1275 -> server.execute(() -> AutoTest.recall(sp));

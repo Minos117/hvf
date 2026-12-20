@@ -131,6 +131,28 @@ public final class AutoTest {
         say((enemy != null && !enemy.isAlive() ? "PASS" : "FAIL") + " spider killed by ally=" + (enemy != null && !enemy.isAlive()));
     }
 
+    /** owner in survival next to an ally zombie that is told to attack: the owner must not lose health */
+    static Entity sz; static float hp0;
+    static void survivalStart(ServerPlayer p) {
+        ServerLevel l = p.serverLevel();
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.setHealth(20f); hp0 = p.getHealth();
+        ItemStack b = ball(EntityType.ZOMBIE, l, p, false);
+        CompoundTag mt = b.getTag().getCompound("Mob").copy();
+        Vec3 at = p.position().add(1, 0, 0);
+        sz = EntityType.loadEntityRecursive(mt, l, x -> { x.moveTo(at.x, at.y, at.z, 0, 0); return x; });
+        l.addFreshEntity(sz);
+        if (sz instanceof net.minecraft.world.entity.Mob m) { m.setTarget(p); m.doHurtTarget(p); }
+    }
+    static void survivalEnd(ServerPlayer p) {
+        float hp = p.getHealth();
+        boolean targeting = sz instanceof net.minecraft.world.entity.Mob m && m.getTarget() == p;
+        say((hp >= hp0 && !targeting ? "PASS" : "FAIL") + " survival: ally zombie next to its owner, owner health " + hp0 + " -> " + hp + ", still targeting owner=" + targeting);
+        if (sz != null) sz.discard();
+        p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        p.getAbilities().flying = true; p.onUpdateAbilities();
+    }
+
     static void openAlly(ServerPlayer p) { if (ally instanceof net.minecraft.world.entity.Mob m && m.isAlive()) AllyMenu.open(p, m); else say("FAIL ally panel: no ally"); }
 
     static void recall(ServerPlayer p) {
