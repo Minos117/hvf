@@ -8,5 +8,12 @@
  "item.zaiacrusher.pipe_wrench": "ZAIA Pipe Wrench",
  "block.zaiacrusher.lava_furnace": "ZAIA Lava Furnace",
  "block.zaiacrusher.fluid_pipe": "ZAIA Fluid Pipe",
- "block.zaiacrusher.fluid_valve": "ZAIA Fluid Valve"
+ "block.zaiacrusher.fluid_valve": "ZAIA Fluid Valve",
+ "block.zaiacrusher.cobble_melter": "ZAIA Industrial Cobble Melter",
+ "item.zaiacrusher.melter_upgrade": "Melter Upgrade",
+ "msg.zaiacrusher.melter_space": "Needs a free 3x3x5 space",
+ "gui.zaiacrusher.melter.upgrades": "Upgrades",
+ "gui.zaiacrusher.melter.stats": "Tier %s | %s mB/s | %s cobble/bucket",
+ "gui.zaiacrusher.melter.cobble": "Cobble stored: %s",
+ "gui.zaiacrusher.melter.nocore": "Fusion Core slot (empty)"
 }

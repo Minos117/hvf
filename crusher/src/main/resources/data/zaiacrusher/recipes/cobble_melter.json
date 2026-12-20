@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "IDI",
+  "BFB",
+  "IRI"
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_block"
+  },
+  "D": {
+   "item": "minecraft:diamond"
+  },
+  "B": {
+   "item": "minecraft:bucket"
+  },
+  "F": {
+   "item": "minecraft:blast_furnace"
+  },
+  "R": {
+   "item": "minecraft:redstone_block"
+  }
+ },
+ "result": {
+  "item": "zaiacrusher:cobble_melter"
+ }
+}

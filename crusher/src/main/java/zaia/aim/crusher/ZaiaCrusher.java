@@ -67,6 +67,16 @@ public class ZaiaCrusher {
     public static final RegistryObject<MenuType<ZPipeMenu>> PIPE_MENU = MENUS.register("pipe_filter", () -> new MenuType<>((id, inv) -> ZPipeMenu.client(ZaiaCrusher.PIPE_MENU.get(), id, inv), FeatureFlags.DEFAULT_FLAGS));
     public static final RegistryObject<Item> WRENCH = ITEMS.register("pipe_wrench", ZWrenchItem::new);
 
+    public static final RegistryObject<Block> MELTER = BLOCKS.register("cobble_melter", MelterBlock::new);
+    public static final RegistryObject<Block> MELTER_PART = BLOCKS.register("cobble_melter_part", MelterBlock.Part::new);
+    public static final RegistryObject<Item> MELTER_ITEM = ITEMS.register("cobble_melter", () -> new MelterItem(MELTER.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MELTER_UPGRADE = ITEMS.register("melter_upgrade", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<MelterBE>> MELTER_BE = BLOCK_ENTITIES.register("cobble_melter",
+            () -> BlockEntityType.Builder.of(MelterBE::new, MELTER.get()).build(null));
+    public static final RegistryObject<BlockEntityType<MelterPartBE>> MELTER_PART_BE = BLOCK_ENTITIES.register("cobble_melter_part",
+            () -> BlockEntityType.Builder.of(MelterPartBE::new, MELTER_PART.get()).build(null));
+    public static final RegistryObject<MenuType<MelterMenu>> MELTER_MENU = MENUS.register("cobble_melter", () -> new MenuType<>(MelterMenu::client, FeatureFlags.DEFAULT_FLAGS));
+
     public ZaiaCrusher() {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.AddReloadListenerEvent e) -> ZAutoRecipes.clear());
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -76,7 +86,7 @@ public class ZaiaCrusher {
         BLOCK_ENTITIES.register(bus);
         MENUS.register(bus);
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(CRUSHER_ITEM); e.accept(FHOPPER_ITEM); e.accept(HAMMER_ITEM); e.accept(SIEVE_ITEM); e.accept(PIPE_ITEM); e.accept(EXTRACTOR_ITEM); e.accept(WRENCH); e.accept(FURNACE_ITEM); e.accept(FPIPE_ITEM); e.accept(FVALVE_ITEM); }
+            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(CRUSHER_ITEM); e.accept(FHOPPER_ITEM); e.accept(HAMMER_ITEM); e.accept(SIEVE_ITEM); e.accept(PIPE_ITEM); e.accept(EXTRACTOR_ITEM); e.accept(WRENCH); e.accept(FURNACE_ITEM); e.accept(FPIPE_ITEM); e.accept(FVALVE_ITEM); e.accept(MELTER_ITEM); e.accept(MELTER_UPGRADE); }
         });
     }
 }

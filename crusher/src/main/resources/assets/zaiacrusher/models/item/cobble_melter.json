@@ -1,0 +1,80 @@
+{
+ "loader": "forge:obj",
+ "model": "zaiacrusher:models/block/melter.obj",
+ "flip_v": true,
+ "automatic_culling": false,
+ "ambient_occlusion": false,
+ "textures": {
+  "particle": "zaiacrusher:block/melter",
+  "silo": "zaiacrusher:block/melter",
+  "ports": "zaiacrusher:block/melter_ports"
+ },
+ "gui_light": "front",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "scale": [
+    0.17,
+    0.17,
+    0.17
+   ],
+   "translation": [
+    0,
+    -5,
+    0
+   ]
+  },
+  "ground": {
+   "scale": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "translation": [
+    0,
+    -2,
+    0
+   ]
+  },
+  "fixed": {
+   "scale": [
+    0.12,
+    0.12,
+    0.12
+   ],
+   "translation": [
+    0,
+    -4,
+    0
+   ]
+  },
+  "thirdperson_righthand": {
+   "scale": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "translation": [
+    0,
+    -2,
+    0
+   ]
+  },
+  "firstperson_righthand": {
+   "scale": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "translation": [
+    0,
+    -2,
+    0
+   ]
+  }
+ }
+}

@@ -9,7 +9,7 @@ import java.util.List;
 public final class ZConfig {
     public static final ForgeConfigSpec SPEC;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> BLACKLIST, FUELS;
-    private static final ForgeConfigSpec.IntValue HAMMER_TICKS, SIEVE_TICKS, COAL_TICKS, FURNACE_TICKS, TANK_MB, PUMP_MB;
+    private static final ForgeConfigSpec.IntValue HAMMER_TICKS, SIEVE_TICKS, COAL_TICKS, FURNACE_TICKS, TANK_MB, PUMP_MB, MELT_RATE, MELT_FE, MELT_FECAP, MELT_FEIN, MELT_TANK;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> FLUID_FUELS;
     private static final ForgeConfigSpec.BooleanValue DETECT;
 
@@ -28,12 +28,22 @@ public final class ZConfig {
         TANK_MB = b.comment("Fuel tank size of the Auto Hammer / Auto Sieve / Lava Furnace (mB)").defineInRange("fuel_tank_mb", 4000, 1000, 1000000);
         FURNACE_TICKS = b.comment("Lava Furnace: ticks per item at normal speed (vanilla furnace is 200); Efficiency book speeds it up").defineInRange("lava_furnace_ticks", 100, 10, 100000);
         PUMP_MB = b.comment("Suction pipe: mB moved per second").defineInRange("pump_mb_per_second", 4000, 100, 1000000);
+        MELT_RATE = b.comment("Cobble Melter: mB of lava per tick at tier 0 (x1.5 per upgrade)").defineInRange("melter_mb_per_tick", 10, 1, 100000);
+        MELT_FE = b.comment("Cobble Melter: FE per bucket (1000 mB) of lava (a Fusion Core or FE from pipes pays it)").defineInRange("melter_fe_per_bucket", 20000, 0, 100000000);
+        MELT_FECAP = b.comment("Cobble Melter: internal FE buffer").defineInRange("melter_fe_buffer", 1000000, 1000, 3000000);
+        MELT_FEIN = b.comment("Cobble Melter: max FE accepted per tick").defineInRange("melter_fe_input", 20000, 1, 3000000);
+        MELT_TANK = b.comment("Cobble Melter: lava tank at tier 0 (mB, doubles per upgrade)").defineInRange("melter_tank_mb", 8000, 1000, 8000);
         SPEC = b.build();
     }
 
     public static int hammerTicks() { return HAMMER_TICKS.get(); }
     public static int sieveTicks() { return SIEVE_TICKS.get(); }
     public static int furnaceTicks() { return FURNACE_TICKS.get(); }
+    public static int melterRate() { return MELT_RATE.get(); }
+    public static int melterFe() { return MELT_FE.get(); }
+    public static int melterFeCap() { return MELT_FECAP.get(); }
+    public static int melterFeIn() { return MELT_FEIN.get(); }
+    public static int melterTankMb() { return MELT_TANK.get(); }
     public static int tankMb() { return TANK_MB.get(); }
     public static int pumpMb() { return PUMP_MB.get(); }
 
