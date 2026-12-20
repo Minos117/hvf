@@ -154,7 +154,10 @@ public final class AutoTest {
         p.getAbilities().flying = true; p.onUpdateAbilities();
     }
 
-    static void openAlly(ServerPlayer p) { if (ally instanceof net.minecraft.world.entity.Mob m && m.isAlive()) AllyMenu.open(p, m); else say("FAIL ally panel: no ally"); }
+    static void openAlly(ServerPlayer p) {
+        if (ally instanceof net.minecraft.world.entity.Mob m && m.isAlive()) { p.teleportTo(m.getX() + 2, m.getY(), m.getZ() + 2); AllyMenu.open(p, m); }
+        else say("FAIL ally panel: no ally");
+    }
 
     static void recall(ServerPlayer p) {
         if (p.containerMenu instanceof AllyMenu am) { am.clickMenuButton(p, AllyMenu.B_RECALL); }
@@ -198,9 +201,9 @@ public final class AutoTest {
             say("cobble pushed into melter top: " + in);
         }); else say("FAIL melter top has no block entity");
         // sentry mount check: a cow and a big slime holding a crossbow (stands in for a TACZ gun)
-        var cow = EntityType.COW.create(l); cow.moveTo(origin.getX() + 3.5, origin.getY(), origin.getZ() - 4.5, 0, 0);
+        var cow = EntityType.COW.create(l); cow.moveTo(origin.getX() - 22.5, origin.getY(), origin.getZ() - 20.5, 0, 0);
         cow.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW)); cow.setNoAi(true); l.addFreshEntity(cow);
-        var sl = EntityType.SLIME.create(l); { CompoundTag st = new CompoundTag(); sl.saveWithoutId(st); st.putInt("Size", 2); sl.load(st); } sl.moveTo(origin.getX() + 6.5, origin.getY(), origin.getZ() - 4.5, 0, 0);
+        var sl = EntityType.SLIME.create(l); { CompoundTag st = new CompoundTag(); sl.saveWithoutId(st); st.putInt("Size", 2); sl.load(st); } sl.moveTo(origin.getX() - 19.5, origin.getY(), origin.getZ() - 20.5, 0, 0);
         sl.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW)); sl.setNoAi(true); l.addFreshEntity(sl);
         drone = origin.offset(10, 0, -6);
         say("drone placed=" + useOn(p, "zaiagadgets:drone", drone) + " block=" + l.getBlockState(drone).getBlock());
