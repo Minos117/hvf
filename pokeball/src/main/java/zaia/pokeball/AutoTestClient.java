@@ -38,6 +38,10 @@ public final class AutoTestClient {
             if (state == 1 && mc.player != null && mc.getSingleplayerServer() != null && mc.level != null) { state = 2; t = 0; AutoTest.say("joined world"); }
             if (state != 2) return;
             t++;
+            if (mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen) && !(mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)) {
+                if (t % 20 == 0) AutoTest.say("closed screen that pauses the game: " + mc.screen.getClass().getSimpleName());
+                mc.setScreen(null);
+            }
             var server = mc.getSingleplayerServer();
             ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
             if (sp == null) return;
