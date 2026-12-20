@@ -36,9 +36,11 @@ final class Planner {
         Map<Item, List<Rec>> m = new HashMap<>();
         int skipped = 0, total = 0;
         Map<String, List<String>> why = new LinkedHashMap<>();
-        for (CraftingRecipe r : rm.getAllRecipesFor(RecipeType.CRAFTING)) {
+        for (net.minecraft.world.item.crafting.Recipe<?> r : rm.getRecipes()) {
             total++;
-            if (small && !r.canCraftInDimensions(2, 2)) continue;
+            // the 2x2 pocket grid only knows crafting-table recipes; the Workbench takes every recipe type of every mod (furnace, stonecutter, Create, ...)
+            if (small && !(r instanceof CraftingRecipe cr && cr.canCraftInDimensions(2, 2))) continue;
+            if (r.getType() == RecipeType.SMITHING) continue;
             try {
                 if (r instanceof CustomRecipe) { why.computeIfAbsent("custom", k -> new ArrayList<>()).add(r.getId().toString()); continue; }
                 ItemStack res = r.getResultItem(l.registryAccess());
