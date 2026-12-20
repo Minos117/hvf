@@ -125,7 +125,7 @@ public class MelterBE extends BlockEntity implements MenuProvider {
         while (credit < step && cobble > 0) { cobble--; credit += 1000.0 / cpb; }
         int m = (int) Math.min(step, Math.floor(credit));
         if (m <= 0) return;
-        double perMb = ZConfig.melterFe() / 1000.0;
+        double perMb = ZConfig.melterFe() / 1000.0 * (1.0 - 0.1 * t);
         int cost = (int) Math.ceil(m * perMb);
         int avail = fe + coreCharge();
         if (avail < cost) {
@@ -240,6 +240,6 @@ public class MelterBE extends BlockEntity implements MenuProvider {
         @Override public int getCount() { return 9; }
     };
 
-    @Override public Component getDisplayName() { return Component.translatable("block.zaiacrusher.cobble_melter"); }
+    @Override public Component getDisplayName() { return Component.translatable("gui.zaiacrusher.melter.title"); }
     @Nullable @Override public AbstractContainerMenu createMenu(int id, Inventory pi, Player p) { return new MelterMenu(id, pi, inv, data, this); }
 }

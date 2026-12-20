@@ -20,15 +20,15 @@ public class MelterMenu extends AbstractContainerMenu {
     public MelterMenu(int id, Inventory inv, Container box, ContainerData data, MelterBE be) {
         super(ZaiaCrusher.MELTER_MENU.get(), id);
         this.data = data; this.be = be;
-        addSlot(new Slot(box, 0, 26, 20) { @Override public boolean mayPlace(ItemStack s) { return MelterBE.isCobble(s); } });
-        addSlot(new Slot(box, 1, 26, 50) { @Override public boolean mayPlace(ItemStack s) { return MelterBE.isCore(s); } @Override public int getMaxStackSize() { return 1; } });
-        for (int i = 0; i < 5; i++) addSlot(new Slot(box, MelterBE.UP0 + i, 62 + i * 18, 20) {
+        addSlot(new Slot(box, 0, 8, 28) { @Override public boolean mayPlace(ItemStack s) { return MelterBE.isCobble(s); } });
+        addSlot(new Slot(box, 1, 8, 52) { @Override public boolean mayPlace(ItemStack s) { return MelterBE.isCore(s); } @Override public int getMaxStackSize() { return 1; } });
+        for (int i = 0; i < 5; i++) addSlot(new Slot(box, MelterBE.UP0 + i, 40 + i * 18, 28) {
             @Override public boolean mayPlace(ItemStack s) { return s.is(ZaiaCrusher.MELTER_UPGRADE.get()); }
             @Override public int getMaxStackSize() { return 1; }
         });
         machine = slots.size();
-        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 108 + r * 18));
-        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 166));
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 114 + r * 18));
+        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 172));
         addDataSlots(data);
     }
 

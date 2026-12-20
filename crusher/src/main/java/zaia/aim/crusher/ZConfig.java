@@ -29,7 +29,7 @@ public final class ZConfig {
         FURNACE_TICKS = b.comment("Lava Furnace: ticks per item at normal speed (vanilla furnace is 200); Efficiency book speeds it up").defineInRange("lava_furnace_ticks", 100, 10, 100000);
         PUMP_MB = b.comment("Suction pipe: mB moved per second").defineInRange("pump_mb_per_second", 4000, 100, 1000000);
         MELT_RATE = b.comment("Cobble Melter: mB of lava per tick at tier 0 (x1.5 per upgrade)").defineInRange("melter_mb_per_tick", 10, 1, 100000);
-        MELT_FE = b.comment("Cobble Melter: FE per bucket (1000 mB) of lava (a Fusion Core or FE from pipes pays it)").defineInRange("melter_fe_per_bucket", 20000, 0, 100000000);
+        MELT_FE = b.comment("Cobble Melter: FE per bucket (1000 mB) of lava at tier 0, 10% cheaper per upgrade tier (a Fusion Core or FE from pipes pays it)").defineInRange("melter_fe_per_bucket_v2", 1000, 0, 100000000);
         MELT_FECAP = b.comment("Cobble Melter: internal FE buffer").defineInRange("melter_fe_buffer", 1000000, 1000, 3000000);
         MELT_FEIN = b.comment("Cobble Melter: max FE accepted per tick").defineInRange("melter_fe_input", 20000, 1, 3000000);
         MELT_TANK = b.comment("Cobble Melter: lava tank at tier 0 (mB, doubles per upgrade)").defineInRange("melter_tank_mb", 8000, 1000, 8000);
