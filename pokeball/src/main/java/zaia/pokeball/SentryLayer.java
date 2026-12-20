@@ -31,11 +31,17 @@ public class SentryLayer<T extends LivingEntity, M extends EntityModel<T>> exten
     @Override
     public void render(PoseStack ps, MultiBufferSource buf, int light, T e, float limb, float limbAmt, float pt, float age, float headYaw, float headPitch) {
         ItemStack gun = e.getMainHandItem();
-        if (gun.isEmpty() || !Guns.isGun(gun)) return;
-        float top = 1.501f - e.getBbHeight() / Math.max(0.01f, e.getScale());
+        boolean test = System.getenv("ZAIA_AUTOTEST") != null && gun.is(net.minecraft.world.item.Items.CROSSBOW);
+        if (gun.isEmpty() || !(test || Guns.isGun(gun))) return;
+        // the renderer may have scaled the model (slime size, babies...): undo it so the mount and gun keep their real size
+        var mat = ps.last().pose();
+        float k = (float) Math.sqrt(mat.m00() * mat.m00() + mat.m01() * mat.m01() + mat.m02() * mat.m02());
+        if (k < 0.01f) k = 1f;
+        float top = 1.501f - e.getBbHeight() / k;
         var ir = Minecraft.getInstance().getItemRenderer();
         ps.pushPose();
         ps.translate(0, top, 0);
+        ps.scale(1f / k, 1f / k, 1f / k);
         // mount (model is y-up, the entity model space is y-down)
         ps.pushPose();
         ps.scale(-1, -1, 1);
@@ -47,9 +53,10 @@ public class SentryLayer<T extends LivingEntity, M extends EntityModel<T>> exten
         ps.translate(0, -0.42, 0);
         ps.mulPose(Axis.YP.rotationDegrees(headYaw));
         ps.mulPose(Axis.XP.rotationDegrees(headPitch));
-        ps.mulPose(Axis.XP.rotationDegrees(-90f));
+        ps.mulPose(Axis.XP.rotationDegrees(-90f));   // like an arm raised to aim
+        ps.mulPose(Axis.XP.rotationDegrees(-90f));   // then the usual hand-to-item turn
         ps.mulPose(Axis.YP.rotationDegrees(180f));
-        ps.translate(0, 0.1, -0.1);
+        ps.translate(0, 0.05, 0);
         ir.renderStatic(e, gun, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, ps, buf, e.level(), light, OverlayTexture.NO_OVERLAY, e.getId());
         ps.popPose();
     }

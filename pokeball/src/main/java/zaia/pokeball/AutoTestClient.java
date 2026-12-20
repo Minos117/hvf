@@ -81,6 +81,8 @@ public final class AutoTestClient {
                 case 1130 -> shot(mc, "14_infinity_generator_close");
                 case 1140 -> { var b = AutoTest.drone; if (b != null) look(server, sp, b.getX() + 2.2, b.getY() + 1.6, b.getZ() + 2.2, b.getX() + 0.5, b.getY() + 0.3, b.getZ() + 0.5); }
                 case 1180 -> shot(mc, "15_drone");
+                case 1190 -> look(server, sp, AutoTest.origin.getX() + 5, AutoTest.origin.getY() + 2.5, AutoTest.origin.getZ() - 9.5, AutoTest.origin.getX() + 5, AutoTest.origin.getY() + 1, AutoTest.origin.getZ() - 4.5);
+                case 1230 -> shot(mc, "16_sentry_mount");
                 case 1260 -> server.execute(() -> AutoTest.allyResult(sp));
                 case 1265 -> server.execute(() -> AutoTest.openAlly(sp));
                 case 1275 -> server.execute(() -> AutoTest.recall(sp));
