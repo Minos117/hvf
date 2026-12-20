@@ -51,6 +51,7 @@ public class DroneEntity extends Entity {
         for (int i = 0; i < DroneBE.SIZE; i++) d.inv[i] = be.getItem(i).copy();
         d.owner = owner.getUUID();
         d.mode = be.mode;
+        d.syncGun();
         d.setPos(pos.getX() + .5, pos.getY() + .6, pos.getZ() + .5);
         be.clearContent();
         l.removeBlock(pos, false);
@@ -66,7 +67,19 @@ public class DroneEntity extends Entity {
         tx = x; ty = y; tz = z; tyaw = yRot; tsteps = Math.max(1, steps);
     }
 
-    @Override protected void defineSynchedData() { }
+    private static final net.minecraft.network.syncher.EntityDataAccessor<ItemStack> GUN =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(DroneEntity.class, net.minecraft.network.syncher.EntityDataSerializers.ITEM_STACK);
+    private static final byte SHOT = 61;
+    @Override protected void defineSynchedData() { entityData.define(GUN, ItemStack.EMPTY); }
+    private void syncGun() { entityData.set(GUN, inv[0].copy()); }
+
+    /** client: the gun's own TACZ shot sound, or the laser when TACZ can't play it */
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id != SHOT) { super.handleEntityEvent(id); return; }
+        if (!TaczLink.loaded() || !TaczSound.shot(this, entityData.get(GUN)))
+            level().playLocalSound(getX(), getY(), getZ(), Reg.LASER.get(), SoundSource.NEUTRAL, 1.2f, 0.9f + random.nextFloat() * 0.2f, false);
+    }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag t) {
@@ -74,6 +87,7 @@ public class DroneEntity extends Entity {
         if (t.hasUUID("Owner")) owner = t.getUUID("Owner");
         mode = t.getInt("Mode");
         returning = t.getBoolean("Ret");
+        syncGun();
     }
 
     @Override
@@ -171,6 +185,7 @@ public class DroneEntity extends Entity {
     private boolean wanted(LivingEntity e, Player op) {
         if (e instanceof Player || e == op) return false;
         if (e instanceof TamableAnimal t && t.isTame()) return false;
+        if (e.getPersistentData().hasUUID("zaiaOwner")) return false; // Poke Ball allies
         boolean atk = op != null && (e instanceof Mob m && m.getTarget() == op || op.getLastHurtByMob() == e);
         if (atk || e instanceof Enemy) return true;
         return mode == 1 && e instanceof Animal;
@@ -204,7 +219,7 @@ public class DroneEntity extends Entity {
             int n = Math.max(6, (int) (d.length() * 3));
             for (int i = 1; i <= n; i++) { Vec3 q = g.add(d.scale(i / (double) n)); sl.sendParticles(red, q.x, q.y, q.z, 1, 0, 0, 0, 0); }
         }
-        sl.playSound(null, getX(), getY(), getZ(), Reg.LASER.get(), SoundSource.NEUTRAL, 1.2f, 0.9f + random.nextFloat() * 0.2f);
+        sl.broadcastEntityEvent(this, SHOT);
         target.invulnerableTime = 0;
         DamageSource src = op != null ? sl.damageSources().playerAttack(op) : sl.damageSources().generic();
         target.hurt(src, TaczLink.damage(inv[0]));

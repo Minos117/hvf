@@ -69,7 +69,11 @@
  "gui.zaiapokeball.ally.feed_tip2": "Any food = +1 day of life",
  "gui.zaiapokeball.ally.gun": "Gun",
  "gui.zaiapokeball.ally.gun_tip": "TACZ gun for the mob to hold",
- "gui.zaiapokeball.ally.ammo_tip": "TACZ ammo box for its gun (one round per shot)",
- "gui.zaiapokeball.ally.ammo": "Ammo box",
- "item.zaiapokeball.sentry_mount": "Sentry Mount"
+ "gui.zaiapokeball.ally.ammo_tip": "TACZ ammo or ammo box for its gun. The gun's loaded magazine is used first",
+ "gui.zaiapokeball.ally.ammo": "Ammo",
+ "item.zaiapokeball.sentry_mount": "Sentry Mount",
+ "gui.zaiapokeball.ally.gun_st0": "Ready to fire",
+ "gui.zaiapokeball.ally.gun_st1": "No ammo",
+ "gui.zaiapokeball.ally.gun_st2": "Wrong ammo",
+ "gui.zaiapokeball.ally.gun_st3": "Ammo box empty"
 }

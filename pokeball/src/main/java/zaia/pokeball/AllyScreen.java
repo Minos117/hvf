@@ -74,6 +74,8 @@ public class AllyScreen extends AbstractContainerScreen<AllyMenu> {
         g.drawString(font, Component.translatable("gui.zaiapokeball.ally.spd", String.format("%.2f", menu.data.get(3) / 1000.0), menu.data.get(9)), 66, 43, 0x404040, false);
         g.drawString(font, Component.translatable("gui.zaiapokeball.ally.gun"), 28, 125, 0x404040, false);
         g.drawString(font, Component.translatable("gui.zaiapokeball.ally.ammo"), 86, 125, 0x404040, false);
+        int st = Guns.status(menu.slots.get(1).getItem(), menu.slots.get(2).getItem());
+        if (st >= 0) g.drawString(font, Component.translatable("gui.zaiapokeball.ally.gun_st" + st), 88, 135, st == 0 ? 0x2E7D32 : 0xC62828, false);
         g.drawString(font, Component.translatable("gui.zaiapokeball.ally.life", String.format("%.1f", menu.data.get(4) * 20.0 / Ally.DAY)), 66, 56, 0x404040, false);
     }
 

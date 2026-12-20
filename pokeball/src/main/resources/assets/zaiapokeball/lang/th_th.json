@@ -69,7 +69,11 @@
  "gui.zaiapokeball.ally.feed_tip2": "อาหารอะไรก็ได้ = +อายุ 1 วัน",
  "gui.zaiapokeball.ally.gun": "ปืน",
  "gui.zaiapokeball.ally.gun_tip": "ปืน TACZ ให้มอนถือ",
- "gui.zaiapokeball.ally.ammo_tip": "กล่องกระสุน TACZ ของปืนนั้น (ใช้นัดละ 1)",
- "gui.zaiapokeball.ally.ammo": "กล่องกระสุน",
- "item.zaiapokeball.sentry_mount": "ขาตั้งปืน"
+ "gui.zaiapokeball.ally.ammo_tip": "กระสุนหรือกล่องกระสุน TACZ ของปืนนั้น ใช้กระสุนในแม็กปืนก่อน",
+ "gui.zaiapokeball.ally.ammo": "กระสุน",
+ "item.zaiapokeball.sentry_mount": "ขาตั้งปืน",
+ "gui.zaiapokeball.ally.gun_st0": "พร้อมยิง",
+ "gui.zaiapokeball.ally.gun_st1": "ไม่มีกระสุน",
+ "gui.zaiapokeball.ally.gun_st2": "กระสุนไม่ตรงปืน",
+ "gui.zaiapokeball.ally.gun_st3": "กล่องกระสุนว่าง"
 }

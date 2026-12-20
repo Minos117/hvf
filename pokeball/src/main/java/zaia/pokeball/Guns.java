@@ -52,6 +52,8 @@ public final class Guns {
 
     // ---- TACZ through reflection ----
     private static boolean tried, ok;
+    private static Method curAmmo, redAmmo, displayId, sendSound, ammoOf;
+    private static Object shoot3p;
     private static Method getIGun, getGunId, getIndex, bulletData, gunData, dmg, pellets, rpm, ammoOfGun, boxOfGun, boxCount, boxSetCount, boxCreative, boxAllCreative;
     private static Class<?> iAmmo, iAmmoBox;
 
@@ -82,6 +84,15 @@ public final class Guns {
             boxSetCount = find(iAmmoBox, "setAmmoCount", 2);
             boxCreative = find(iAmmoBox, "isCreative", 1);
             boxAllCreative = find(iAmmoBox, "isAllTypeCreative", 1);
+            curAmmo = find(ig, "getCurrentAmmoCount", 1);
+            redAmmo = find(ig, "reduceCurrentAmmoCount", 1);
+            displayId = find(ig, "getGunDisplayId", 1);
+            ammoOf = find(iAmmo, "isAmmoOfGun", 2);
+            try {
+                Class<?> sm = Class.forName("com.tacz.guns.sound.SoundManager");
+                sendSound = find(sm, "sendSoundToNearby", 7);
+                shoot3p = sm.getField("SHOOT_3P_SOUND").get(null);
+            } catch (Throwable ignored) { }
             ok = getIGun != null && getIndex != null;
         } catch (Throwable e) { ok = false; }
         return ok;
@@ -113,17 +124,54 @@ public final class Guns {
         try {
             Object it = ammo.getItem();
             if (iAmmoBox.isInstance(it) && boxOfGun != null) return (Boolean) boxOfGun.invoke(it, gun, ammo);
+            if (iAmmo.isInstance(it) && ammoOf != null) return (Boolean) ammoOf.invoke(it, gun, ammo);
         } catch (Throwable ignored) { }
         return false;
     }
-    /** the ammo slot takes ammo boxes only */
+    /** the ammo slot takes ammo boxes and loose TACZ ammo */
     public static boolean isAnyAmmo(ItemStack s) {
         if (s.isEmpty() || !init()) return false;
-        return iAmmoBox.isInstance(s.getItem());
+        return iAmmoBox.isInstance(s.getItem()) || iAmmo.isInstance(s.getItem());
+    }
+
+    /** rounds already loaded in the gun's magazine */
+    static int mag(ItemStack gun) {
+        try { Object g = getIGun.invoke(null, gun); return g == null || curAmmo == null ? 0 : ((Number) curAmmo.invoke(g, gun)).intValue(); } catch (Throwable e) { return 0; }
+    }
+
+    /** panel text: 0 ready, 1 no ammo, 2 wrong ammo, 3 box empty, -1 no gun */
+    public static int status(ItemStack gun, ItemStack ammo) {
+        if (!isGun(gun)) return -1;
+        if (mag(gun) > 0) return 0;
+        if (ammo.isEmpty()) return 1;
+        Object it = ammo.getItem();
+        try { if (iAmmoBox.isInstance(it) && ((Boolean) boxAllCreative.invoke(it, ammo))) return 0; } catch (Throwable ignored) { }
+        if (!isAmmoFor(gun, ammo)) return 2;
+        try {
+            if (iAmmoBox.isInstance(it) && !(Boolean) boxCreative.invoke(it, ammo) && ((Number) boxCount.invoke(it, ammo)).intValue() <= 0) return 3;
+        } catch (Throwable ignored) { }
+        return 0;
+    }
+
+    /** the gun's own TACZ shot sound heard by nearby players; false when TACZ can't play it */
+    public static boolean gunSound(LivingEntity m, ItemStack gun) {
+        if (sendSound == null || shoot3p == null || !init()) return false;
+        try {
+            Object g = getIGun.invoke(null, gun);
+            if (g == null) return false;
+            Object id = getGunId.invoke(g, gun);
+            Object disp = displayId == null ? id : displayId.invoke(g, gun);
+            sendSound.invoke(null, m, 64, id, disp, shoot3p, 0.9f, 0.95f + m.getRandom().nextFloat() * 0.1f);
+            return true;
+        } catch (Throwable e) { return false; }
     }
 
     /** takes one round; false when the bag has nothing for this gun */
     static boolean takeRound(Mob m, ItemStack gun, boolean really) {
+        if (mag(gun) > 0) {
+            if (really) try { redAmmo.invoke(getIGun.invoke(null, gun), gun); } catch (Throwable ignored) { }
+            return true;
+        }
         SimpleContainer c = bag(m);
         for (int i = 0; i < c.getContainerSize(); i++) {
             ItemStack a = c.getItem(i);
@@ -138,6 +186,7 @@ public final class Guns {
                     if (really) { boxSetCount.invoke(it, a, n - 1); c.setChanged(); }
                     return true;
                 }
+                if (iAmmo.isInstance(it)) { if (really) { a.shrink(1); c.setChanged(); } return true; }
             } catch (Throwable e) { continue; }
         }
         return false;
@@ -179,7 +228,7 @@ public final class Guns {
                 Vec3 a = m.getEyePosition(), b = t.position().add(0, t.getBbHeight() * 0.6, 0);
                 for (int i = 1; i <= 8; i++) { Vec3 p = a.lerp(b, i / 8.0); sl.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0); }
                 sl.sendParticles(ParticleTypes.SMOKE, a.x, a.y, a.z, 3, 0.05, 0.05, 0.05, 0.01);
-                sl.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.HOSTILE, 1.2f, 1.6f + sl.random.nextFloat() * 0.2f);
+                if (!gunSound(m, gun)) sl.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.HOSTILE, 1.2f, 1.6f + sl.random.nextFloat() * 0.2f);
             }
         }
     }

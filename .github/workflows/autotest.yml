@@ -18,7 +18,7 @@ jobs:
       - name: Download TACZ (compile-only API, from Modrinth)
         run: |
           url=$(curl -s 'https://api.modrinth.com/v2/project/timeless-and-classics-zero/version?loaders=%5B%22forge%22%5D&game_versions=%5B%221.20.1%22%5D' | jq -r '.[0].files[0].url')
-          curl -sL "$url" -o libs/tacz.jar; ls -l libs/tacz.jar
+          curl -sL "$url" -o libs/tacz.jar; cp libs/tacz.jar libs/tacz-1.jar; ls -l libs/tacz.jar; echo "$url"
       - name: Install virtual screen + software OpenGL
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils > /dev/null
       - name: Prepare run folder

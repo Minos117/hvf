@@ -186,8 +186,51 @@ public final class AutoTest {
         return r.consumesAction();
     }
 
+    static Entity gunAlly, gunTarget;
+    static ItemStack gunBox;
+    /** a captured skeleton holding a real TACZ gun (empty magazine) with a matching ammo box, next to a zombie */
+    static void gunSetup(ServerPlayer p, ServerLevel l) {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("tacz")) { say("TACZ not loaded: real gun test skipped"); return; }
+        try {
+            ItemStack gun = new ItemStack(item("tacz:modern_kinetic_gun"));
+            gun.getOrCreateTag().putString("GunId", "tacz:glock_17");
+            gun.getTag().putString("GunFireMode", "SEMI");
+            gun.getTag().putInt("GunCurrentAmmoCount", 0);
+            Object idx = ((java.util.Optional<?>) Class.forName("com.tacz.guns.api.TimelessAPI").getMethod("getCommonGunIndex", net.minecraft.resources.ResourceLocation.class)
+                    .invoke(null, new net.minecraft.resources.ResourceLocation("tacz:glock_17"))).orElse(null);
+            String ammoId = idx == null ? "?" : idx.getClass().getMethod("getGunData").invoke(idx).getClass().getMethod("getAmmoId").invoke(idx.getClass().getMethod("getGunData").invoke(idx)).toString();
+            say("TACZ glock_17 index found=" + (idx != null) + " ammo=" + ammoId + " isGun=" + Guns.isGun(gun) + " damage=" + Guns.damage(gun));
+            gunBox = new ItemStack(item("tacz:ammo_box"));
+            gunBox.getOrCreateTag().putString("AmmoId", ammoId);
+            gunBox.getTag().putInt("AmmoCount", 30);
+            ItemStack wrong = new ItemStack(item("tacz:ammo_box"));
+            wrong.getOrCreateTag().putString("AmmoId", "tacz:none_such");
+            wrong.getTag().putInt("AmmoCount", 30);
+            ItemStack emptyBox = gunBox.copy(); emptyBox.getTag().putInt("AmmoCount", 0);
+            say("panel status: matching box=" + Guns.status(gun, gunBox) + " (0 ready), wrong ammo=" + Guns.status(gun, wrong) + " (2), empty box=" + Guns.status(gun, emptyBox) + " (3), nothing=" + Guns.status(gun, ItemStack.EMPTY) + " (1)");
+            ItemStack b = ball(EntityType.SKELETON, l, p, false);
+            Vec3 a = Vec3.atBottomCenterOf(origin.offset(-12, 0, 12));
+            gunAlly = EntityType.loadEntityRecursive(b.getTag().getCompound("Mob").copy(), l, x -> { x.moveTo(a.x, a.y, a.z, 0, 0); return x; });
+            gunAlly.getPersistentData().putInt(Ally.MODE, 1);
+            l.addFreshEntity(gunAlly);
+            if (gunAlly instanceof net.minecraft.world.entity.Mob m) { Guns.equip(m, gun); Guns.bag(m).setItem(0, gunBox); gunBox = Guns.bag(m).getItem(0); }
+            gunTarget = EntityType.ZOMBIE.create(l);
+            gunTarget.moveTo(a.x + 7, a.y, a.z, 0, 0);
+            ((net.minecraft.world.entity.Mob) gunTarget).setNoAi(true);
+            l.addFreshEntity(gunTarget);
+        } catch (Throwable e) { say("FAIL TACZ gun setup: " + e); }
+    }
+    static void gunResult() {
+        if (gunAlly == null) return;
+        int left = -1;
+        try { left = gunBox.getTag().getInt("AmmoCount"); } catch (Throwable ignored) { }
+        say(((gunTarget != null && !gunTarget.isAlive()) ? "PASS" : "FAIL") + " ally skeleton with a TACZ Glock killed the zombie: zombie alive=" + (gunTarget != null && gunTarget.isAlive())
+                + ", rounds left in box " + left + "/30, ally alive=" + gunAlly.isAlive());
+    }
+
     static void otherSetup(ServerPlayer p) {
         ServerLevel l = p.serverLevel();
+        gunSetup(p, l);
         inf = origin.offset(17, 0, 0);
         say("infinity generator placed=" + useOn(p, "zaiagadgets:infinity_generator", inf) + " block=" + l.getBlockState(inf).getBlock());
         if (l.getBlockEntity(inf) instanceof net.minecraft.world.Container box) box.setItem(0, new ItemStack(item("zaiagadgets:fusion_core")));
@@ -246,6 +289,7 @@ public final class AutoTest {
 
     static void otherResults(ServerPlayer p) {
         ServerLevel l = p.serverLevel();
+        gunResult();
         if (melt == null) return;
         int[] fe = {-1}, lava = {-1};
         var mid = l.getBlockEntity(melt.offset(1, 2, 0));
