@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["DBD", "NEN", "DBD"], "key": {"D": {"item": "minecraft:diamond_block"}, "B": {"item": "zaiagadgets:drone_battery_2"}, "N": {"item": "minecraft:netherite_ingot"}, "E": {"item": "minecraft:ender_eye"}}, "result": {"item": "zaiagadgets:drone_battery_3"}}

@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["SNS", "BEB", "SNS"], "key": {"S": {"item": "minecraft:nether_star"}, "N": {"item": "minecraft:netherite_block"}, "B": {"item": "zaiagadgets:drone_battery_3"}, "E": {"item": "minecraft:dragon_egg"}}, "result": {"item": "zaiagadgets:drone_battery_infinity"}}

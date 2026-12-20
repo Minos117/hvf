@@ -4,7 +4,7 @@
  "block.zaiagadgets.charger": "Charging Station",
  "block.zaiagadgets.drone": "Combat Drone",
  "item.zaiagadgets.fusion_core": "Fusion Core",
- "item.zaiagadgets.drone_battery": "Drone Battery",
+ "item.zaiagadgets.drone_battery": "Drone Battery I",
  "item.zaiagadgets.drone_model": "Drone Model",
  "entity.zaiagadgets.drone": "Combat Drone",
  "tip.zaiagadgets.charge": "Charge: %s / %s FE",
@@ -30,5 +30,9 @@
  "block.zaiagadgets.infinity_generator": "ZAIA Infinity Generator",
  "block.zaiagadgets.infinity_part": "ZAIA Infinity Generator",
  "msg.zaiagadgets.infinity": "Infinity Generator: %s FE/t per side, sending %s FE/t to %s machines",
- "msg.zaiagadgets.infinity_space": "Needs a free space 4 long, 2 wide, 3 high"
+ "msg.zaiagadgets.infinity_space": "Needs a free space 4 long, 2 wide, 3 high",
+ "item.zaiagadgets.drone_battery_2": "Drone Battery II",
+ "item.zaiagadgets.drone_battery_3": "Drone Battery III",
+ "item.zaiagadgets.drone_battery_infinity": "Infinity Drone Battery",
+ "tip.zaiagadgets.infinite": "Never runs out"
 }

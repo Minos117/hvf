@@ -32,6 +32,9 @@ public final class Reg {
     // Fusion Core Power
     public static final RegistryObject<Item> CORE = ITEMS.register("fusion_core", FusionCoreItem::new);
     public static final RegistryObject<Item> BATTERY = ITEMS.register("drone_battery", BatteryItem::new);
+    public static final RegistryObject<Item> BATTERY2 = ITEMS.register("drone_battery_2", () -> new BatteryItem(2));
+    public static final RegistryObject<Item> BATTERY3 = ITEMS.register("drone_battery_3", () -> new BatteryItem(3));
+    public static final RegistryObject<Item> BATTERY_INF = ITEMS.register("drone_battery_infinity", () -> new BatteryItem(4));
     public static final RegistryObject<Block> GENERATOR = BLOCKS.register("generator", GeneratorBlock::new);
     public static final RegistryObject<Item> GENERATOR_ITEM = ITEMS.register("generator", () -> new BlockItem(GENERATOR.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<GeneratorBE>> GENERATOR_BE = BES.register("generator", () -> BlockEntityType.Builder.of(GeneratorBE::new, GENERATOR.get()).build(null));
@@ -59,7 +62,7 @@ public final class Reg {
                     .sized(0.9f, 0.6f).clientTrackingRange(10).updateInterval(1).fireImmune().build("drone"));
 
     public static void tab(BuildCreativeModeTabContentsEvent e) {
-        if (e.getTabKey() == CreativeModeTabs.COMBAT) { e.accept(MIRAGE); e.accept(DRONE_ITEM); e.accept(BATTERY); }
+        if (e.getTabKey() == CreativeModeTabs.COMBAT) { e.accept(MIRAGE); e.accept(DRONE_ITEM); e.accept(BATTERY); e.accept(BATTERY2); e.accept(BATTERY3); e.accept(BATTERY_INF); }
         if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(GENERATOR_ITEM); e.accept(CHARGER_ITEM); e.accept(CORE); e.accept(INFINITY_ITEM); }
     }
 }
