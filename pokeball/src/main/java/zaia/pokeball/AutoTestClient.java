@@ -97,7 +97,7 @@ public final class AutoTestClient {
                         Class<?> rs = Class.forName("zaia.pipboy.RecipeScreen");
                         AutoTest.say("VATS recipes: " + rs.getMethod("debug", String.class).invoke(null, "glock"));
                         mc.setScreen((net.minecraft.client.gui.screens.Screen) rs.getMethod("search", String.class).invoke(null, "glock"));
-                    } catch (Throwable e) { AutoTest.say("FAIL VATS recipe screen: " + e); } }
+                    } catch (Throwable ex) { AutoTest.say("FAIL VATS recipe screen: " + ex); } }
                 case 1360 -> shot(mc, "18_vats_recipes_glock");
                 case 1370 -> { AutoTest.say("done, quitting"); Runtime.getRuntime().halt(0); }
                 default -> {
