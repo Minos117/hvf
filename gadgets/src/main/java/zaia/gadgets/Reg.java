@@ -63,6 +63,10 @@ public final class Reg {
             () -> EntityType.Builder.<DroneEntity>of(DroneEntity::new, MobCategory.MISC)
                     .sized(2.4f, 0.6f).clientTrackingRange(10).updateInterval(1).fireImmune().build("drone"));
 
+    public static final RegistryObject<EntityType<FusionBomb>> FUSION_BOMB = ENTITIES.register("fusion_bomb",
+            () -> EntityType.Builder.<FusionBomb>of(FusionBomb::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f).clientTrackingRange(10).updateInterval(2).fireImmune().build("fusion_bomb"));
+
     public static void tab(BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey() == CreativeModeTabs.COMBAT) { e.accept(MIRAGE); e.accept(DRONE_ITEM); e.accept(BATTERY); e.accept(BATTERY2); e.accept(BATTERY3); e.accept(BATTERY_INF); }
         if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(CHARGER_ITEM); e.accept(CORE); e.accept(INFINITY_ITEM); }

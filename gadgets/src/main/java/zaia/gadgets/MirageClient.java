@@ -64,6 +64,7 @@ public final class MirageClient {
         public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
             e.registerEntityRenderer(Reg.SWORD.get(), SwordRenderer::new);
             e.registerEntityRenderer(Reg.DRONE.get(), DroneRenderer::new);
+            e.registerEntityRenderer(Reg.FUSION_BOMB.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 1.6f, true));
         }
 
         @SubscribeEvent

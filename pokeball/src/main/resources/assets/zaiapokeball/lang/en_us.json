@@ -75,5 +75,6 @@
  "gui.zaiapokeball.ally.gun_st0": "Ready to fire",
  "gui.zaiapokeball.ally.gun_st1": "No ammo",
  "gui.zaiapokeball.ally.gun_st2": "Wrong ammo",
- "gui.zaiapokeball.ally.gun_st3": "Ammo box empty"
+ "gui.zaiapokeball.ally.gun_st3": "Ammo box empty",
+ "msg.zaiapokeball.cant_interact": "Can't catch mobs you trade with or ride"
 }

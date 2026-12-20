@@ -33,12 +33,23 @@ public class PokeballEntity extends ThrowableItemProjectile {
     private boolean isMaster() { return getItem().is(ZaiaPokeball.MASTER.get()) || getItem().is(ZaiaPokeball.MASTER_FULL.get()); }
     private ItemStack empty() { return new ItemStack(isMaster() ? ZaiaPokeball.MASTER.get() : ZaiaPokeball.BALL.get()); }
 
+    /** mobs whose right click is their own action (trading, riding) stay uncatchable */
+    public static boolean interactive(Entity t) {
+        return t instanceof net.minecraft.world.item.trading.Merchant || t instanceof net.minecraft.world.entity.Saddleable
+                || t instanceof net.minecraft.world.entity.PlayerRideable || t instanceof net.minecraft.world.entity.animal.horse.AbstractHorse;
+    }
+
     @Override protected void onHitEntity(EntityHitResult r) {
         if (level().isClientSide) return;
         Entity t = r.getEntity();
         if (isFull()) { release(t.position()); return; }
         if (t instanceof net.minecraft.world.entity.boss.EnderDragonPart part) t = part.parentMob;
         boolean boss = t.getType().is(Tags.EntityTypes.BOSSES) || t instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon || t instanceof net.minecraft.world.entity.boss.wither.WitherBoss;
+        if (interactive(t)) {
+            if (getOwner() instanceof Player p) p.displayClientMessage(Component.translatable("msg.zaiapokeball.cant_interact"), true);
+            giveBack(position());
+            return;
+        }
         if (!(t instanceof LivingEntity le) || t instanceof Player || !le.isAlive() || (boss && !isMaster())) {
             if (getOwner() instanceof Player p) p.displayClientMessage(Component.translatable("msg.zaiapokeball.cant"), true);
             giveBack(position());

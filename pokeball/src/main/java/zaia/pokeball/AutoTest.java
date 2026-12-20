@@ -159,6 +159,10 @@ public final class AutoTest {
         else say("FAIL ally panel: no ally");
     }
 
+    static void openGunAlly(ServerPlayer p) {
+        if (gunAlly instanceof net.minecraft.world.entity.Mob m && m.isAlive()) { p.teleportTo(m.getX() + 2, m.getY(), m.getZ() + 2); AllyMenu.open(p, m); }
+    }
+
     static void recall(ServerPlayer p) {
         if (p.containerMenu instanceof AllyMenu am) { am.clickMenuButton(p, AllyMenu.B_RECALL); }
         else say("FAIL ally panel not open on server: " + p.containerMenu.getClass().getSimpleName());
@@ -190,6 +194,9 @@ public final class AutoTest {
     static ItemStack gunBox;
     /** a captured skeleton holding a real TACZ gun (empty magazine) with a matching ammo box, next to a zombie */
     static void gunSetup(ServerPlayer p, ServerLevel l) {
+        boolean v = PokeballEntity.interactive(EntityType.VILLAGER.create(l)), h = PokeballEntity.interactive(EntityType.HORSE.create(l)),
+                pig = PokeballEntity.interactive(EntityType.PIG.create(l)), tr = PokeballEntity.interactive(EntityType.WANDERING_TRADER.create(l)), z = PokeballEntity.interactive(EntityType.ZOMBIE.create(l));
+        say((v && h && pig && tr && !z ? "PASS" : "FAIL") + " uncatchable (trade/ride): villager=" + v + " horse=" + h + " pig=" + pig + " trader=" + tr + ", zombie catchable=" + !z);
         if (!net.minecraftforge.fml.ModList.get().isLoaded("tacz")) { say("TACZ not loaded: real gun test skipped"); return; }
         try {
             ItemStack gun = new ItemStack(item("tacz:modern_kinetic_gun"));
@@ -220,19 +227,26 @@ public final class AutoTest {
             l.addFreshEntity(gunTarget);
         } catch (Throwable e) { say("FAIL TACZ gun setup: " + e); }
     }
-    static void allyDebug(String when) {
-        for (Entity e : new Entity[]{ally, gunAlly}) {
-            if (!(e instanceof net.minecraft.world.entity.Mob m)) continue;
-            StringBuilder g = new StringBuilder();
-            m.goalSelector.getRunningGoals().forEach(w -> g.append(w.getGoal().getClass().getSimpleName()).append(' '));
-            StringBuilder t = new StringBuilder();
-            m.targetSelector.getAvailableGoals().forEach(w -> t.append(w.getGoal().getClass().getSimpleName()).append(w.isRunning() ? "* " : " "));
-            say("debug " + when + " " + m.getType().toShortString() + ": target=" + (m.getTarget() == null ? "none" : m.getTarget().getType().toShortString())
-                    + " near=" + m.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, m.getBoundingBox().inflate(16, 6, 16), x -> x instanceof net.minecraft.world.entity.monster.Enemy).stream().map(x -> x.getType().toShortString() + (x.isAlive() ? "" : "(dead)") + "@" + x.blockPosition().toShortString()).toList()
-                    + " pos=" + m.blockPosition().toShortString() + " canAttackZombie=" + (gunTarget instanceof net.minecraft.world.entity.LivingEntity z && m.canAttack(z)) + " zombieRemoved=" + (gunTarget != null && gunTarget.isRemoved()) + " lastHurtBy=" + (m.getLastHurtByMob() == null ? "-" : m.getLastHurtByMob().getType().toShortString())
-                    + " noAi=" + m.isNoAi() + " gun=" + Guns.isGun(m.getMainHandItem()) + " armed=" + Guns.armed(m) + " running=[" + g + "] targetGoals=[" + t + "] mode=" + m.getPersistentData().getInt(Ally.MODE) + " ally=" + Ally.isAlly(m));
-        }
+    static BlockPos bomb;
+    /** a thrown Fusion Core far from everything else */
+    static void bombSetup(ServerPlayer p) {
+        ServerLevel l = p.serverLevel();
+        bomb = origin.offset(-40, 0, 40);
+        try {
+            var type = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(new net.minecraft.resources.ResourceLocation("zaiagadgets:fusion_bomb"));
+            Entity b = type.create(l);
+            b.moveTo(bomb.getX() + 0.5, bomb.getY() + 3, bomb.getZ() + 0.5, 0, 0);
+            l.addFreshEntity(b);
+            say("Fusion Core bomb thrown at " + bomb.toShortString() + " dirt below=" + l.getBlockState(bomb.below(2)).getBlock());
+        } catch (Throwable e) { say("FAIL Fusion Core bomb: " + e); }
     }
+    static void bombResult(ServerLevel l) {
+        if (bomb == null) return;
+        boolean hole = l.getBlockState(bomb.below(2)).isAir(), far = l.getBlockState(bomb.offset(6, -2, 0)).isAir();
+        long left = l.getEntitiesOfClass(Entity.class, new net.minecraft.world.phys.AABB(bomb).inflate(8), e -> e.getType().toShortString().equals("fusion_bomb")).size();
+        say((hole && far && left == 0 ? "PASS" : "FAIL") + " Fusion Core bomb exploded and broke blocks: crater at center=" + hole + ", 6 blocks out=" + far + ", bomb entities left=" + left);
+    }
+
     static void gunResult() {
         if (gunAlly == null) return;
         int left = -1;
@@ -303,6 +317,7 @@ public final class AutoTest {
     static void otherResults(ServerPlayer p) {
         ServerLevel l = p.serverLevel();
         gunResult();
+        bombResult(l);
         if (melt == null) return;
         int[] fe = {-1}, lava = {-1};
         var mid = l.getBlockEntity(melt.offset(1, 2, 0));

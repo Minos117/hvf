@@ -38,5 +38,8 @@
  "gui.zaiagadgets.fusion.on": "Infinite FE",
  "gui.zaiagadgets.fusion.off": "Put in a Fusion Core",
  "gui.zaiagadgets.fusion.fed": "Feeding %s",
- "subtitles.zaiagadgets.laser": "Drone laser fires"
+ "subtitles.zaiagadgets.laser": "Drone laser fires",
+ "msg.zaiagadgets.bomb_armed": "Fusion Core armed: let go to throw",
+ "tip.zaiagadgets.bomb": "Hold right click %s s, let go to throw as a bomb (blows up after %s s)",
+ "entity.zaiagadgets.fusion_bomb": "Fusion Core Bomb"
 }

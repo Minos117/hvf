@@ -71,8 +71,8 @@ public class AllyMenu extends AbstractContainerMenu {
             @Override public int getMaxStackSize() { return 1; }
         });
         for (int i = 0; i < Guns.AMMO_SLOTS; i++) addSlot(new Slot(ammo, i, 66 + i * 18, 120) { @Override public boolean mayPlace(ItemStack s) { return Guns.isAnyAmmo(s); } });
-        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 144 + r * 18));
-        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 202));
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 156 + r * 18));
+        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 214));
         addDataSlots(data);
     }
 

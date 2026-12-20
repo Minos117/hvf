@@ -37,5 +37,8 @@
  "gui.zaiagadgets.fusion.on": "ไฟไม่จำกัด",
  "gui.zaiagadgets.fusion.off": "ใส่ Fusion Core",
  "gui.zaiagadgets.fusion.fed": "ส่งไฟให้ %s เครื่อง",
- "subtitles.zaiagadgets.laser": "โดรนยิงเลเซอร์"
+ "subtitles.zaiagadgets.laser": "โดรนยิงเลเซอร์",
+ "msg.zaiagadgets.bomb_armed": "Fusion Core พร้อมแล้ว ปล่อยเพื่อขว้าง",
+ "tip.zaiagadgets.bomb": "กดคลิกขวาค้าง %s วิ แล้วปล่อยเพื่อขว้างเป็นระเบิด (ระเบิดหลัง %s วิ)",
+ "entity.zaiagadgets.fusion_bomb": "ระเบิด Fusion Core"
 }

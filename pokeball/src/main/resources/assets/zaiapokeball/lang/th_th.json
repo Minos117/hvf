@@ -75,5 +75,6 @@
  "gui.zaiapokeball.ally.gun_st0": "พร้อมยิง",
  "gui.zaiapokeball.ally.gun_st1": "ไม่มีกระสุน",
  "gui.zaiapokeball.ally.gun_st2": "กระสุนไม่ตรงปืน",
- "gui.zaiapokeball.ally.gun_st3": "กล่องกระสุนว่าง"
+ "gui.zaiapokeball.ally.gun_st3": "กล่องกระสุนว่าง",
+ "msg.zaiapokeball.cant_interact": "จับมอนที่เทรดหรือขี่ได้ไม่ได้"
 }
