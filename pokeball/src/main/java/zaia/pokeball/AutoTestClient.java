@@ -45,9 +45,9 @@ public final class AutoTestClient {
                 case 40 -> { mc.options.hideGui = true; server.execute(() -> { sp.getAbilities().flying = true; sp.onUpdateAbilities(); AutoTest.setup(sp); }); }
                 case 60 -> server.execute(() -> AutoTest.spawnWither(sp));
                 case 64 -> server.execute(() -> AutoTest.throwBall(sp, false));
-                case 90 -> server.execute(() -> AutoTest.checkBoss(sp, "after normal Poke Ball"));
-                case 95 -> server.execute(() -> AutoTest.throwBall(sp, true));
-                case 125 -> server.execute(() -> AutoTest.checkBoss(sp, "after Master Ball"));
+                case 180 -> server.execute(() -> AutoTest.checkBoss(sp, "after normal Poke Ball"));
+                case 186 -> server.execute(() -> AutoTest.throwBall(sp, true));
+                case 590 -> server.execute(() -> AutoTest.checkBoss(sp, "after Master Ball"));
                 case 200 -> look(server, sp, AutoTest.origin.getX() + 1.5, AutoTest.origin.getY() + 9, AutoTest.origin.getZ() - 5, AutoTest.origin.getX() + 1.5, AutoTest.origin.getY(), AutoTest.origin.getZ() + 6);
                 case 280 -> shot(mc, "01_overview");
                 case 596 -> { var b = AutoTest.stations[2]; if (b != null) look(server, sp, b.getX() + 1.7, b.getY() + 2.2, b.getZ() + 1.4, b.getX() + 0.4, b.getY() + 1.45, b.getZ() + 0.4); }

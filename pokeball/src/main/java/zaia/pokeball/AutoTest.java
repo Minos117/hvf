@@ -111,13 +111,15 @@ public final class AutoTest {
         e.setPos(c.x, c.y + 3, c.z);
         e.setDeltaMovement(0, -1.2, 0);
         p.serverLevel().addFreshEntity(e);
+        say("threw " + (master ? "Master Ball" : "Poke Ball") + " at server tick " + p.serverLevel().getGameTime());
     }
 
     static void checkBoss(ServerPlayer p, String when) {
         boolean alive = wither != null && wither.isAlive() && !wither.isRemoved();
         int full = 0;
         for (ItemStack s : p.getInventory().items) if (s.is(ZaiaPokeball.MASTER_FULL.get())) full++;
-        say(when + ": wither alive=" + alive + ", master balls with a mob in inventory=" + full);
+        int balls = p.serverLevel().getEntitiesOfClass(PokeballEntity.class, p.getBoundingBox().inflate(200)).size();
+        say(when + ": wither alive=" + alive + ", master balls with a mob in inventory=" + full + ", balls still flying=" + balls + ", server tick=" + p.serverLevel().getGameTime());
     }
 
     static void openGui(ServerPlayer p, int i) {
