@@ -81,6 +81,12 @@ final class Ui {
         for (int r = 0; r < 5; r++) for (int c = 0; c < 5; c++) if (p[r].charAt(c) == '#') g.fill(x + c, y + r, x + c + 1, y + r + 1, col);
     }
 
+    /** 5x7 pixel padlock, drawn next to the star to mark locked items */
+    static void lock(GuiGraphics g, int x, int y, int col) {
+        String[] p = {" ### ", "#   #", "#   #", "#####", "#####", "#####", "#####"};
+        for (int r = 0; r < 7; r++) for (int c = 0; c < 5; c++) if (p[r].charAt(c) == '#') g.fill(x + c, y + r, x + c + 1, y + r + 1, col);
+    }
+
     /** Pip-Boy green button */
     static final class Btn extends net.minecraft.client.gui.components.Button {
         boolean on;

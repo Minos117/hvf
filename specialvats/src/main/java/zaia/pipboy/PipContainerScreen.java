@@ -50,7 +50,10 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
         return l;
     }
 
+    private static final String[] BT = {"[Slots view]", "[Store hand]", "[Store all]", "[Take all]"};
+
     private void transfer(int slot) {
+        if (slot >= chestSlots && Lock.isMenuSlot(menu.slots.get(slot))) { ClientEvents.lockBlocked(); return; }
         if (slot >= chestSlots && Fav.is(menu.slots.get(slot).getItem())) { ClientEvents.favBlocked(); return; }
         Minecraft.getInstance().gameMode.handleInventoryMouseClick(menu.containerId, slot, 0, ClickType.QUICK_MOVE, inv.player);
     }
@@ -59,8 +62,22 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
 
     private void takeAll() { for (int i : slots(0)) transfer(i); }
 
-    /** everything that is not a favourite goes into the container */
-    private void storeAll() { for (int i : slots(1)) if (!Fav.is(menu.slots.get(i).getItem())) transfer(i); }
+    /** everything that is not a favourite or locked goes into the container */
+    private void storeAll() { for (int i : slots(1)) if (!Fav.is(menu.slots.get(i).getItem()) && !Lock.isMenuSlot(menu.slots.get(i))) transfer(i); }
+
+    /** the item in the main hand (selected hotbar slot) goes into the container; in a chest menu the hotbar follows the 27 backpack slots */
+    private void storeHand() {
+        int slot = chestSlots + 27 + inv.selected;
+        if (slot < menu.slots.size() && !menu.slots.get(slot).getItem().isEmpty()) transfer(slot);
+    }
+
+    /** L: lock / unlock the selected item of the YOU list */
+    private void toggleLock() {
+        List<Integer> l = slots(1);
+        if (side != 1 || l.isEmpty()) return;
+        var sl = menu.slots.get(l.get(Math.min(sel[1], l.size() - 1)));
+        if (sl.container instanceof Inventory) Lock.toggle(sl.getContainerSlot(), sl.getItem());
+    }
 
     private void move(int d) {
         List<Integer> l = slots(side);
@@ -89,6 +106,8 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
             case 69 -> setCat(1);
             case 82 -> takeAll();
             case 84 -> storeAll();
+            case 72 -> storeHand();
+            case 76 -> toggleLock();
             default -> { return super.keyPressed(key, scan, mods); }
         }
         return true;
@@ -103,18 +122,19 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
         int ty = py + 6;
         if (my >= ty - 2 && my < ty + 10) {
             int x = px + pw - 8;
-            String[] bt = {"[Slots view]", "[Store all]", "[Take all]"};
-            for (int i = 0; i < bt.length; i++) {
-                int w = font.width(bt[i]);
+            for (int i = BT.length - 1; i >= 0; i--) {
+                int w = font.width(BT[i]);
                 x -= w;
                 if (mx >= x && mx < x + w) {
                     if (i == 0) ClientEvents.original(() -> mc.setScreen(new ContainerScreen(menu, inv, getTitle())));
-                    else if (i == 1) storeAll(); else takeAll();
+                    else if (i == 1) storeHand(); else if (i == 2) storeAll(); else takeAll();
                     return true;
                 }
                 x -= 10;
             }
         }
+        int hy = py + ph - 30;
+        if (mx >= px + 8 && mx < px + 8 + cw && my >= hy && my < hy + 12) { storeHand(); return true; }
         if (my >= py + 20 && my < py + 32) {
             for (int i = 0; i < Cat.values().length; i++) if (mx >= catX[i] && mx < catX[i + 1]) { cat = i; sel[0] = sel[1] = scroll[0] = scroll[1] = 0; return true; }
         }
@@ -151,8 +171,8 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
         int ty = py + 6;
         g.drawString(font, "CONTAINER", px + 8, ty, Ui.G, false);
         int x = px + pw - 8;
-        String[] bt = {"[Slots view]", "[Store all]", "[Take all]"};
-        for (String s : bt) {
+        for (int bi = BT.length - 1; bi >= 0; bi--) {
+            String s = BT[bi];
             x -= font.width(s);
             boolean hot = mx >= x - 2 && mx < x + font.width(s) + 2 && my >= ty - 2 && my < ty + 10;
             if (hot) g.fill(x - 2, ty - 2, x + font.width(s) + 2, ty + 9, Ui.G);
@@ -179,7 +199,10 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
                 ItemStack st = menu.slots.get(l.get(idx)).getItem();
                 String name = st.getHoverName().getString() + (st.getCount() > 1 ? " (" + st.getCount() + ")" : "");
                 Ui.row(g, font, lx + 11, ly + r * Ui.ROW, cw - 11, name, Ui.num(Weights.of(st)), side == s && idx == sel[s], side != s);
-                if (Fav.is(st)) Ui.star(g, lx + cw - 6 - font.width(Ui.num(Weights.of(st))) - 8, ly + r * Ui.ROW + 1, side == s && idx == sel[s] ? 0xFF050D06 : 0xFFFFD84A);
+                int mark = side == s && idx == sel[s] ? 0xFF050D06 : 0xFFFFD84A;
+                int mx0 = lx + cw - 6 - font.width(Ui.num(Weights.of(st))) - 8;
+                if (Fav.is(st)) Ui.star(g, mx0, ly + r * Ui.ROW + 1, mark);
+                if (s == 1 && Lock.isMenuSlot(menu.slots.get(l.get(idx)))) Ui.lock(g, mx0 - (Fav.is(st) ? 8 : 0), ly + r * Ui.ROW + 1, side == s && idx == sel[s] ? 0xFF050D06 : 0xFFFF6A4A);
                 g.pose().pushPose();
                 g.pose().translate(lx + 1, ly + r * Ui.ROW + 0.5f, 0);
                 g.pose().scale(0.62f, 0.62f, 0.62f);
@@ -197,8 +220,12 @@ public class PipContainerScreen extends AbstractContainerScreen<ChestMenu> {
         double cur = Weights.total(inv), max = Ui.maxWeight();
         String c = Ui.weight(cur, max);
         g.drawString(font, c, px + 8 + cw + 12, fy, cur > max ? Ui.RED : Ui.G, false);
-        String hint = "Space move  R take  T store  Q/E type";
+        String hint = "Space move  R take  T store  L lock  Q/E type";
         g.drawString(font, hint, px + pw - font.width(hint) - 8, fy - 14, Ui.DIM, false);
+        ItemStack held = inv.getSelected();
+        boolean hh = mx >= px + 8 && mx < px + 8 + cw && my >= fy - 14 && my < fy - 2;
+        String hs = "HAND: " + (held.isEmpty() ? "empty" : held.getHoverName().getString()) + (held.getCount() > 1 ? " (" + held.getCount() + ")" : "") + "  [H] store";
+        g.drawString(font, font.plainSubstrByWidth(hs, cw), px + 8, fy - 14, held.isEmpty() ? Ui.DIM : hh ? 0xFFFFFFFF : Ui.G, false);
         if (!hover.isEmpty()) g.renderTooltip(font, hover, mx, my);
     }
 }

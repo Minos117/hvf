@@ -100,6 +100,7 @@ public class PipInventoryScreen extends Screen {
 
     private void drop() {
         if (list.isEmpty()) return;
+        if (Lock.is(list.get(sel).inv, list.get(sel).st)) { ClientEvents.lockBlocked(); return; }
         click(menuSlot(list.get(sel).inv), hasShiftDown() ? 1 : 0, ClickType.THROW);
         ticks = 3;
     }
@@ -129,6 +130,7 @@ public class PipInventoryScreen extends Screen {
             case 257, 335, 32 -> equip();
             case 88 -> drop();
             case 70 -> { if (!list.isEmpty()) mc.setScreen(new FavScreen(list.get(sel).st, this)); }
+            case 76 -> { if (!list.isEmpty()) Lock.toggle(list.get(sel).inv, list.get(sel).st); }
             case 258 -> onClose();
             case 67 -> mc.setScreen(new PipStatScreen());
             default -> { return super.keyPressed(key, scan, mods); }
@@ -210,7 +212,9 @@ public class PipInventoryScreen extends Screen {
             Ent e = list.get(idx);
             String name = (equipped(e.inv) ? "[E] " : "") + e.st.getHoverName().getString() + (e.st.getCount() > 1 ? " (" + e.st.getCount() + ")" : "");
             Ui.row(g, font, lx, ly + r * Ui.ROW, lw, name, Ui.num(Weights.of(e.st)), idx == sel, false, e.st);
-            if (Fav.is(e.st)) Ui.star(g, lx + lw - 6 - font.width(Ui.num(Weights.of(e.st))) - 8, ly + r * Ui.ROW + 1, idx == sel ? 0xFF050D06 : 0xFFFFD84A);
+            int sx = lx + lw - 6 - font.width(Ui.num(Weights.of(e.st))) - 8;
+            if (Fav.is(e.st)) Ui.star(g, sx, ly + r * Ui.ROW + 1, idx == sel ? 0xFF050D06 : 0xFFFFD84A);
+            if (Lock.is(e.inv, e.st)) Ui.lock(g, sx - (Fav.is(e.st) ? 8 : 0), ly + r * Ui.ROW + 1, idx == sel ? 0xFF050D06 : 0xFFFF6A4A);
         }
         if (list.isEmpty()) g.drawString(font, "(empty)", lx + 3, ly, Ui.DIM, false);
         if (list.size() > rows) {
@@ -229,7 +233,7 @@ public class PipInventoryScreen extends Screen {
         g.drawString(font, Ui.weight(cur, max), px + 8, fy - 10, cur > max ? Ui.RED : Ui.G, false);
         String hp = "HP " + (int) Math.ceil(player.getHealth()) + " / " + (int) player.getMaxHealth();
         g.drawString(font, hp + "   LV " + player.experienceLevel, px + pw - font.width(hp + "   LV " + player.experienceLevel) - 8, fy - 10, Ui.G, false);
-        String hint = "Enter equip  X drop  F favorite  C next page  Tab close";
+        String hint = "Enter equip  X drop  F favorite  L lock  C next page  Tab close";
         g.drawString(font, hint, px + 8, fy + 1, Ui.DIM, false);
 
         super.render(g, mx, my, pt);

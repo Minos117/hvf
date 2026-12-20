@@ -30,19 +30,19 @@ public final class Holster {
             if (!main.isEmpty()) {
                 int s = free(inv, inv.selected);
                 if (s < 0) full = true;
-                else { inv.items.set(s, main.copy()); p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); nd.putInt("Main", s); }
+                else { inv.items.set(s, main.copy()); p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); nd.putInt("Main", s); nd.put("MainItem", main.save(new CompoundTag())); }
             }
             if (!off.isEmpty()) {
                 int s = free(inv, inv.selected);
                 if (s < 0) full = true;
-                else { inv.items.set(s, off.copy()); p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY); nd.putInt("Off", s); }
+                else { inv.items.set(s, off.copy()); p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY); nd.putInt("Off", s); nd.put("OffItem", off.save(new CompoundTag())); }
             }
             if (!nd.isEmpty()) p.getPersistentData().put(KEY, nd);
             if (full) p.displayClientMessage(Component.translatable("specialvats.holster.full"), true);
             else p.displayClientMessage(Component.translatable("specialvats.holster.away"), true);
         } else if (d.contains("Main") || d.contains("Off")) {
-            if (d.contains("Main")) back(p, inv, d.getInt("Main"), InteractionHand.MAIN_HAND);
-            if (d.contains("Off")) back(p, inv, d.getInt("Off"), InteractionHand.OFF_HAND);
+            if (d.contains("Main")) back(p, inv, d.getInt("Main"), d.getCompound("MainItem"), InteractionHand.MAIN_HAND);
+            if (d.contains("Off")) back(p, inv, d.getInt("Off"), d.getCompound("OffItem"), InteractionHand.OFF_HAND);
             p.getPersistentData().remove(KEY);
         }
         inv.setChanged();
@@ -50,12 +50,20 @@ public final class Holster {
         p.inventoryMenu.broadcastChanges();
     }
 
-    private static void back(ServerPlayer p, Inventory inv, int slot, InteractionHand h) {
-        if (slot < 0 || slot >= inv.items.size()) return;
-        ItemStack s = inv.items.get(slot);
-        if (s.isEmpty() || !p.getItemInHand(h).isEmpty()) return;
-        p.setItemInHand(h, s.copy());
-        inv.items.set(slot, ItemStack.EMPTY);
+    private static boolean match(ItemStack s, ItemStack want) {
+        return !s.isEmpty() && (want.isEmpty() || ItemStack.isSameItemSameTags(s, want));
+    }
+
+    /** takes the remembered item back into the hand; if it was moved to another backpack slot meanwhile it is searched for there */
+    private static void back(ServerPlayer p, Inventory inv, int slot, CompoundTag saved, InteractionHand h) {
+        if (!p.getItemInHand(h).isEmpty()) return;
+        ItemStack want = saved.isEmpty() ? ItemStack.EMPTY : ItemStack.of(saved);
+        int at = -1;
+        if (slot >= 0 && slot < inv.items.size() && match(inv.items.get(slot), want)) at = slot;
+        else if (!want.isEmpty()) for (int i = 0; i < inv.items.size(); i++) if (match(inv.items.get(i), want)) { at = i; break; }
+        if (at < 0) return;
+        p.setItemInHand(h, inv.items.get(at).copy());
+        inv.items.set(at, ItemStack.EMPTY);
     }
 
     private Holster() { }

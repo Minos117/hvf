@@ -130,6 +130,14 @@ public class FavScreen extends Screen {
             g.drawString(font, "Z", x + B - 3 - font.width("Z"), y + 3, hv ? 0xFF050D06 : 0xFFFFD84A, false);
             if (hv) g.drawCenteredString(font, "Left hand: " + (oh.isEmpty() ? "empty" : oh.getHoverName().getString()) + " - swap with main hand", width / 2, height / 2 - B / 2 - 2 * (B + GAP) - B - 14, 0xFFFFD84A);
         }
+        int hov = -1;
+        for (int i = 0; i < 12; i++) { int[] p = pos(i); if (mx >= p[0] && mx < p[0] + B && my >= p[1] && my < p[1] + B) hov = i; }
+        if (hov >= 0 && !Fav.SLOT[hov].isEmpty()) {
+            boolean have = Fav.find(inv, Fav.SLOT[hov]) >= 0;
+            var tip = new java.util.ArrayList<>(Screen.getTooltipFromItem(minecraft, Fav.actual(inv, Fav.SLOT[hov])));
+            if (!have) tip.add(Component.literal("Not in inventory").withStyle(net.minecraft.ChatFormatting.RED));
+            g.renderComponentTooltip(font, tip, mx, my);
+        } else if (assign.isEmpty() && inHand(mx, my) && !inv.offhand.get(0).isEmpty()) g.renderTooltip(font, inv.offhand.get(0), mx, my);
         ItemStack s = Fav.SLOT[sel];
         String head = !assign.isEmpty() ? "Put " + assign.getHoverName().getString() + " here" : s.isEmpty() ? "Empty" : s.getHoverName().getString() + (Fav.find(inv, s) < 0 ? " (not in inventory)" : "");
         g.drawCenteredString(font, head, width / 2, height / 2 + B / 2 + 4 + 2 * (B + GAP) + B + 8, 0xFF3CF06A);

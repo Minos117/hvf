@@ -16,7 +16,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = "pipboy", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ClientEvents {
     // ---- Fallout 4 key layout: read from the raw keyboard each tick, nothing is written to options.txt (remove the mod and the keys are the old ones) ----
-    private static boolean eWas, tabWas, hWas, rWas, jWas, zWas, cWas;
+    private static boolean eWas, tabWas, rWas;
     static void swapOff(net.minecraft.client.Minecraft mc) { if (mc.getConnection() != null) mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundPlayerActionPacket(net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND, net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.DOWN)); }
 
     /** a key pressed inside a Pip-Boy screen must not also trigger the in-game action once the screen has closed */
@@ -25,7 +25,7 @@ public final class ClientEvents {
         if (mc.player != null) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
     }
 
-    static void swallow() { eWas = true; tabWas = true; hWas = true; }
+    static void swallow() { eWas = true; tabWas = true; }
 
     /** Tab closes crafting table, furnace, chests, anvil, the altars and the workbench, not only the Pip-Boy screens */
     @SubscribeEvent
@@ -49,9 +49,9 @@ public final class ClientEvents {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.options == null || !PipConfig.FO4_KEYS.get()) return;
         long w = mc.getWindow().getWindow();
-        boolean e = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 69), tab = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 258), h = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 72);
+        boolean e = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 69), tab = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 258);
         var o = mc.options;
-        if (mc.screen != null) { zWas = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 90); cWas = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 67); jWas = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 74); eWas = e; tabWas = tab; hWas = h; rWas = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 82); return; }
+        if (mc.screen != null) { eWas = e; tabWas = tab; rWas = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 82); return; }
         Peek.tick(mc);
         boolean r = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 82);
         if (Peek.pos != null) {
@@ -59,15 +59,6 @@ public final class ClientEvents {
             if (r && !rWas) Peek.openLooked();
         }
         rWas = r;
-        boolean j = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 74);
-        if (j && !jWas) mc.setScreen(new RecipeScreen()); // J = recipe browser (works in every game mode)
-        jWas = j;
-        boolean z = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 90);
-        if (z && !zWas && mc.player != null) swapOff(mc); // Z = swap main hand <-> left hand (like vanilla F)
-        zWas = z;
-        boolean c = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 67);
-        if (c && !cWas && mc.player != null) zaia.vats.Net.holster(); // C = both hands into the backpack, C again = take them back
-        cWas = c;
         // Tab = Pip-Boy (the old E and the player list are switched off)
         if (o.keyInventory.isDefault()) {
             while (o.keyInventory.consumeClick()) { }
@@ -79,13 +70,33 @@ public final class ClientEvents {
             o.keyShift.setDown(com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 341));
             o.keySprint.setDown(com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 340));
         }
-        // F opens favourites, so swap-hands moves to H
-        if (o.keySwapOffhand.isDefault()) {
-            while (o.keySwapOffhand.consumeClick()) { }
-            if (h && !hWas && !mc.player.isSpectator() && mc.getConnection() != null)
-                mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundPlayerActionPacket(net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND, net.minecraft.core.BlockPos.ZERO, net.minecraft.core.Direction.DOWN));
-        }
-        eWas = e; tabWas = tab; hWas = h;
+        // F opens favourites, so swap-hands moves to H (handled in handKeys)
+        if (o.keySwapOffhand.isDefault()) while (o.keySwapOffhand.consumeClick()) { }
+        eWas = e; tabWas = tab;
+    }
+
+    private static int scrKey;
+    private static long scrKeyAt;
+
+    /** remembers the key a screen just received, so the same press is not also taken as an in-game key once the screen has closed */
+    @SubscribeEvent
+    public static void noteScreenKey(ScreenEvent.KeyPressed.Pre e) { scrKey = e.getKeyCode(); scrKeyAt = System.nanoTime(); }
+
+    /**
+     * Z / H = swap main hand and left hand, C = holster both hands, J = recipe browser.
+     * These come from the key event, not from polling the keyboard once per tick: a quick tap came and went between two ticks and was lost.
+     */
+    @SubscribeEvent
+    public static void handKeys(net.minecraftforge.client.event.InputEvent.Key e) {
+        var mc = Minecraft.getInstance();
+        if (e.getAction() != 1 || mc.player == null || mc.screen != null || mc.options == null || !PipConfig.FO4_KEYS.get()) return;
+        int k = e.getKey();
+        if (k == scrKey && System.nanoTime() - scrKeyAt < 50_000_000L) return;
+        var o = mc.options;
+        if (k == 90) { if (!mc.player.isSpectator()) swapOff(mc); }
+        else if (k == 72) { if (o.keySwapOffhand.isDefault() && !mc.player.isSpectator()) swapOff(mc); }
+        else if (k == 67) zaia.vats.Net.holster();
+        else if (k == 74) { mc.setScreen(new RecipeScreen()); }
     }
 
     @SubscribeEvent
@@ -107,7 +118,28 @@ public final class ClientEvents {
         if (mc.player != null) mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("FAVORITE - cannot be stored in a container"), true);
     }
 
-    /** vanilla chest / shulker screens: a favourite cannot be shift-clicked or dropped into the container side */
+    static void lockBlocked() {
+        var mc = Minecraft.getInstance();
+        if (mc.player != null) mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("LOCKED - press L in the list to unlock"), true);
+    }
+
+    /** other container screens (furnace, crafting, modded): a locked item cannot be shift-clicked out of the inventory, and Q does not drop it */
+    @SubscribeEvent
+    public static void lockClick(ScreenEvent.MouseButtonPressed.Pre e) {
+        if (!(e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) || cs instanceof PipContainerScreen || cs instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen) return;
+        if (cs instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen || cs instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen) return;
+        var slot = cs.getSlotUnderMouse();
+        if (slot != null && Screen.hasShiftDown() && Lock.isMenuSlot(slot)) { e.setCanceled(true); lockBlocked(); }
+    }
+
+    @SubscribeEvent
+    public static void lockKey(ScreenEvent.KeyPressed.Pre e) {
+        if (!(e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) || cs instanceof PipContainerScreen) return;
+        var slot = cs.getSlotUnderMouse();
+        if (slot != null && Lock.isMenuSlot(slot) && Minecraft.getInstance().options.keyDrop.matches(e.getKeyCode(), e.getScanCode())) { e.setCanceled(true); lockBlocked(); }
+    }
+
+    /** vanilla chest / shulker screens: a favourite cannot be shift-clicked or dropped into the container side; a locked slot cannot be touched at all */
     @SubscribeEvent
     public static void favGuard(ScreenEvent.MouseButtonPressed.Pre e) {
         if (!(e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) || cs instanceof PipContainerScreen) return;
@@ -118,6 +150,7 @@ public final class ClientEvents {
         var slot = cs.getSlotUnderMouse();
         if (slot == null) return;
         boolean mine = slot.container == mc.player.getInventory();
+        if (mine && Lock.isMenuSlot(slot)) { e.setCanceled(true); lockBlocked(); return; }
         if (mine && Screen.hasShiftDown() && Fav.is(slot.getItem())) { e.setCanceled(true); favBlocked(); }
         else if (!mine && Fav.is(menu.getCarried())) { e.setCanceled(true); favBlocked(); }
     }
