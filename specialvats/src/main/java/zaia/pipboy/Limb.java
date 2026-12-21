@@ -43,7 +43,7 @@ public final class Limb {
         U_ASPD = UUID.fromString("5a1d0c10-0000-4000-8000-00000000a003"), U_HP = UUID.fromString("5a1d0c10-0000-4000-8000-00000000a004");
     private static final Map<UUID, int[]> APPLIED = new ConcurrentHashMap<>();
 
-    private Limb() { }
+    Limb() { }
 
     // ---------------- storage ----------------
     public static float[] get(Player p) {
