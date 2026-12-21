@@ -1,0 +1,198 @@
+package zaia.gadgets;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * The Fusion Atomic X blast. Nothing happens in one tick: the shock wave walks outwards column by column (nearest first) inside a time
+ * budget per tick, so even a 192 block radius does not freeze the game. Zones: crater to bedrock, flattened ground, stripped leaves,
+ * scattered scorching and cracks. Afterwards a radiation field stays in the area.
+ */
+public final class AtomicBlast {
+    static final int R = 192, CRATER = 48, BLAST = 110, LEAF = 130, RAD_TICKS = 20 * 60 * 20;
+    static final List<AtomicBlast> ACTIVE = new ArrayList<>();
+    static final List<Zone> ZONES = new ArrayList<>();
+    private static int[] ORDER;
+    private static java.lang.reflect.Method RADM;
+
+    final ServerLevel level;
+    final BlockPos c;
+    int[] order = order();
+    int idx, wait, pass;
+    List<Integer> retry = new ArrayList<>();
+    long age;
+
+    static final class Zone {
+        final ServerLevel level; final Vec3 c; int left = RAD_TICKS;
+        Zone(ServerLevel l, Vec3 c) { level = l; this.c = c; }
+    }
+
+    private AtomicBlast(ServerLevel l, BlockPos c) { level = l; this.c = c; }
+
+    private static int[] order() {
+        if (ORDER != null) return ORDER;
+        long[] a = new long[(2 * R + 1) * (2 * R + 1)];
+        int n = 0;
+        for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) {
+            int d2 = dx * dx + dz * dz;
+            if (d2 <= R * R) a[n++] = ((long) d2 << 20) | ((dx + R) * 512 + (dz + R));
+        }
+        Arrays.sort(a, 0, n);
+        int[] o = new int[n];
+        for (int i = 0; i < n; i++) o[i] = (int) (a[i] & 0xFFFFF);
+        return ORDER = o;
+    }
+
+    static void rad(ServerPlayer p, int n) {
+        try {
+            if (RADM == null) RADM = Class.forName("zaia.vats.Rad").getMethod("add", ServerPlayer.class, int.class);
+            RADM.invoke(null, p, n);
+        } catch (Throwable t) {
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 100, 1));
+        }
+    }
+
+    public static void start(ServerLevel sl, Vec3 p) {
+        ACTIVE.add(new AtomicBlast(sl, BlockPos.containing(p)));
+        ZONES.add(new Zone(sl, p));
+        sl.playSound(null, p.x, p.y, p.z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 300f, 0.4f);
+        sl.playSound(null, p.x, p.y, p.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 300f, 0.5f);
+        for (ServerPlayer pl : sl.players()) {
+            double d = Math.sqrt(pl.distanceToSqr(p));
+            if (d < 400) {
+                sl.sendParticles(pl, ParticleTypes.FLASH, true, p.x, p.y + 2, p.z, 8, 1, 1, 1, 0);
+                sl.sendParticles(pl, ParticleTypes.EXPLOSION_EMITTER, true, p.x, p.y + 2, p.z, 6, 6, 3, 6, 0);
+            }
+            if (d < R) rad(pl, (int) (100 + 900 * Math.pow(1 - d / R, 2)));
+        }
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new AABB(p.x - BLAST, p.y - BLAST, p.z - BLAST, p.x + BLAST, p.y + BLAST, p.z + BLAST))) {
+            double d = Math.sqrt(e.distanceToSqr(p));
+            if (d >= BLAST) continue;
+            e.hurt(sl.damageSources().explosion(null), d < 40 ? 1000f : (float) (300 * (1 - d / BLAST) + 2));
+            if (d < 80) e.setSecondsOnFire(10);
+        }
+    }
+
+    // ---------------- per column work ----------------
+    private void column(int packed) {
+        int dx = packed / 512 - R, dz = packed % 512 - R;
+        int x = c.getX() + dx, z = c.getZ() + dz;
+        if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) { retry.add(packed); return; }
+        double d = Math.sqrt(dx * dx + dz * dz);
+        int minY = level.getMinBuildHeight();
+        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+        int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+        if (top <= minY + 5) return;
+        ground = Math.min(ground, top);
+        RandomSource rnd = level.random;
+        if (d <= CRATER) {
+            double f = 1 - (d / CRATER) * (d / CRATER);
+            int low = (int) Math.round(ground - (ground - (minY + 5)) * f);
+            clear(x, z, low, top);
+            if (d <= 14) for (int y = minY + 5; y <= minY + 7; y++) level.setBlock(new BlockPos(x, y, z), Blocks.LAVA.defaultBlockState(), 2 | 16);
+        } else if (d <= BLAST) {
+            int depth = (int) Math.round(14 * (1 - (d - CRATER) / (BLAST - CRATER))) + 1;
+            clear(x, z, ground - depth + 1, top);
+        } else {
+            double p = d <= LEAF ? 1 : 1 - (d - LEAF) / (R - LEAF);
+            if (rnd.nextDouble() < p) {
+                for (int y = top; y > ground; y--) {
+                    BlockPos q = new BlockPos(x, y, z);
+                    BlockState s = level.getBlockState(q);
+                    if (!s.isAir() && (s.is(BlockTags.LEAVES) || s.canBeReplaced() || s.is(BlockTags.FLOWERS))) level.setBlock(q, Blocks.AIR.defaultBlockState(), 2 | 16);
+                }
+            }
+            if (rnd.nextDouble() < p * 0.7) {
+                BlockPos g = new BlockPos(x, ground, z);
+                BlockState s = level.getBlockState(g);
+                if (s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.PODZOL) || s.is(Blocks.MYCELIUM)) level.setBlock(g, Blocks.COARSE_DIRT.defaultBlockState(), 2 | 16);
+            }
+        }
+        if (d > CRATER + 10 && d < 170 && crack(x, z)) {
+            int h = (x * 73856093) ^ (z * 19349663);
+            clear(x, z, ground - 3 - Math.floorMod(h, 8), ground);
+        }
+    }
+
+    private static boolean crack(int x, int z) {
+        return Math.abs(Math.sin(x * 0.11 + Math.sin(z * 0.07) * 2.0) * Math.sin(z * 0.13 + Math.sin(x * 0.05) * 2.0)) < 0.015;
+    }
+
+    private void clear(int x, int z, int low, int top) {
+        int floor = level.getMinBuildHeight() + 4;
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int y = top; y >= low && y > floor; y--) {
+            m.set(x, y, z);
+            BlockState s = level.getBlockState(m);
+            if (!s.isAir() && !s.is(Blocks.BEDROCK)) level.setBlock(m, Blocks.AIR.defaultBlockState(), 2 | 16);
+        }
+    }
+
+    // ---------------- ticking ----------------
+    private boolean step() {
+        age++;
+        long end = System.nanoTime() + 18_000_000L;
+        while (idx < order.length && System.nanoTime() < end) column(order[idx++]);
+        if (age < 600 && age % 4 == 0) {
+            double h = Math.min(120, age * 0.5);
+            for (ServerPlayer pl : level.players()) if (pl.distanceToSqr(c.getX(), c.getY(), c.getZ()) < 300 * 300) {
+                level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, c.getX(), c.getY() + h, c.getZ(), 40, 6 + h / 6, 6, 6 + h / 6, 0.02);
+                level.sendParticles(pl, ParticleTypes.FLAME, true, c.getX(), c.getY() + h * 0.7, c.getZ(), 25, 4 + h / 8, 4, 4 + h / 8, 0.05);
+            }
+        }
+        if (idx < order.length) return false;
+        if (!retry.isEmpty() && pass < 3) {
+            if (++wait >= 100) {
+                order = retry.stream().mapToInt(Integer::intValue).toArray();
+                retry = new ArrayList<>();
+                idx = 0; pass++; wait = 0;
+            }
+            return false;
+        }
+        return true;
+    }
+
+    static void tickAll(MinecraftServer srv) {
+        ACTIVE.removeIf(AtomicBlast::step);
+        if (ZONES.isEmpty() || srv.getTickCount() % 20 != 0) return;
+        ZONES.removeIf(z -> {
+            z.left -= 20;
+            double life = z.left / (double) RAD_TICKS;
+            for (ServerPlayer p : srv.getPlayerList().getPlayers()) {
+                if (p.level() != z.level) continue;
+                double d = Math.sqrt(p.distanceToSqr(z.c));
+                if (d < R) { int n = (int) Math.round(60 * Math.pow(1 - d / R, 2) * (0.3 + 0.7 * life)); if (n > 0) rad(p, n); }
+            }
+            return z.left <= 0;
+        });
+    }
+
+    @Mod.EventBusSubscriber(modid = "zaiagadgets")
+    public static final class Events {
+        @SubscribeEvent
+        public static void tick(TickEvent.ServerTickEvent e) { if (e.phase == TickEvent.Phase.END) tickAll(e.getServer()); }
+        @SubscribeEvent
+        public static void stop(ServerStoppedEvent e) { ACTIVE.clear(); ZONES.clear(); }
+    }
+}

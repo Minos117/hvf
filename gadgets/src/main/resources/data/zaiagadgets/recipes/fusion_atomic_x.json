@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "CCC",
+  "CCC",
+  "CCC"
+ ],
+ "key": {
+  "C": {
+   "item": "zaiagadgets:fusion_core"
+  }
+ },
+ "result": {
+  "item": "zaiagadgets:fusion_atomic_x"
+ }
+}

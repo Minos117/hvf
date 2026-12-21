@@ -40,5 +40,6 @@
  "subtitles.zaiagadgets.laser": "โดรนยิงเลเซอร์",
  "msg.zaiagadgets.bomb_armed": "Fusion Core พร้อมแล้ว ปล่อยเพื่อขว้าง",
  "tip.zaiagadgets.bomb": "กดคลิกขวาค้าง %s วิ แล้วปล่อยเพื่อขว้างเป็นระเบิด (ระเบิดหลัง %s วิ)",
- "entity.zaiagadgets.fusion_bomb": "ระเบิด Fusion Core"
+ "entity.zaiagadgets.fusion_bomb": "ระเบิด Fusion Core",
+ "block.zaiagadgets.fusion_atomic_x": "ฟิวชันอะตอมมิก X"
 }

@@ -41,5 +41,6 @@
  "subtitles.zaiagadgets.laser": "Drone laser fires",
  "msg.zaiagadgets.bomb_armed": "Fusion Core armed: let go to throw",
  "tip.zaiagadgets.bomb": "Hold right click %s s, let go to throw as a bomb (blows up after %s s)",
- "entity.zaiagadgets.fusion_bomb": "Fusion Core Bomb"
+ "entity.zaiagadgets.fusion_bomb": "Fusion Core Bomb",
+ "block.zaiagadgets.fusion_atomic_x": "Fusion Atomic X"
 }
