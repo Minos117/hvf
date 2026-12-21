@@ -16,7 +16,8 @@ import java.util.List;
 
 /** Vault as two Pip-Boy lists: what is stored (count, or a durability bar for tools/weapons) and what you carry. */
 public class PipVaultScreen extends AbstractContainerScreen<VaultMenu> {
-    @Override public boolean isPauseScreen() { return PipConfig.PAUSE.get() && ClientEvents.solo(); }
+    /** never pause: the vault list is synced by server ticks, a paused server would only update after reopening */
+    @Override public boolean isPauseScreen() { return false; }
 
     private final Inventory inv;
     private int side, px, py, pw, ph, rows, cw, cat;
