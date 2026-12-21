@@ -59,6 +59,12 @@ public class BenchScreen extends Screen {
     }
     private static final List<String> TAB_FIRST = List.of("minecraft:combat", "minecraft:tools_and_utilities", "minecraft:ingredients", "minecraft:building_blocks", "minecraft:colored_blocks", "minecraft:natural_blocks", "minecraft:functional_blocks", "minecraft:redstone_blocks");
     private static final java.util.Set<String> TAB_SKIP = java.util.Set.of("minecraft:food_and_drinks", "minecraft:spawn_eggs", "minecraft:op_blocks");
+    /** grouped by mod inside a tab: vanilla first, then mods A-Z */
+    private static String modKey(Entry e) {
+        var k = ForgeRegistries.ITEMS.getKey(e.item());
+        String ns = k == null ? "~" : k.getNamespace();
+        return (ns.equals("minecraft") ? "0" : "1") + ns;
+    }
     private static String okey(ItemStack s) { return ForgeRegistries.ITEMS.getKey(s.getItem()) + "|" + sub(s); }
     private static void buildTabs() {
         ORDER.clear(); TABS.clear();
@@ -181,7 +187,7 @@ public class BenchScreen extends Screen {
         }
         if (catSel >= catList.size()) catSel = 0;
         // creative order: tab by tab, inside a tab as the creative menu shows it; items in no tab last by name
-        all.sort(Comparator.comparingInt(Entry::tab).thenComparingInt(Entry::ord).thenComparing(e -> e.name().toLowerCase()));
+        all.sort(Comparator.comparingInt(Entry::tab).thenComparing(BenchScreen::modKey).thenComparingInt(Entry::ord).thenComparing(e -> e.name().toLowerCase()));
         if (sel != null) { ResourceLocation k = sel.id(); sel = all.stream().filter(e -> e.id().equals(k)).findFirst().orElse(null); }
         refilter();
     }
