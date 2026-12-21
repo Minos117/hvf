@@ -14,6 +14,8 @@ public final class Vault implements IItemHandler {
     final ItemStack[] keys = new ItemStack[SLOTS];
     final int[] cnt = new int[SLOTS];
     Runnable changed = () -> { };
+    /** bumped on every change: menus compare it to know when to resync */
+    public int rev;
 
     Vault() { java.util.Arrays.fill(keys, ItemStack.EMPTY); }
 
@@ -39,6 +41,7 @@ public final class Vault implements IItemHandler {
         if (!sim) {
             if (cnt[i] <= 0) { keys[i] = st.copy(); keys[i].setCount(1); }
             cnt[i] += n;
+            rev++;
             changed.run();
         }
         ItemStack r = st.copy(); r.setCount(st.getCount() - n);
@@ -50,7 +53,7 @@ public final class Vault implements IItemHandler {
         if (amount <= 0 || cnt[i] <= 0) return ItemStack.EMPTY;
         int n = Math.min(amount, cnt[i]);
         ItemStack r = make(i, n);
-        if (!sim) { cnt[i] -= n; if (cnt[i] <= 0) { cnt[i] = 0; keys[i] = ItemStack.EMPTY; } changed.run(); }
+        if (!sim) { cnt[i] -= n; if (cnt[i] <= 0) { cnt[i] = 0; keys[i] = ItemStack.EMPTY; } rev++; changed.run(); }
         return r;
     }
 

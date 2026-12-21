@@ -23,6 +23,15 @@ public class PipVaultScreen extends AbstractContainerScreen<VaultMenu> {
     private int side, px, py, pw, ph, rows, cw, cat;
     private final int[] sel = new int[2], scroll = new int[2];
     private final int[] catX = new int[Cat.values().length + 1];
+    private boolean stash() { return getTitle().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("gui.zaiabench.stash"); }
+
+    private double stashWeight() {
+        if (!stash()) return zaia.pipboy.Net.stashWeight;
+        double t = 0;
+        for (int i = 0; i < Vault.SLOTS; i++) if (menu.counts[i] > 0 && menu.keys[i] != null) t += Weights.unit(menu.keys[i]) * menu.counts[i];
+        return t;
+    }
+
     private static final String HINT = "Space move  R take all  T store all  Q/E type";
 
     public PipVaultScreen(VaultMenu m, Inventory inv, Component title) { super(m, inv, title); this.inv = inv; }
@@ -155,7 +164,7 @@ public class PipVaultScreen extends AbstractContainerScreen<VaultMenu> {
         renderBackground(g);
         Ui.panel(g, px, py, pw, ph);
         int ty = py + 6;
-        g.drawString(font, "VAULT", px + 8, ty, Ui.G, false);
+        g.drawString(font, stash() ? "PIP-BOY STASH" : "VAULT", px + 8, ty, Ui.G, false);
         int bx = px + pw - 8 - font.width(BTN);
         boolean hot = mx >= bx - 2 && mx < bx + font.width(BTN) + 2 && my >= ty - 2 && my < ty + 10;
         if (hot) g.fill(bx - 2, ty - 2, bx + font.width(BTN) + 2, ty + 9, Ui.G);
@@ -206,8 +215,8 @@ public class PipVaultScreen extends AbstractContainerScreen<VaultMenu> {
         }
         int fy = py + ph - 16;
         Ui.line(g, px + 4, fy - 3, px + pw - 4);
-        g.drawString(font, "VAULT " + used + " / " + Vault.SLOTS + " TYPES   ITEMS " + String.format("%,d", total), px + 8, fy, used >= Vault.SLOTS ? Ui.RED : Ui.G, false);
-        double cur = Weights.total(inv), max = Ui.maxWeight();
+        g.drawString(font, (stash() ? "STASH " : "VAULT ") + used + " / " + Vault.SLOTS + " TYPES   ITEMS " + String.format("%,d", total), px + 8, fy, used >= Vault.SLOTS ? Ui.RED : Ui.G, false);
+        double cur = Weights.total(inv) + stashWeight(), max = Ui.maxWeight();
         String c = Ui.weight(cur, max);
         g.drawString(font, c, px + 8 + cw + 12, fy, cur > max ? Ui.RED : Ui.G, false);
         g.drawString(font, HINT, px + pw - font.width(HINT) - 8, fy - 14, Ui.DIM, false);

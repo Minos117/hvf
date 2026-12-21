@@ -80,6 +80,9 @@ public final class Weights {
         return t;
     }
 
+    /** client: inventory plus what the server says is in the Pip-Boy stash */
+    public static double carried(Inventory inv) { return total(inv) + Net.stashWeight; }
+
     public static int strength(Player p) {
         try {
             Class<?> c = Class.forName("zaia.vats.SpecialData");

@@ -210,7 +210,7 @@ public final class ClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.player.isCreative() || mc.player.isSpectator()) return;
         GuiGraphics g = e.getGuiGraphics();
-        double cur = Weights.total(mc.player.getInventory()), max = Ui.maxWeight();
+        double cur = Weights.carried(mc.player.getInventory()), max = Ui.maxWeight();
         String t = "WG " + Math.round(cur) + "/" + Math.round(max);
         g.drawString(mc.font, t, 12, g.guiHeight() - 56, cur > max ? Ui.RED : Ui.G, true);
     }

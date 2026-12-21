@@ -96,7 +96,7 @@ public class PipStatScreen extends Screen {
             r.add(new String[]{"Health", (int) Math.ceil(player.getHealth()) + " / " + (int) player.getMaxHealth()});
             r.add(new String[]{"Food", player.getFoodData().getFoodLevel() + " / 20"});
             r.add(new String[]{"Armor", String.valueOf(player.getArmorValue())});
-            r.add(new String[]{"Carry weight", Ui.weight(Weights.total(player.getInventory()), Ui.maxWeight()).substring(7)});
+            r.add(new String[]{"Carry weight", Ui.weight(Weights.carried(player.getInventory()), Ui.maxWeight()).substring(7)});
             if (d != null) r.add(new String[]{"Radiation", num(d, "rad") + " / 1000"});
             if (d != null) {
                 r.add(new String[]{"Level", String.valueOf(num(d, "level"))});
@@ -157,7 +157,7 @@ public class PipStatScreen extends Screen {
         }
         int fy = py + ph - 16;
         Ui.line(g, px + 4, fy - 3, px + pw - 4);
-        double cur = Weights.total(player.getInventory()), max = Ui.maxWeight();
+        double cur = Weights.carried(player.getInventory()), max = Ui.maxWeight();
         g.drawString(font, Ui.weight(cur, max), px + 8, fy, cur > max ? Ui.RED : Ui.G, false);
         String hint = "A/D page  W/S select  C next  Tab close";
         g.drawString(font, hint, px + pw - font.width(hint) - 8, fy, Ui.DIM, false);

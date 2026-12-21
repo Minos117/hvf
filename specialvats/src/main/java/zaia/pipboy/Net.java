@@ -16,7 +16,7 @@ public final class Net {
     private static final String V = "1";
     public static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(new ResourceLocation("pipboy", "main"), () -> V, V::equals, V::equals);
     /** client side copy of the last weight sent by the server (touched only on the client thread) */
-    public static volatile float curWeight, maxWeight;
+    public static volatile float curWeight, maxWeight, stashWeight;
 
     public static void init() {
         CH.registerMessage(0, Weight.class, Weight::enc, Weight::dec, Weight::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
@@ -49,15 +49,16 @@ public final class Net {
     public record Result(int kind, String id, int code, int x, int z, String dim) {}
     public record Structs(java.util.List<String> ids) {}
 
-    public static void send(ServerPlayer p, float cur, float max) {
-        CH.send(PacketDistributor.PLAYER.with(() -> p), new Weight(cur, max));
+    public static void send(ServerPlayer p, float cur, float max, float stash) {
+        CH.send(PacketDistributor.PLAYER.with(() -> p), new Weight(cur, max, stash));
     }
 
-    public record Weight(float cur, float max) {
-        void enc(FriendlyByteBuf b) { b.writeFloat(cur); b.writeFloat(max); }
-        static Weight dec(FriendlyByteBuf b) { return new Weight(b.readFloat(), b.readFloat()); }
+    /** cur = everything carried (inventory + stash); stash = the stash part of it */
+    public record Weight(float cur, float max, float stash) {
+        void enc(FriendlyByteBuf b) { b.writeFloat(cur); b.writeFloat(max); b.writeFloat(stash); }
+        static Weight dec(FriendlyByteBuf b) { return new Weight(b.readFloat(), b.readFloat(), b.readFloat()); }
         void handle(Supplier<NetworkEvent.Context> c) {
-            c.get().enqueueWork(() -> { curWeight = cur; maxWeight = max; });
+            c.get().enqueueWork(() -> { curWeight = cur; maxWeight = max; stashWeight = stash; });
             c.get().setPacketHandled(true);
         }
     }

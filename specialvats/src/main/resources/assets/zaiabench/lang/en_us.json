@@ -35,5 +35,6 @@
  "block.zaiabench.block_bench": "Block Workbench",
  "gui.zaiabench.title.1": "Armor Workbench",
  "gui.zaiabench.title.2": "Tool Workbench",
- "gui.zaiabench.title.3": "Block Workbench"
+ "gui.zaiabench.title.3": "Block Workbench",
+ "gui.zaiabench.stash": "Pip-Boy Stash"
 }

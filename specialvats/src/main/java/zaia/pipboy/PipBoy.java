@@ -110,11 +110,12 @@ public class PipBoy {
     @SubscribeEvent
     public void tick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 20 != 0) return;
-        float cur = (float) Weights.total(p.getInventory()), max = (float) Weights.capacity(p);
+        float stash = (float) zaia.bench.PlayerStash.weight(p, Weights::unit);
+        float cur = (float) Weights.total(p.getInventory()) + stash, max = (float) Weights.capacity(p);
         float[] last = SENT.get(p.getUUID());
-        if (last == null || last[0] != cur || last[1] != max) {
-            SENT.put(p.getUUID(), new float[]{cur, max});
-            Net.send(p, cur, max);
+        if (last == null || last[0] != cur || last[1] != max || last[2] != stash) {
+            SENT.put(p.getUUID(), new float[]{cur, max, stash});
+            Net.send(p, cur, max, stash);
         }
         if (cur > max && !p.isCreative() && !p.isSpectator()) {
             int amp = cur > max * 1.3f ? 2 : cur > max * 1.1f ? 1 : 0;
@@ -123,5 +124,5 @@ public class PipBoy {
     }
 
     @SubscribeEvent
-    public void out(PlayerEvent.PlayerLoggedOutEvent e) { SENT.remove(e.getEntity().getUUID()); }
+    public void out(PlayerEvent.PlayerLoggedOutEvent e) { SENT.remove(e.getEntity().getUUID()); zaia.bench.PlayerStash.forget(e.getEntity().getUUID()); }
 }

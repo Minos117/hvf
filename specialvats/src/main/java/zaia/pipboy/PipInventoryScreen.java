@@ -145,6 +145,7 @@ public class PipInventoryScreen extends Screen {
             case 70 -> { if (!list.isEmpty()) mc.setScreen(new FavScreen(list.get(sel).st, this)); }
             case 76 -> { if (!list.isEmpty()) Lock.toggle(list.get(sel).inv, list.get(sel).st); }
             case 258 -> onClose();
+            case 86 -> zaia.bench.Net.CH.sendToServer(new zaia.bench.Net.StashOpen());
             case 67 -> mc.setScreen(new PipStatScreen());
             default -> { return super.keyPressed(key, scan, mods); }
         }
@@ -242,11 +243,11 @@ public class PipInventoryScreen extends Screen {
 
         int fy = py + ph - 15;
         Ui.line(g, px + 4, fy - 14, px + pw - 4);
-        double cur = Weights.total(player.getInventory()), max = Ui.maxWeight();
+        double cur = Weights.carried(player.getInventory()), max = Ui.maxWeight();
         g.drawString(font, Ui.weight(cur, max), px + 8, fy - 10, cur > max ? Ui.RED : Ui.G, false);
         String hp = "HP " + (int) Math.ceil(player.getHealth()) + " / " + (int) player.getMaxHealth();
         g.drawString(font, hp + "   LV " + player.experienceLevel, px + pw - font.width(hp + "   LV " + player.experienceLevel) - 8, fy - 10, Ui.G, false);
-        String hint = "Enter equip  X drop  F favorite  L lock  C next page  Tab close";
+        String hint = "Enter equip  X drop  F favorite  L lock  V stash  C next page  Tab close";
         g.drawString(font, hint, px + 8, fy + 1, Ui.DIM, false);
 
         super.render(g, mx, my, pt);

@@ -12,6 +12,8 @@ import net.minecraft.core.BlockPos;
 /** Only the player's inventory are real slots; the 54 vault cells are synced by our own packets (counts go far past 127). */
 public class VaultMenu extends AbstractContainerMenu {
     final VaultBE be;
+    /** the vault being shown: the block's, or the player's stash; null on the client */
+    final Vault vault;
     private int lastVer = -1;
     private ServerPlayer lastPlayer;
     /** client copy of the vault */
@@ -22,9 +24,15 @@ public class VaultMenu extends AbstractContainerMenu {
         this(id, inv, inv.player.level().getBlockEntity(pos) instanceof VaultBE v ? v : null);
     }
 
-    public VaultMenu(int id, Inventory inv, VaultBE be) {
+    /** server: the player's own Pip-Boy stash */
+    public VaultMenu(int id, Inventory inv, Vault stash) { this(id, inv, null, stash); }
+
+    public VaultMenu(int id, Inventory inv, VaultBE be) { this(id, inv, be, be == null ? null : be.vault); }
+
+    private VaultMenu(int id, Inventory inv, VaultBE be, Vault vault) {
         super(Bench.VAULT_MENU.get(), id);
         this.be = be;
+        this.vault = vault;
         if (inv.player instanceof ServerPlayer sp) lastPlayer = sp;
         java.util.Arrays.fill(keys, ItemStack.EMPTY);
         for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, 9 + r * 9 + c, 8 + c * 18, 140 + r * 18));
@@ -40,32 +48,34 @@ public class VaultMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player p) {
-        return be != null && !be.isRemoved() && p.distanceToSqr(be.getBlockPos().getX() + 1.0, be.getBlockPos().getY() + 0.5, be.getBlockPos().getZ() + 1.0) <= 100;
+        if (be == null) return true;     // the stash follows the player
+        return !be.isRemoved() && p.distanceToSqr(be.getBlockPos().getX() + 1.0, be.getBlockPos().getY() + 0.5, be.getBlockPos().getZ() + 1.0) <= 100;
     }
 
     @Override
     public void broadcastChanges() {
         super.broadcastChanges();
-        if (be != null && lastPlayer != null && be.ver != lastVer) {
-            lastVer = be.ver;
-            Net.toClient(lastPlayer, Net.sync(be.vault));
+        int ver = be != null ? be.ver : vault != null ? vault.rev : 0;
+        if (vault != null && lastPlayer != null && ver != lastVer) {
+            lastVer = ver;
+            Net.toClient(lastPlayer, Net.sync(vault));
         }
     }
 
     @Override
     public ItemStack quickMoveStack(Player p, int idx) {
-        if (p.level().isClientSide || be == null) return ItemStack.EMPTY;
+        if (p.level().isClientSide || vault == null) return ItemStack.EMPTY;
         Slot s = slots.get(idx);
         if (s == null || !s.hasItem()) return ItemStack.EMPTY;
-        ItemStack rem = be.vault.insertAny(s.getItem().copy());
+        ItemStack rem = vault.insertAny(s.getItem().copy());
         s.set(rem);
         return ItemStack.EMPTY;
     }
 
     /** server: a click on vault cell i */
     void vclick(ServerPlayer p, int i, int button, boolean shift) {
-        if (be == null || i < 0 || i >= Vault.SLOTS || !stillValid(p)) return;
-        Vault v = be.vault;
+        if (vault == null || i < 0 || i >= Vault.SLOTS || !stillValid(p)) return;
+        Vault v = vault;
         ItemStack carried = getCarried();
         if (shift) {
             if (v.cnt[i] <= 0) return;

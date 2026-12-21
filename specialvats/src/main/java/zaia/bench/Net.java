@@ -54,6 +54,9 @@ public final class Net {
         CH.registerMessage(4, PipOpen.class, (m, b) -> { }, b -> new PipOpen(),
             (m, c) -> { c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null) Service.open(p, p.blockPosition()); }); c.get().setPacketHandled(true); },
             Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(20, StashOpen.class, (m, b) -> { }, b -> new StashOpen(),
+            (m, c) -> { c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null) net.minecraftforge.network.NetworkHooks.openScreen(p, new net.minecraft.world.SimpleMenuProvider((id, inv, pp) -> new VaultMenu(id, inv, PlayerStash.of(p)), net.minecraft.network.chat.Component.translatable("gui.zaiabench.stash")), b -> b.writeBlockPos(new net.minecraft.core.BlockPos(0, -99999, 0))); }); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CH.registerMessage(5, VClick.class, (m, b) -> { b.writeVarInt(m.slot()); b.writeVarInt(m.button()); b.writeBoolean(m.shift()); },
             b -> new VClick(b.readVarInt(), b.readVarInt(), b.readBoolean()),
             (m, c) -> { c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null && p.containerMenu instanceof VaultMenu vm) vm.vclick(p, m.slot(), m.button(), m.shift()); }); c.get().setPacketHandled(true); },
@@ -84,6 +87,8 @@ public final class Net {
     public record PipOpen() { }
     /** client -> server: switch between the cooking station's two pages (cook = auto-cook menu, else the craft page) */
     public record Tab(BlockPos origin, boolean cook) { }
+    /** client -> server: open my Pip-Boy stash */
+    public record StashOpen() { }
     public record VClick(int slot, int button, boolean shift) { }
     public record VSync(ItemStack[] keys, int[] counts) { }
 
