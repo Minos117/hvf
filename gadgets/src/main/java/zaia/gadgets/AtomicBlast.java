@@ -32,7 +32,7 @@ import java.util.List;
 public final class AtomicBlast {
     /** the CI self test runs the same code on a 4x smaller map */
     static final int K = System.getenv("ZAIA_AUTOTEST") != null ? 4 : 1;
-    static final int R = 192 / K, CRATER = 80 / K, BLAST = 125 / K, LEAF = 130 / K, RAD_TICKS = 20 * 60 * 20, DEPTH = 50 / K;
+    static final int R = 192 / K, CRATER = 80 / K, BLAST = 125 / K, LEAF = 130 / K, RAD_TICKS = 20 * 60 * 20, DEPTH = 50 / K, THERMAL = 170 / K;
     static final List<AtomicBlast> ACTIVE = new ArrayList<>();
     static final List<Zone> ZONES = new ArrayList<>();
     private static int[] ORDER;
@@ -88,6 +88,13 @@ public final class AtomicBlast {
             }
             if (d < R) rad(pl, (int) (100 + 900 * Math.pow(1 - d / R, 2)));
         }
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new AABB(p.x - THERMAL, p.y - THERMAL, p.z - THERMAL, p.x + THERMAL, p.y + THERMAL, p.z + THERMAL))) {
+            double d = Math.sqrt(e.distanceToSqr(p));
+            if (d >= THERMAL) continue;
+            double f = 1 - d / THERMAL;
+            e.setSecondsOnFire((int) (6 + 40 * f));
+            e.hurt(sl.damageSources().onFire(), (float) (4 + 120 * f * f));
+        }
         for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new AABB(p.x - BLAST, p.y - BLAST, p.z - BLAST, p.x + BLAST, p.y + BLAST, p.z + BLAST))) {
             double d = Math.sqrt(e.distanceToSqr(p));
             if (d >= BLAST) continue;
@@ -112,11 +119,28 @@ public final class AtomicBlast {
             double f = 1 - (d / CRATER) * (d / CRATER);
             int low = Math.max(minY + 6, (int) Math.round(ground - DEPTH * f));
             clear(x, z, low, top);
-            if (d <= 12.0 / K) level.setBlock(new BlockPos(x, low, z), Blocks.LAVA.defaultBlockState(), 2 | 16);
+            int hh = Math.floorMod((x * 73856093) ^ (z * 19349663), 100);
+            BlockState fused = d <= 12.0 / K ? Blocks.LAVA.defaultBlockState()
+                    : hh < 35 ? Blocks.OBSIDIAN.defaultBlockState() : hh < 60 ? Blocks.BLACKSTONE.defaultBlockState()
+                    : hh < 80 ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.GREEN_STAINED_GLASS.defaultBlockState();
+            level.setBlock(new BlockPos(x, low, z), fused, 2 | 16);
         } else if (d <= BLAST) {
+            if (d <= CRATER + 22.0 / K) {
+                int rim = (int) Math.round(7.0 / K * (1 - (d - CRATER) / (22.0 / K))) ;
+                for (int y = 1; y <= rim; y++) level.setBlock(new BlockPos(x, ground + y, z), (y > rim - 1 || rnd.nextInt(4) == 0) ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRAVEL.defaultBlockState(), 2 | 16);
+            }
             int depth = (int) Math.round(14 * (1 - (d - CRATER) / (BLAST - CRATER))) + 1;
             clear(x, z, ground - depth + 1, top);
+            if (d > CRATER + 22.0 / K && rnd.nextInt(25) == 0) { BlockPos fp = new BlockPos(x, ground - depth + 2, z); if (level.getBlockState(fp).isAir()) level.setBlock(fp, Blocks.FIRE.defaultBlockState(), 2 | 16); }
         } else {
+            if (d <= THERMAL) {
+                double th = 1 - d / THERMAL;
+                for (int y = top; y > ground; y--) {
+                    BlockPos q = new BlockPos(x, y, z);
+                    if (level.getBlockState(q).is(BlockTags.LOGS) && level.getBlockState(q.above()).isAir() && rnd.nextDouble() < 0.5 + th) level.setBlock(q.above(), Blocks.FIRE.defaultBlockState(), 2 | 16);
+                }
+                if (rnd.nextDouble() < 0.06 * (0.3 + th)) { BlockPos fp = new BlockPos(x, ground + 1, z); if (level.getBlockState(fp).isAir()) level.setBlock(fp, Blocks.FIRE.defaultBlockState(), 2 | 16); }
+            }
             double p = d <= LEAF ? 1 : 1 - (d - LEAF) / (R - LEAF);
             if (rnd.nextDouble() < p) {
                 for (int y = top; y > ground; y--) {
@@ -168,11 +192,21 @@ public final class AtomicBlast {
         age++;
         long end = System.nanoTime() + 18_000_000L;
         while (idx < order.length && System.nanoTime() < end) column(order[idx++]);
-        if (age < 600 && age % 4 == 0) {
-            double h = Math.min(120, age * 0.5);
-            for (ServerPlayer pl : level.players()) if (pl.distanceToSqr(c.getX(), c.getY(), c.getZ()) < 300 * 300) {
-                level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, c.getX(), c.getY() + h, c.getZ(), 40, 6 + h / 6, 6, 6 + h / 6, 0.02);
-                level.sendParticles(pl, ParticleTypes.FLAME, true, c.getX(), c.getY() + h * 0.7, c.getZ(), 25, 4 + h / 8, 4, 4 + h / 8, 0.05);
+        if (age < 900 && age % 3 == 0) {
+            double h = Math.min(130, age * 0.4);
+            double capR = Math.min(40, 6 + age * 0.06);
+            for (ServerPlayer pl : level.players()) if (pl.distanceToSqr(c.getX(), c.getY(), c.getZ()) < 400 * 400) {
+                // fire ball / stem
+                level.sendParticles(pl, ParticleTypes.FLAME, true, c.getX(), c.getY() + h * 0.4, c.getZ(), 30, 3 + capR / 10, h * 0.4, 3 + capR / 10, 0.04);
+                level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, c.getX(), c.getY() + h * 0.5, c.getZ(), 35, 3.5, h * 0.5, 3.5, 0.02);
+                // cap: smoke ring curling over the top
+                for (int k = 0; k < 10; k++) {
+                    double a = k * Math.PI / 5 + age * 0.02;
+                    level.sendParticles(pl, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, c.getX() + Math.cos(a) * capR, c.getY() + h, c.getZ() + Math.sin(a) * capR, 1, 2.5, 3, 2.5, 0.01);
+                    level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, c.getX() + Math.cos(a) * capR * 0.6, c.getY() + h + capR * 0.3, c.getZ() + Math.sin(a) * capR * 0.6, 2, 3, 2, 3, 0.01);
+                }
+                // dust skirt on the ground
+                if (age < 300) level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, c.getX(), c.getY() + 2, c.getZ(), 30, Math.min(R, age * 0.4), 1.5, Math.min(R, age * 0.4), 0.02);
             }
         }
         if (idx < order.length) return false;
