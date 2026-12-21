@@ -126,7 +126,7 @@ public final class ClientEvents {
     /** other container screens (furnace, crafting, modded): a locked item cannot be shift-clicked out of the inventory, and Q does not drop it */
     @SubscribeEvent
     public static void lockClick(ScreenEvent.MouseButtonPressed.Pre e) {
-        if (!(e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) || cs instanceof PipContainerScreen || cs instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen) return;
+        if (!(e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) || cs instanceof PipContainerScreen || cs instanceof PipVaultScreen || cs instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen) return;
         if (cs instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen || cs instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen) return;
         var slot = cs.getSlotUnderMouse();
         if (slot != null && Screen.hasShiftDown() && Lock.isMenuSlot(slot)) { e.setCanceled(true); lockBlocked(); }
@@ -134,7 +134,7 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void lockKey(ScreenEvent.KeyPressed.Pre e) {
-        if (!(e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) || cs instanceof PipContainerScreen) return;
+        if (!(e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) || cs instanceof PipContainerScreen || cs instanceof PipVaultScreen) return;
         var slot = cs.getSlotUnderMouse();
         var mc = Minecraft.getInstance();
         if (slot == null || mc.player == null) return;
@@ -147,7 +147,7 @@ public final class ClientEvents {
     /** vanilla chest / shulker screens: a favourite cannot be shift-clicked or dropped into the container side; a locked slot cannot be touched at all */
     @SubscribeEvent
     public static void favGuard(ScreenEvent.MouseButtonPressed.Pre e) {
-        if (!(e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) || cs instanceof PipContainerScreen) return;
+        if (!(e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) || cs instanceof PipContainerScreen || cs instanceof PipVaultScreen) return;
         var menu = cs.getMenu();
         if (!(menu instanceof net.minecraft.world.inventory.ChestMenu) && !(menu instanceof net.minecraft.world.inventory.ShulkerBoxMenu)) return;
         Minecraft mc = Minecraft.getInstance();
@@ -172,6 +172,9 @@ public final class ClientEvents {
         else if (s.getClass() == ContainerScreen.class && PipConfig.LIST_CONTAINERS.get()) {
             ContainerScreen c = (ContainerScreen) s;
             e.setNewScreen(new PipContainerScreen(c.getMenu(), mc.player.getInventory(), c.getTitle()));
+        } else if (s.getClass() == zaia.bench.VaultScreen.class && PipConfig.LIST_CONTAINERS.get()) {
+            var v = (zaia.bench.VaultScreen) s;
+            e.setNewScreen(new PipVaultScreen(v.getMenu(), mc.player.getInventory(), v.getTitle()));
         }
     }
 

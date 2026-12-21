@@ -35,7 +35,7 @@ public final class Wrist {
     }
 
     static boolean isPip(Screen s) {
-        return s instanceof PipInventoryScreen || s instanceof PipStatScreen || s instanceof PipMapScreen || s instanceof PipContainerScreen || s instanceof FindScreen;
+        return s instanceof PipInventoryScreen || s instanceof PipStatScreen || s instanceof PipMapScreen || s instanceof PipContainerScreen || s instanceof PipVaultScreen || s instanceof FindScreen;
     }
 
     private static void step() {
