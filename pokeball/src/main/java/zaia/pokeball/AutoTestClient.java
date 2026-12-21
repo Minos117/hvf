@@ -99,12 +99,12 @@ public final class AutoTestClient {
                         mc.setScreen((net.minecraft.client.gui.screens.Screen) rs.getMethod("search", String.class).invoke(null, "glock"));
                     } catch (Throwable ex) { AutoTest.say("FAIL VATS recipe screen: " + ex); } }
                 case 1360 -> shot(mc, "18_vats_recipes_glock");
-                case 1365 -> { mc.options.hideGui = true; var o = AutoTest.origin; look(server, sp, o.getX() + 10, o.getY() + 6, o.getZ() + 80, o.getX(), o.getY() + 2, o.getZ() + 90); }
+                case 1365 -> { mc.setScreen(null); mc.options.hideGui = true; var o = AutoTest.origin; look(server, sp, o.getX() + 10, o.getY() + 6, o.getZ() + 80, o.getX(), o.getY() + 2, o.getZ() + 90); }
                 case 1420 -> server.execute(() -> AutoTest.atomicTerrain(sp));
                 case 1500 -> server.execute(() -> AutoTest.atomicPlace(sp));
                 case 1520 -> { var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() + 9, b.getY() + 4, b.getZ() - 9, b.getX() + 1, b.getY() + 2, b.getZ() + 1); }
                 case 1560 -> shot(mc, "19_atomic_model");
-                case 1565 -> { var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() + 6, b.getY() + 6, b.getZ() + 6, b.getX() + 1, b.getY() + 1.5, b.getZ() + 1); }
+                case 1565 -> { var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() + 5, b.getY() + 3, b.getZ() + 5, b.getX() + 1, b.getY() + 1.5, b.getZ() + 1); }
                 case 1590 -> shot(mc, "19b_atomic_model_other_side");
                 case 1600 -> { mc.options.hideGui = false; server.execute(() -> AutoTest.atomicOpen(sp)); }
                 case 1640 -> shot(mc, "20_atomic_gui");
