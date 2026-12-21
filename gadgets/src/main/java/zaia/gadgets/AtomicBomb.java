@@ -64,15 +64,9 @@ public class AtomicBomb extends BaseEntityBlock {
     public InteractionResult use(BlockState s, Level l, BlockPos p, Player pl, InteractionHand h, BlockHitResult r) {
         if (l.isClientSide) return InteractionResult.SUCCESS;
         if (!(l.getBlockEntity(origin(p, s)) instanceof BE be)) return InteractionResult.PASS;
-        if (be.left >= 0) { pl.displayClientMessage(Component.literal("Detonation in " + (be.left / 20 + 1) + " s"), true); return InteractionResult.CONSUME; }
-        if (pl.isShiftKeyDown()) {
-            be.idx = (be.idx + 1) % DELAYS.length;
-            be.setChanged();
-            pl.displayClientMessage(Component.literal("Fusion Atomic X delay: " + DELAYS[be.idx] + " s"), true);
-        } else if (pl.getItemInHand(h).is(Items.FLINT_AND_STEEL)) {
-            be.arm();
-            if (!pl.getAbilities().instabuild) pl.getItemInHand(h).hurtAndBreak(1, pl, e -> e.broadcastBreakEvent(h));
-        } else pl.displayClientMessage(Component.literal("Delay " + DELAYS[be.idx] + " s  |  Shift+click: change delay  |  Flint and Steel: ARM"), true);
+        BlockPos o = origin(p, s);
+        if (pl instanceof net.minecraft.server.level.ServerPlayer sp)
+            net.minecraftforge.network.NetworkHooks.openScreen(sp, new net.minecraft.world.SimpleMenuProvider((id, inv, pp) -> new AtomicMenu(id, inv, o, be.data), Component.literal("Fusion Atomic X")), buf -> buf.writeBlockPos(o));
         return InteractionResult.CONSUME;
     }
 
@@ -96,6 +90,11 @@ public class AtomicBomb extends BaseEntityBlock {
 
     public static class BE extends BlockEntity {
         int idx = 1, left = -1;
+        final net.minecraft.world.inventory.ContainerData data = new net.minecraft.world.inventory.ContainerData() {
+            @Override public int get(int i) { return i == 0 ? idx : left; }
+            @Override public void set(int i, int v) { }
+            @Override public int getCount() { return 2; }
+        };
         public BE(BlockPos p, BlockState s) { super(Reg.ATOMIC_BE.get(), p, s); }
 
         void arm() {

@@ -73,6 +73,7 @@ public final class MirageClient {
                 net.minecraft.client.gui.screens.MenuScreens.register(Reg.DRONE_MENU.get(), DroneScreen::new);
                 net.minecraft.client.gui.screens.MenuScreens.register(Reg.GENERATOR_MENU.get(), PowerScreen::new);
                 net.minecraft.client.gui.screens.MenuScreens.register(Reg.CHARGER_MENU.get(), PowerScreen::new);
+                net.minecraft.client.gui.screens.MenuScreens.register(Reg.ATOMIC_MENU.get(), AtomicScreen::new);
             });
         }
 

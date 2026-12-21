@@ -72,6 +72,8 @@ public final class Reg {
     public static final RegistryObject<Item> ATOMIC_ITEM = ITEMS.register("fusion_atomic_x", () -> new AtomicBomb.PlaceItem(ATOMIC.get(), new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
     public static final RegistryObject<BlockEntityType<AtomicBomb.BE>> ATOMIC_BE = BES.register("fusion_atomic_x", () -> BlockEntityType.Builder.of(AtomicBomb.BE::new, ATOMIC.get()).build(null));
 
+    public static final RegistryObject<MenuType<AtomicMenu>> ATOMIC_MENU = MENUS.register("fusion_atomic_x", () -> IForgeMenuType.create((id, inv, buf) -> new AtomicMenu(id, inv, buf.readBlockPos())));
+
     public static void tab(BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey() == CreativeModeTabs.COMBAT) { e.accept(MIRAGE); e.accept(DRONE_ITEM); e.accept(BATTERY); e.accept(BATTERY2); e.accept(BATTERY3); e.accept(BATTERY_INF); }
         if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(CHARGER_ITEM); e.accept(CORE); e.accept(INFINITY_ITEM); e.accept(ATOMIC_ITEM); }
