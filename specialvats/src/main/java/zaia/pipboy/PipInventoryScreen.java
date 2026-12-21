@@ -23,7 +23,8 @@ import java.util.List;
 
 /** Fallout 4 style inventory list: categories, weights, a turning preview and per-item stats. */
 public class PipInventoryScreen extends Screen {
-    private record Ent(int inv, ItemStack st) { }
+    /** one list row; identical stackable stacks in the backpack are merged: total = all counts, wg = all weight, eq = any of them is in hand/worn */
+    private record Ent(int inv, ItemStack st, int total, double wg, boolean eq) { }
 
     private final Player player;
     private final List<Ent> list = new ArrayList<>();
@@ -60,7 +61,19 @@ public class PipInventoryScreen extends Screen {
         list.clear();
         for (int i = 0; i <= 40; i++) {
             ItemStack s = get(inv, i);
-            if (!s.isEmpty() && Cat.values()[cat].match(s)) list.add(new Ent(i, s));
+            if (s.isEmpty() || !Cat.values()[cat].match(s)) continue;
+            Ent n = new Ent(i, s, s.getCount(), Weights.of(s), equipped(i));
+            if (i < 36 && s.getMaxStackSize() > 1 && !s.isDamageableItem() && !Lock.is(i, s)) {
+                int at = -1;
+                for (int k = 0; k < list.size(); k++) { Ent o = list.get(k); if (o.inv < 36 && ItemStack.isSameItemSameTags(o.st, s) && !Lock.is(o.inv, o.st)) { at = k; break; } }
+                if (at >= 0) {
+                    Ent o = list.get(at);
+                    boolean first = n.eq && !o.eq;
+                    list.set(at, new Ent(first ? n.inv : o.inv, first ? n.st : o.st, o.total + n.total, o.wg + n.wg, o.eq || n.eq));
+                    continue;
+                }
+            }
+            list.add(n);
         }
         list.sort(Comparator.<Ent, String>comparing(e -> e.st.getHoverName().getString()).thenComparing(e -> e.inv));
         if (keep != null) {
@@ -210,9 +223,9 @@ public class PipInventoryScreen extends Screen {
             int idx = scroll + r;
             if (idx >= list.size()) break;
             Ent e = list.get(idx);
-            String name = (equipped(e.inv) ? "[E] " : "") + e.st.getHoverName().getString() + (e.st.getCount() > 1 ? " (" + e.st.getCount() + ")" : "");
-            Ui.row(g, font, lx, ly + r * Ui.ROW, lw, name, Ui.num(Weights.of(e.st)), idx == sel, false, e.st);
-            int sx = lx + lw - 6 - font.width(Ui.num(Weights.of(e.st))) - 8;
+            String name = (e.eq ? "[E] " : "") + e.st.getHoverName().getString() + (e.total > 1 ? " (" + e.total + ")" : "");
+            Ui.row(g, font, lx, ly + r * Ui.ROW, lw, name, Ui.num(e.wg), idx == sel, false, e.st);
+            int sx = lx + lw - 6 - font.width(Ui.num(e.wg)) - 8;
             if (Fav.is(e.st)) Ui.star(g, sx, ly + r * Ui.ROW + 1, idx == sel ? 0xFF050D06 : 0xFFFFD84A);
             if (Lock.is(e.inv, e.st)) Ui.lock(g, sx - (Fav.is(e.st) ? 8 : 0), ly + r * Ui.ROW + 1, idx == sel ? 0xFF050D06 : 0xFFFF6A4A);
         }
@@ -225,7 +238,7 @@ public class PipInventoryScreen extends Screen {
         }
 
         int rx = lx + lw + 10, rw = px + pw - 8 - rx;
-        if (!list.isEmpty()) detail(g, list.get(sel).st, rx, ly, rw);
+        if (!list.isEmpty()) detail(g, list.get(sel).st, list.get(sel).total, list.get(sel).wg, rx, ly, rw);
 
         int fy = py + ph - 15;
         Ui.line(g, px + 4, fy - 14, px + pw - 4);
@@ -247,7 +260,7 @@ public class PipInventoryScreen extends Screen {
         return v;
     }
 
-    private void detail(GuiGraphics g, ItemStack s, int x, int y, int w) {
+    private void detail(GuiGraphics g, ItemStack s, int total, double wg, int x, int y, int w) {
         int bh = Math.min(72, ph / 3);
         g.renderOutline(x, y, w, bh, Ui.LINE);
         g.pose().pushPose();
@@ -272,7 +285,7 @@ public class PipInventoryScreen extends Screen {
         if (fp != null) st.add(new String[]{"FOOD", "+" + fp.getNutrition()});
         if (s.isDamageableItem()) st.add(new String[]{"DUR", (s.getMaxDamage() - s.getDamageValue()) + " / " + s.getMaxDamage()});
         st.add(new String[]{"WG", Ui.num(Weights.unit(s))});
-        if (s.getCount() > 1) st.add(new String[]{"TOTAL WG", Ui.num(Weights.of(s))});
+        if (total > 1) st.add(new String[]{"TOTAL WG", Ui.num(wg)});
         for (String[] r : st) {
             if (yy > py + ph - 36) break;
             Ui.line(g, x, yy - 2, x + w);
