@@ -21,8 +21,8 @@ public class AtomicMenu extends AbstractContainerMenu {
         this.pos = pos;
         data = d;
         addDataSlots(d);
-        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 118 + r * 18));
-        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 176));
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 126 + r * 18));
+        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 184));
     }
 
     @Override

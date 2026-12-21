@@ -13,7 +13,7 @@ public class AtomicScreen extends AbstractContainerScreen<AtomicMenu> {
 
     public AtomicScreen(AtomicMenu m, Inventory inv, Component title) {
         super(m, inv, title);
-        imageWidth = 176; imageHeight = 200;
+        imageWidth = 176; imageHeight = 206;
         inventoryLabelY = 1000;
     }
 
@@ -27,12 +27,12 @@ public class AtomicScreen extends AbstractContainerScreen<AtomicMenu> {
         for (int i = 0; i < pre.length; i++) {
             int id = i;
             pre[i] = addRenderableWidget(Button.builder(Component.literal(name(AtomicBomb.DELAYS[i])), b -> press(id))
-                .bounds(leftPos + 8 + (i % 3) * 54, topPos + 52 + (i / 3) * 20, 52, 18).build());
+                .bounds(leftPos + 8 + (i % 3) * 54, topPos + 58 + (i / 3) * 20, 52, 18).build());
         }
         go = addRenderableWidget(Button.builder(Component.literal("ARM"), b -> {
             if (menu.data.get(1) >= 0) { press(11); return; }
             if (confirm > 0) { press(10); confirm = 0; } else confirm = 60;
-        }).bounds(leftPos + 8, topPos + 94, 160, 20).build());
+        }).bounds(leftPos + 8, topPos + 100, 160, 20).build());
     }
 
     @Override
@@ -41,24 +41,24 @@ public class AtomicScreen extends AbstractContainerScreen<AtomicMenu> {
         for (int i = 0; i < pre.length; i++) pre[i].active = !armed && menu.data.get(0) != i;
         if (confirm > 0) confirm--;
         go.active = !armed || menu.data.get(1) > 60;
-        go.setMessage(Component.literal(armed ? "DISARM" : confirm > 0 ? "CLICK AGAIN TO CONFIRM ARMING!" : "ARM  (Fusion Atomic X)"));
+        go.setMessage(Component.literal(armed ? "DISARM" : confirm > 0 ? "CONFIRM? CLICK AGAIN" : "ARM  (Fusion Atomic X)"));
     }
 
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         Gui.panel(g, leftPos, topPos, imageWidth, imageHeight);
         for (net.minecraft.world.inventory.Slot s : menu.slots) Gui.slot(g, leftPos + s.x, topPos + s.y);
-        g.fill(leftPos + 8, topPos + 18, leftPos + 168, topPos + 48, 0xFF101010);
+        g.fill(leftPos + 8, topPos + 18, leftPos + 168, topPos + 54, 0xFF101010);
         boolean armed = menu.data.get(1) >= 0;
         String t = armed ? time((menu.data.get(1) + 19) / 20) : time(AtomicBomb.DELAYS[Math.max(0, Math.min(AtomicBomb.DELAYS.length - 1, menu.data.get(0)))]);
         int col = armed ? (menu.data.get(1) < 400 && (menu.data.get(1) / 5) % 2 == 0 ? 0xFFFFFFFF : 0xFFFF3030) : 0xFF3CF06A;
         g.pose().pushPose();
-        g.pose().translate(leftPos + 88, topPos + 24, 0);
-        g.pose().scale(2.5f, 2.5f, 1);
+        g.pose().translate(leftPos + 88, topPos + 22, 0);
+        g.pose().scale(2f, 2f, 1);
         g.drawString(font, t, -font.width(t) / 2, 0, col, false);
         g.pose().popPose();
         String sub = armed ? "DETONATION COUNTDOWN" : "TIMER (not armed)";
-        g.drawString(font, sub, leftPos + 88 - font.width(sub) / 2, topPos + 39, armed ? 0xFFFF7070 : 0xFF1F9A40, false);
+        g.drawString(font, sub, leftPos + 88 - font.width(sub) / 2, topPos + 42, armed ? 0xFFFF7070 : 0xFF1F9A40, false);
     }
 
     @Override

@@ -1,52 +1,52 @@
 {
  "variants": {
   "px=0,py=0,pz=0": {
-   "model": "zaiagadgets:block/atomic_x_000"
+   "model": "zaiagadgets:block/atomic_x_main"
   },
   "px=0,py=0,pz=1": {
-   "model": "zaiagadgets:block/atomic_x_001"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=0,py=1,pz=0": {
-   "model": "zaiagadgets:block/atomic_x_010"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=0,py=1,pz=1": {
-   "model": "zaiagadgets:block/atomic_x_011"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=0,py=2,pz=0": {
-   "model": "zaiagadgets:block/atomic_x_020"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=0,py=2,pz=1": {
-   "model": "zaiagadgets:block/atomic_x_021"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=0,py=3,pz=0": {
-   "model": "zaiagadgets:block/atomic_x_030"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=0,py=3,pz=1": {
-   "model": "zaiagadgets:block/atomic_x_031"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=1,py=0,pz=0": {
-   "model": "zaiagadgets:block/atomic_x_100"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=1,py=0,pz=1": {
-   "model": "zaiagadgets:block/atomic_x_101"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=1,py=1,pz=0": {
-   "model": "zaiagadgets:block/atomic_x_110"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=1,py=1,pz=1": {
-   "model": "zaiagadgets:block/atomic_x_111"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=1,py=2,pz=0": {
-   "model": "zaiagadgets:block/atomic_x_120"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=1,py=2,pz=1": {
-   "model": "zaiagadgets:block/atomic_x_121"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=1,py=3,pz=0": {
-   "model": "zaiagadgets:block/atomic_x_130"
+   "model": "zaiagadgets:block/atomic_x_part"
   },
   "px=1,py=3,pz=1": {
-   "model": "zaiagadgets:block/atomic_x_131"
+   "model": "zaiagadgets:block/atomic_x_part"
   }
  }
 }

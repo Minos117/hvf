@@ -1,0 +1,11 @@
+{
+ "loader": "forge:obj",
+ "model": "zaiagadgets:models/block/fusion_atomic_x.obj",
+ "flip_v": true,
+ "automatic_culling": false,
+ "ambient_occlusion": false,
+ "textures": {
+  "particle": "zaiagadgets:block/atomic_palette",
+  "tex": "zaiagadgets:block/atomic_palette"
+ }
+}
