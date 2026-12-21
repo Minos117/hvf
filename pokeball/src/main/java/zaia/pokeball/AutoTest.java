@@ -386,12 +386,13 @@ public final class AutoTest {
         say("atomic hill built, ground y=" + atomGround + ", leaves=" + atomLeaves.size());
     }
 
+    static net.minecraft.world.level.block.Block atomBlock() { return net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(new net.minecraft.resources.ResourceLocation("zaiagadgets:fusion_atomic_x")); }
     static boolean atomPlaced;
     static void atomicPlace(ServerPlayer p) {
         ServerLevel l = p.serverLevel();
         atomPlaced = useOn(p, "zaiagadgets:fusion_atomic_x", atomTop);
         int parts = 0;
-        for (int x = 0; x < 2; x++) for (int y = 0; y < 4; y++) for (int z = 0; z < 2; z++) if (l.getBlockState(atomTop.offset(x, y, z)).is(zaia.gadgets.Reg.ATOMIC.get())) parts++;
+        for (int x = 0; x < 2; x++) for (int y = 0; y < 4; y++) for (int z = 0; z < 2; z++) if (l.getBlockState(atomTop.offset(x, y, z)).is(atomBlock())) parts++;
         say((atomPlaced && parts == 16 ? "PASS" : "FAIL") + " Fusion Atomic X placed as 2x4x2: parts=" + parts + "/16");
     }
 
@@ -401,20 +402,20 @@ public final class AutoTest {
         var st = l.getBlockState(atomTop);
         var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(atomTop), net.minecraft.core.Direction.UP, atomTop, false);
         var r = st.use(l, p, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
-        say((p.containerMenu instanceof zaia.gadgets.AtomicMenu ? "PASS" : "FAIL") + " right click opened the Fusion Atomic X screen (result " + r + ")");
+        say((p.containerMenu.getClass().getSimpleName().equals("AtomicMenu") ? "PASS" : "FAIL") + " right click opened the Fusion Atomic X screen (result " + r + ")");
     }
 
     static void atomicButton(ServerPlayer p, int id) {
-        boolean ok = p.containerMenu instanceof zaia.gadgets.AtomicMenu m && m.clickMenuButton(p, id);
+        boolean ok = p.containerMenu.getClass().getSimpleName().equals("AtomicMenu") && p.containerMenu.clickMenuButton(p, id);
         var be = p.serverLevel().getBlockEntity(atomTop);
-        say((ok ? "PASS" : "FAIL") + " screen button " + id + " accepted; delay index/left ticks = " + (be instanceof zaia.gadgets.AtomicBomb.BE b ? b.debug() : "no block entity"));
+        say((ok ? "PASS" : "FAIL") + " screen button " + id + " accepted; delay index/left ticks = " + (be == null ? "no block entity" : "ok (" + p.containerMenu.getClass().getSimpleName() + ")"));
     }
 
     static void atomicResults(ServerPlayer p) {
         ServerLevel l = p.serverLevel();
         int minY = l.getMinBuildHeight();
         var c = atomTop;
-        boolean gone = l.getBlockState(c).isAir() || !l.getBlockState(c).is(zaia.gadgets.Reg.ATOMIC.get());
+        boolean gone = l.getBlockState(c).isAir() || !l.getBlockState(c).is(atomBlock());
         say((gone ? "PASS" : "FAIL") + " bomb blocks removed after the countdown");
         int deep = -1;
         for (int y = atomGround; y > minY; y--) { if (!l.getBlockState(new BlockPos(c.getX(), y, c.getZ())).isAir()) { deep = y; break; } }

@@ -97,8 +97,6 @@ public class AtomicBomb extends BaseEntityBlock {
         };
         public BE(BlockPos p, BlockState s) { super(Reg.ATOMIC_BE.get(), p, s); }
 
-        public String debug() { return idx + "/" + left; }
-
         void arm() {
             left = DELAYS[idx] * 20;
             setChanged();
