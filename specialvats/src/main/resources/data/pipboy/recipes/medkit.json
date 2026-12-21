@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shapeless", "ingredients": [{"item": "pipboy:stimpak"}, {"item": "pipboy:bandage"}, {"item": "pipboy:bandage"}, {"item": "pipboy:splint"}, {"item": "minecraft:iron_ingot"}], "result": {"item": "pipboy:medkit"}}

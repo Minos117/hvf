@@ -14,10 +14,10 @@ import java.util.List;
 
 /** STAT page: status numbers, the SPECIAL values of the SpecialVats mod (when installed) and active effects. */
 public class PipStatScreen extends Screen {
-    private static final String[] SUB = {"STATUS", "SPECIAL", "EFFECTS"};
+    private static final String[] SUB = {"STATUS", "SPECIAL", "PERKS", "EFFECTS"};
     private static final String[] STATS = {"strength", "perception", "endurance", "charisma", "intelligence", "agility", "luck"};
     private final Player player;
-    private int sub, sel, px, py, pw, ph, lw;
+    private int sub, sel, px, py, pw, ph, lw, scroll, limbBase;
     private final int[] subX = new int[SUB.length];
 
     public PipStatScreen() {
@@ -60,11 +60,30 @@ public class PipStatScreen extends Screen {
             case 264, 83 -> sel++;
             case 263, 65 -> { sub = Math.floorMod(sub - 1, SUB.length); sel = 0; }
             case 262, 68 -> { sub = Math.floorMod(sub + 1, SUB.length); sel = 0; }
+            case 257, 335 -> act();
             case 258 -> onClose();
             case 67 -> mc.setScreen(new PipMapScreen());
             default -> { return super.keyPressed(key, scan, mods); }
         }
         return true;
+    }
+
+    private void act() {
+        if (sub == 0 && sel >= limbBase && sel < limbBase + Limb.N) Net.CH.sendToServer(new Net.Treat(sel - limbBase));
+        else if (sub == 1 && !zaia.vats.ClientHooks.data.locked) Minecraft.getInstance().setScreen(new zaia.vats.SpecialScreen());
+        else if (sub == 2 && perkWhy(sel) == null) zaia.vats.Net.CH.sendToServer(new zaia.vats.Net.Buy(sel));
+    }
+
+    private static String perkWhy(int i) {
+        var p = zaia.vats.Perk.values()[i];
+        var d = zaia.vats.ClientHooks.data;
+        int r = d.rank(p);
+        if (!d.locked) return "specialvats.why.locked";
+        if (r >= zaia.vats.Perk.MAX_RANK) return "specialvats.why.max";
+        if (p.special != null && d.eff(p.special) >= zaia.vats.SpecialData.MAX) return "specialvats.why.stat10";
+        if (d.level < zaia.vats.Perk.reqLevel(r + 1)) return "specialvats.why.level";
+        if (d.points <= 0) return "specialvats.why.points";
+        return null;
     }
 
     @Override
@@ -85,7 +104,7 @@ public class PipStatScreen extends Screen {
         if (my >= cy - 2 && my < cy + 10) for (int i = 0; i < SUB.length; i++)
             if (mx >= subX[i] && mx < subX[i] + font.width(SUB[i]) + 6) { sub = i; sel = 0; return true; }
         int ly = py + 40;
-        if (mx >= px + 8 && mx < px + 8 + lw && my >= ly) { sel = (int) ((my - ly) / Ui.ROW); return true; }
+        if (mx >= px + 8 && mx < px + 8 + lw && my >= ly) { int n = scroll + (int) ((my - ly) / Ui.ROW); if (n == sel) act(); sel = n; return true; }
         return super.mouseClicked(mx, my, b);
     }
 
@@ -103,10 +122,16 @@ public class PipStatScreen extends Screen {
                 r.add(new String[]{"XP", num(d, "xp") + " / " + (int) call(d, "xpNeed")});
                 r.add(new String[]{"Action points", (int) call(d, "maxAp") + " max"});
             }
+            limbBase = r.size();
+            float[] c = Net.limbs;
+            for (int i = 0; i < Limb.N; i++) r.add(new String[]{Limb.NAME[i], Limb.crippled(c[i]) ? "CRIPPLED" : Math.round(c[i]) + "%"});
         } else if (sub == 1) {
             int[] v = d == null ? null : vals(d);
             for (int i = 0; i < STATS.length; i++)
                 r.add(new String[]{Component.translatable("specialvats.stat." + STATS[i]).getString(), v == null ? "-" : String.valueOf(v[i])});
+        } else if (sub == 2) {
+            for (var p : zaia.vats.Perk.values())
+                r.add(new String[]{Component.translatable(p.key()).getString(), zaia.vats.ClientHooks.data.rank(p) + "/" + zaia.vats.Perk.MAX_RANK});
         } else {
             for (MobEffectInstance e : player.getActiveEffects())
                 r.add(new String[]{e.getEffect().getDisplayName().getString() + (e.getAmplifier() > 0 ? " " + (e.getAmplifier() + 1) : ""), MobEffectUtil.formatDuration(e, 1f).getString()});
@@ -141,25 +166,51 @@ public class PipStatScreen extends Screen {
         List<String[]> rows = rows();
         sel = Math.max(0, Math.min(sel, Math.max(0, rows.size() - 1)));
         int ly = py + 40, lx = px + 8;
-        for (int i = 0; i < rows.size(); i++) {
-            if (ly + i * Ui.ROW > py + ph - 26) break;
-            Ui.row(g, font, lx, ly + i * Ui.ROW, lw, rows.get(i)[0], rows.get(i)[1], i == sel, false);
+        int vis = Math.max(1, (py + ph - 26 - ly) / Ui.ROW);
+        if (sel < scroll) scroll = sel;
+        if (sel >= scroll + vis) scroll = sel - vis + 1;
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, rows.size() - vis)));
+        for (int i = scroll; i < rows.size() && i < scroll + vis; i++) {
+            boolean limb = sub == 0 && i >= limbBase;
+            boolean bad = limb && Limb.crippled(Net.limbs[i - limbBase]);
+            Ui.row(g, font, lx, ly + (i - scroll) * Ui.ROW, lw, rows.get(i)[0], rows.get(i)[1], i == sel, bad && i != sel);
         }
-        if (rows.isEmpty()) g.drawString(font, sub == 2 ? "No active effects" : "-", lx + 3, ly, Ui.DIM, false);
+        if (rows.isEmpty()) g.drawString(font, sub == 3 ? "No active effects" : "-", lx + 3, ly, Ui.DIM, false);
 
         int rx = lx + lw + 12, rw = px + pw - 8 - rx;
         if (sub == 1 && data() == null) {
             for (FormattedCharSequence s : font.split(Component.literal("Install the SpecialVats mod to see your SPECIAL here."), rw)) { g.drawString(font, s, rx, ly, Ui.DIM, false); ly += 10; }
+        } else if (sub == 0) {
+            int sc = Math.max(1, Math.min(3, (ph - 80) / BodyFigure.UH));
+            BodyFigure.draw(g, font, rx + (rw - BodyFigure.UW * sc) / 2, ly + 4, sc, Net.limbs, sel >= limbBase ? sel - limbBase : -1, true);
+            if (sel >= limbBase) g.drawString(font, "ENTER: treat with an item", rx, py + ph - 30, Ui.DIM, false);
         } else if (sub == 1) {
-            g.drawString(font, Component.translatable("specialvats.stat." + STATS[sel]).getString().toUpperCase(), rx, ly, Ui.G, false);
-            int yy = ly + 14;
-            for (FormattedCharSequence s : font.split(Component.translatable("specialvats.stat." + STATS[sel] + ".desc"), rw)) { g.drawString(font, s, rx, yy, Ui.G, false); yy += 10; }
+            int si = Math.min(sel, STATS.length - 1);
+            var d = zaia.vats.ClientHooks.data;
+            BodyFigure.icon(g, si, rx, ly, 4, Ui.G);
+            g.drawString(font, Component.translatable("specialvats.stat." + STATS[si]).getString().toUpperCase() + "  " + d.eff(zaia.vats.Special.values()[si]), rx + 56, ly + 4, Ui.G, false);
+            g.drawString(font, "LEVEL " + d.level + "   POINTS " + d.points, rx + 56, ly + 18, Ui.DIM, false);
+            int yy = ly + 56;
+            for (FormattedCharSequence s : font.split(Component.translatable("specialvats.stat." + STATS[si] + ".desc"), rw)) { g.drawString(font, s, rx, yy, Ui.G, false); yy += 10; }
+            if (!d.locked) g.drawString(font, "ENTER: set your SPECIAL", rx, py + ph - 30, Ui.DIM, false);
+        } else if (sub == 2) {
+            var d = zaia.vats.ClientHooks.data;
+            var p = zaia.vats.Perk.values()[Math.min(sel, zaia.vats.Perk.values().length - 1)];
+            BodyFigure.icon(g, p.special != null ? p.special.ordinal() : 7, rx, ly, 3, Ui.G);
+            g.drawString(font, Component.translatable(p.key()).getString(), rx + 44, ly + 2, Ui.G, false);
+            g.drawString(font, "RANK " + d.rank(p) + " / " + zaia.vats.Perk.MAX_RANK + "   POINTS " + d.points, rx + 44, ly + 14, Ui.DIM, false);
+            int yy = ly + 44;
+            for (FormattedCharSequence s : font.split(Component.translatable(p.descKey()), rw)) { g.drawString(font, s, rx, yy, Ui.G, false); yy += 10; }
+            if (d.rank(p) < zaia.vats.Perk.MAX_RANK) g.drawString(font, "NEEDS LEVEL " + Math.max(2, zaia.vats.Perk.reqLevel(d.rank(p) + 1)), rx, yy + 6, d.level >= zaia.vats.Perk.reqLevel(d.rank(p) + 1) ? Ui.G : Ui.RED, false);
+            String w = perkWhy(sel < zaia.vats.Perk.values().length ? sel : 0);
+            if (w == null) g.drawString(font, "ENTER: spend 1 point", rx, py + ph - 30, Ui.G, false);
+            else g.drawString(font, Component.translatable(w).getString(), rx, py + ph - 30, Ui.RED, false);
         }
         int fy = py + ph - 16;
         Ui.line(g, px + 4, fy - 3, px + pw - 4);
         double cur = Weights.carried(player.getInventory()), max = Ui.maxWeight();
         g.drawString(font, Ui.weight(cur, max), px + 8, fy, cur > max ? Ui.RED : Ui.G, false);
-        String hint = "A/D page  W/S select  C next  Tab close";
+        String hint = "A/D page  W/S select  Enter use  Tab close";
         g.drawString(font, hint, px + pw - font.width(hint) - 8, fy, Ui.DIM, false);
         super.render(g, mx, my, pt);
     }

@@ -46,7 +46,7 @@ public class PipBoy {
             @Override public net.minecraft.world.item.UseAnim getUseAnimation(net.minecraft.world.item.ItemStack s) { return net.minecraft.world.item.UseAnim.BOW; }
             @Override
             public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(net.minecraft.world.level.Level lv, net.minecraft.world.entity.player.Player p, net.minecraft.world.InteractionHand h) {
-                if (p.getHealth() >= p.getMaxHealth() || p.getCooldowns().isOnCooldown(this)) return net.minecraft.world.InteractionResultHolder.fail(p.getItemInHand(h));
+                if ((p.getHealth() >= p.getMaxHealth() && java.util.stream.IntStream.range(0, Limb.N).allMatch(i -> (lv.isClientSide ? Net.limbs : Limb.get(p))[i] >= 100)) || p.getCooldowns().isOnCooldown(this)) return net.minecraft.world.InteractionResultHolder.fail(p.getItemInHand(h));
                 p.startUsingItem(h);
                 return net.minecraft.world.InteractionResultHolder.consume(p.getItemInHand(h));
             }
@@ -54,6 +54,7 @@ public class PipBoy {
             public net.minecraft.world.item.ItemStack finishUsingItem(net.minecraft.world.item.ItemStack s, net.minecraft.world.level.Level lv, net.minecraft.world.entity.LivingEntity e) {
                 if (!lv.isClientSide) {
                     e.heal(16f);
+                    if (e instanceof net.minecraft.server.level.ServerPlayer sp) Limb.healAll(sp, 100, true);
                     e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 1));
                     lv.playSound(null, e.getX(), e.getY(), e.getZ(), net.minecraft.sounds.SoundEvents.BREWING_STAND_BREW, net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1.6f);
                 }
@@ -91,8 +92,14 @@ public class PipBoy {
             }
         });
 
+    private static net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.Item> limbItem(int kind, int stack) {
+        return ITEMS.register(Limb.ITEM[kind], () -> new LimbItem(kind, stack));
+    }
+    public static final net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.Item> BANDAGE = limbItem(Limb.BANDAGE, 16),
+        SPLINT = limbItem(Limb.SPLINT, 8), POULTICE = limbItem(Limb.POULTICE, 16), STIMPAK = limbItem(Limb.STIMPAK, 8), MEDKIT = limbItem(Limb.MEDKIT, 4);
+
     private static void tab(net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) {
-        if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.FOOD_AND_DRINKS) { e.accept(SUPER_STIMPAK); e.accept(RADAWAY); }
+        if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.FOOD_AND_DRINKS) { e.accept(SUPER_STIMPAK); e.accept(RADAWAY); e.accept(BANDAGE); e.accept(SPLINT); e.accept(POULTICE); e.accept(STIMPAK); e.accept(MEDKIT); }
     }
 
     public PipBoy() {
@@ -103,6 +110,7 @@ public class PipBoy {
         ITEMS.register(bus);
         bus.addListener(PipBoy::tab);
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new Limb());
         MinecraftForge.EVENT_BUS.register(new Finder());
     }
 

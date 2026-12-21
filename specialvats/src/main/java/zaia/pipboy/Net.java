@@ -17,6 +17,8 @@ public final class Net {
     public static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(new ResourceLocation("pipboy", "main"), () -> V, V::equals, V::equals);
     /** client side copy of the last weight sent by the server (touched only on the client thread) */
     public static volatile float curWeight, maxWeight, stashWeight;
+    /** client copy of the six limb conditions (see Limb) */
+    public static volatile float[] limbs = {100, 100, 100, 100, 100, 100};
 
     public static void init() {
         CH.registerMessage(0, Weight.class, Weight::enc, Weight::dec, Weight::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
@@ -41,7 +43,18 @@ public final class Net {
         CH.registerMessage(6, Peek.Take.class, Peek::encTake, Peek::decTake,
             (m, c) -> { c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null) Peek.take(p, m.pos(), m.slot()); }); c.get().setPacketHandled(true); },
             Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CH.registerMessage(7, LimbSync.class, (m, b) -> { for (float f : m.v()) b.writeFloat(f); },
+            b -> { float[] v = new float[Limb.N]; for (int i = 0; i < Limb.N; i++) v[i] = b.readFloat(); return new LimbSync(v); },
+            (m, c) -> { c.get().enqueueWork(() -> limbs = m.v()); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CH.registerMessage(8, Treat.class, (m, b) -> b.writeVarInt(m.part()), b -> new Treat(b.readVarInt()),
+            (m, c) -> { c.get().enqueueWork(() -> { ServerPlayer p = c.get().getSender(); if (p != null) Limb.treat(p, m.part()); }); c.get().setPacketHandled(true); },
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
+
+    public record LimbSync(float[] v) {}
+    public record Treat(int part) {}
+    public static void limbs(ServerPlayer p, float[] a) { CH.send(PacketDistributor.PLAYER.with(() -> p), new LimbSync(a.clone())); }
 
     public static void toClient(ServerPlayer p, Object msg) { CH.send(PacketDistributor.PLAYER.with(() -> p), msg); }
 
