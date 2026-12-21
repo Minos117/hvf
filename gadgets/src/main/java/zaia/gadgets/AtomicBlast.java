@@ -46,7 +46,7 @@ public final class AtomicBlast {
     long age;
 
     static final class Zone {
-        final ServerLevel level; final Vec3 c; int left = RAD_TICKS;
+        final ServerLevel level; final Vec3 c; int left = RAD_TICKS, age;
         Zone(ServerLevel l, Vec3 c) { level = l; this.c = c; }
     }
 
@@ -188,27 +188,34 @@ public final class AtomicBlast {
     }
 
     // ---------------- ticking ----------------
+
+    /** the mushroom cloud stays up about 4 minutes (3 min full, then it thins out) */
+    static final int CLOUD = 4800;
+    static void cloud(Zone z) {
+        int age = z.age;
+        double f = age < 3000 ? 1 : Math.max(0, 1 - (age - 3000) / 1800.0);
+        double h = Math.min(130, age * 0.4);
+        double capR = Math.min(48, 6 + age * 0.03);
+        ServerLevel level = z.level;
+        double cx = z.c.x, cy = z.c.y, cz = z.c.z;
+        RandomSource rnd = level.random;
+        for (ServerPlayer pl : level.players()) if (pl.distanceToSqr(cx, cy, cz) < 400 * 400) {
+            if (age < 1500) level.sendParticles(pl, ParticleTypes.FLAME, true, cx, cy + h * 0.35, cz, 24, 3 + capR / 10, h * 0.35, 3 + capR / 10, 0.04);
+            level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, cx, cy + h * 0.5, cz, (int) (30 * f) + 1, 3.5, h * 0.5, 3.5, 0.01);
+            for (int k = 0; k < 10; k++) {
+                if (rnd.nextDouble() > f) continue;
+                double a = k * Math.PI / 5 + age * 0.01;
+                level.sendParticles(pl, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, cx + Math.cos(a) * capR, cy + h, cz + Math.sin(a) * capR, 1, 2.5, 3, 2.5, 0.005);
+                level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, cx + Math.cos(a) * capR * 0.6, cy + h + capR * 0.3, cz + Math.sin(a) * capR * 0.6, 2, 3, 2, 3, 0.005);
+            }
+            if (age < 300) level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, cx, cy + 2, cz, 30, Math.min(R, age * 0.4), 1.5, Math.min(R, age * 0.4), 0.02);
+        }
+    }
+
     private boolean step() {
         age++;
         long end = System.nanoTime() + 18_000_000L;
         while (idx < order.length && System.nanoTime() < end) column(order[idx++]);
-        if (age < 900 && age % 3 == 0) {
-            double h = Math.min(130, age * 0.4);
-            double capR = Math.min(40, 6 + age * 0.06);
-            for (ServerPlayer pl : level.players()) if (pl.distanceToSqr(c.getX(), c.getY(), c.getZ()) < 400 * 400) {
-                // fire ball / stem
-                level.sendParticles(pl, ParticleTypes.FLAME, true, c.getX(), c.getY() + h * 0.4, c.getZ(), 30, 3 + capR / 10, h * 0.4, 3 + capR / 10, 0.04);
-                level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, c.getX(), c.getY() + h * 0.5, c.getZ(), 35, 3.5, h * 0.5, 3.5, 0.02);
-                // cap: smoke ring curling over the top
-                for (int k = 0; k < 10; k++) {
-                    double a = k * Math.PI / 5 + age * 0.02;
-                    level.sendParticles(pl, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, c.getX() + Math.cos(a) * capR, c.getY() + h, c.getZ() + Math.sin(a) * capR, 1, 2.5, 3, 2.5, 0.01);
-                    level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, c.getX() + Math.cos(a) * capR * 0.6, c.getY() + h + capR * 0.3, c.getZ() + Math.sin(a) * capR * 0.6, 2, 3, 2, 3, 0.01);
-                }
-                // dust skirt on the ground
-                if (age < 300) level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, c.getX(), c.getY() + 2, c.getZ(), 30, Math.min(R, age * 0.4), 1.5, Math.min(R, age * 0.4), 0.02);
-            }
-        }
         if (idx < order.length) return false;
         if (!retry.isEmpty() && pass < 3) {
             if (++wait >= 100) {
@@ -223,6 +230,7 @@ public final class AtomicBlast {
 
     static void tickAll(MinecraftServer srv) {
         ACTIVE.removeIf(AtomicBlast::step);
+        for (Zone z : ZONES) if (z.age < CLOUD) { z.age++; if (z.age % 3 == 0) cloud(z); }
         if (ZONES.isEmpty() || srv.getTickCount() % 20 != 0) return;
         ZONES.removeIf(z -> {
             z.left -= 20;
