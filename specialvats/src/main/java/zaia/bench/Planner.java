@@ -78,7 +78,7 @@ public final class Planner {
                 if (res.isEmpty()) { why.computeIfAbsent("emptyResult", k -> new ArrayList<>()).add(r.getId().toString()); continue; }
                 var rk = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(res.getItem());
                 boolean withTag = !Storage.plainTag(res);
-                if (withTag && rk != null && rk.getNamespace().equals("tacz")) continue;     // guns, ammo, attachments; plain TACZ items (the Gun Smith Table itself) stay craftable
+                if (withTag && rk != null && rk.getNamespace().equals("tacz") && !rk.getPath().equals("ammo_box")) continue;     // (the ammo box is a container, keep it) guns, ammo, attachments; plain TACZ items (the Gun Smith Table itself) stay craftable
                 if (withTag && small) continue;
                 LinkedHashMap<List<Item>, Integer> g = new LinkedHashMap<>();
                 boolean bad = false;
