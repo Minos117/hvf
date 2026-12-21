@@ -32,7 +32,7 @@ import java.util.List;
 public final class AtomicBlast {
     /** the CI self test runs the same code on a 4x smaller map */
     static final int K = System.getenv("ZAIA_AUTOTEST") != null ? 4 : 1;
-    static final int R = 192 / K, CRATER = 48 / K, BLAST = 110 / K, LEAF = 130 / K, RAD_TICKS = 20 * 60 * 20;
+    static final int R = 192 / K, CRATER = 80 / K, BLAST = 125 / K, LEAF = 130 / K, RAD_TICKS = 20 * 60 * 20, DEPTH = 50 / K;
     static final List<AtomicBlast> ACTIVE = new ArrayList<>();
     static final List<Zone> ZONES = new ArrayList<>();
     private static int[] ORDER;
@@ -110,9 +110,9 @@ public final class AtomicBlast {
         RandomSource rnd = level.random;
         if (d <= CRATER) {
             double f = 1 - (d / CRATER) * (d / CRATER);
-            int low = (int) Math.round(ground - (ground - (minY + 5)) * f);
+            int low = Math.max(minY + 6, (int) Math.round(ground - DEPTH * f));
             clear(x, z, low, top);
-            if (d <= 14.0 / K) for (int y = minY + 5; y <= minY + 7 && y <= ground; y++) level.setBlock(new BlockPos(x, y, z), Blocks.LAVA.defaultBlockState(), 2 | 16);
+            if (d <= 12.0 / K) level.setBlock(new BlockPos(x, low, z), Blocks.LAVA.defaultBlockState(), 2 | 16);
         } else if (d <= BLAST) {
             int depth = (int) Math.round(14 * (1 - (d - CRATER) / (BLAST - CRATER))) + 1;
             clear(x, z, ground - depth + 1, top);
@@ -131,10 +131,22 @@ public final class AtomicBlast {
                 if (s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.PODZOL) || s.is(Blocks.MYCELIUM)) level.setBlock(g, Blocks.COARSE_DIRT.defaultBlockState(), 2 | 16);
             }
         }
-        if (d > CRATER + 10.0 / K && d < 170.0 / K && crack(x, z)) {
+        if ((d > CRATER + 10.0 / K && d < 170.0 / K && crack(x, z)) || ray(dx, dz, d)) {
             int h = (x * 73856093) ^ (z * 19349663);
             clear(x, z, ground - 3 - Math.floorMod(h, 8), ground);
         }
+    }
+
+    /** long jagged scorch/crack streaks running outwards from the crater, each ray has its own length */
+    private static boolean ray(int dx, int dz, double d) {
+        if (d < CRATER * 0.9 || d > R) return false;
+        double dn = d * K;
+        double t = Math.atan2(dz, dx) / (2 * Math.PI) * 26 + 0.4 * Math.sin(dn * 0.045 + Math.atan2(dz, dx) * 3);
+        long i = Math.round(t);
+        double lat = Math.abs(t - i) * 2 * Math.PI / 26 * d;
+        int h = Math.floorMod((int) i * 73856093 ^ 0x5bd1e995, 1000);
+        double len = (115 + h % 77) / (double) K;
+        return d < len && lat < Math.max(1.0, (2.2 - 1.2 * d / len) / K * (K > 1 ? 1.5 : 1));
     }
 
     private static boolean crack(int x, int z) {

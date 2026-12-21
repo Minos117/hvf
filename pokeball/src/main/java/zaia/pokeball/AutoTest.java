@@ -419,11 +419,11 @@ public final class AutoTest {
         say((gone ? "PASS" : "FAIL") + " bomb blocks removed after the countdown");
         int deep = -1;
         for (int y = atomGround; y > minY; y--) { if (!l.getBlockState(new BlockPos(c.getX(), y, c.getZ())).isAir()) { deep = y; break; } }
-        say((deep <= minY + 8 ? "PASS" : "FAIL") + " crater reaches bedrock at ground zero: first solid block going down is y=" + deep + " (bedrock top " + (minY + 4) + ", ground was " + atomGround + ")");
+        say((deep <= atomGround - 8 && deep > minY + 8 ? "PASS" : "FAIL") + " crater is deep but does not reach bedrock: first solid block going down is y=" + deep + " (bedrock top " + (minY + 4) + ", ground was " + atomGround + ")");
         say((l.getBlockState(new BlockPos(c.getX(), minY, c.getZ())).is(net.minecraft.world.level.block.Blocks.BEDROCK) ? "PASS" : "FAIL") + " bedrock layer untouched");
         int leaves = 0;
         for (BlockPos q : atomLeaves) if (l.getBlockState(q).is(net.minecraft.world.level.block.Blocks.OAK_LEAVES)) leaves++;
-        say("leaves left " + leaves + "/" + atomLeaves.size() + " (trees at 20/28/40 blocks; map is 4x smaller in the test: crater 12, flatten 27, leaves 32, edge 48)");
+        say("leaves left " + leaves + "/" + atomLeaves.size() + " (trees at 20/28/40 blocks; map is 4x smaller in the test: crater 20, flatten 31, leaves 32, edge 48)");
         int far = 0;
         for (int dx = 33; dx <= 47; dx++) for (int dz = -3; dz <= 3; dz++) if (!l.getBlockState(new BlockPos(c.getX() - dx, atomGround, c.getZ() + dz)).isAir()) far++;
         say((far > 0 ? "PASS" : "FAIL") + " far edge (33..47 blocks) is not flattened: " + far + " ground blocks standing");
