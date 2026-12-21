@@ -99,7 +99,27 @@ public final class AutoTestClient {
                         mc.setScreen((net.minecraft.client.gui.screens.Screen) rs.getMethod("search", String.class).invoke(null, "glock"));
                     } catch (Throwable ex) { AutoTest.say("FAIL VATS recipe screen: " + ex); } }
                 case 1360 -> shot(mc, "18_vats_recipes_glock");
-                case 1370 -> { AutoTest.say("done, quitting"); Runtime.getRuntime().halt(0); }
+                case 1365 -> { mc.options.hideGui = true; var o = AutoTest.origin; look(server, sp, o.getX() + 10, o.getY() + 6, o.getZ() + 80, o.getX(), o.getY() + 2, o.getZ() + 90); }
+                case 1420 -> server.execute(() -> AutoTest.atomicTerrain(sp));
+                case 1500 -> server.execute(() -> AutoTest.atomicPlace(sp));
+                case 1520 -> { var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() + 9, b.getY() + 4, b.getZ() - 9, b.getX() + 1, b.getY() + 2, b.getZ() + 1); }
+                case 1560 -> shot(mc, "19_atomic_model");
+                case 1565 -> { var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() + 6, b.getY() + 6, b.getZ() + 6, b.getX() + 1, b.getY() + 1.5, b.getZ() + 1); }
+                case 1590 -> shot(mc, "19b_atomic_model_other_side");
+                case 1600 -> { mc.options.hideGui = false; server.execute(() -> AutoTest.atomicOpen(sp)); }
+                case 1640 -> shot(mc, "20_atomic_gui");
+                case 1645 -> server.execute(() -> AutoTest.atomicButton(sp, 0));
+                case 1650 -> server.execute(() -> AutoTest.atomicButton(sp, 10));
+                case 1670 -> shot(mc, "21_atomic_gui_armed");
+                case 1680 -> { if (mc.player != null) mc.player.closeContainer(); mc.options.hideGui = true; var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() - 38, b.getY() + 30, b.getZ() - 38, b.getX() + 1, b.getY() + 6, b.getZ() + 1); }
+                case 1810 -> shot(mc, "21b_atomic_before_boom");
+                case 1870 -> shot(mc, "22_atomic_boom_start");
+                case 1960 -> shot(mc, "23_atomic_shockwave");
+                case 2200 -> shot(mc, "24_atomic_aftermath");
+                case 2210 -> { var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() + 26, b.getY() + 22, b.getZ() + 26, b.getX() + 1, b.getY() - 14, b.getZ() + 1); }
+                case 2250 -> shot(mc, "25_atomic_crater");
+                case 2260 -> server.execute(() -> AutoTest.atomicResults(sp));
+                case 2300 -> { AutoTest.say("done, quitting"); Runtime.getRuntime().halt(0); }
                 default -> {
                     for (int i = 0; i < 4; i++) {
                         int s0 = 300 + i * 80;

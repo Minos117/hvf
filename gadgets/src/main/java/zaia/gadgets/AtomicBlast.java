@@ -30,7 +30,9 @@ import java.util.List;
  * scattered scorching and cracks. Afterwards a radiation field stays in the area.
  */
 public final class AtomicBlast {
-    static final int R = 192, CRATER = 48, BLAST = 110, LEAF = 130, RAD_TICKS = 20 * 60 * 20;
+    /** the CI self test runs the same code on a 4x smaller map */
+    static final int K = System.getenv("ZAIA_AUTOTEST") != null ? 4 : 1;
+    static final int R = 192 / K, CRATER = 48 / K, BLAST = 110 / K, LEAF = 130 / K, RAD_TICKS = 20 * 60 * 20;
     static final List<AtomicBlast> ACTIVE = new ArrayList<>();
     static final List<Zone> ZONES = new ArrayList<>();
     private static int[] ORDER;
@@ -89,8 +91,8 @@ public final class AtomicBlast {
         for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new AABB(p.x - BLAST, p.y - BLAST, p.z - BLAST, p.x + BLAST, p.y + BLAST, p.z + BLAST))) {
             double d = Math.sqrt(e.distanceToSqr(p));
             if (d >= BLAST) continue;
-            e.hurt(sl.damageSources().explosion(null), d < 40 ? 1000f : (float) (300 * (1 - d / BLAST) + 2));
-            if (d < 80) e.setSecondsOnFire(10);
+            e.hurt(sl.damageSources().explosion(null), d < 40.0 / K ? 1000f : (float) (300 * (1 - d / BLAST) + 2));
+            if (d < 80.0 / K) e.setSecondsOnFire(10);
         }
     }
 
@@ -110,7 +112,7 @@ public final class AtomicBlast {
             double f = 1 - (d / CRATER) * (d / CRATER);
             int low = (int) Math.round(ground - (ground - (minY + 5)) * f);
             clear(x, z, low, top);
-            if (d <= 14) for (int y = minY + 5; y <= minY + 7; y++) level.setBlock(new BlockPos(x, y, z), Blocks.LAVA.defaultBlockState(), 2 | 16);
+            if (d <= 14.0 / K) for (int y = minY + 5; y <= minY + 7 && y <= ground; y++) level.setBlock(new BlockPos(x, y, z), Blocks.LAVA.defaultBlockState(), 2 | 16);
         } else if (d <= BLAST) {
             int depth = (int) Math.round(14 * (1 - (d - CRATER) / (BLAST - CRATER))) + 1;
             clear(x, z, ground - depth + 1, top);
@@ -129,7 +131,7 @@ public final class AtomicBlast {
                 if (s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.PODZOL) || s.is(Blocks.MYCELIUM)) level.setBlock(g, Blocks.COARSE_DIRT.defaultBlockState(), 2 | 16);
             }
         }
-        if (d > CRATER + 10 && d < 170 && crack(x, z)) {
+        if (d > CRATER + 10.0 / K && d < 170.0 / K && crack(x, z)) {
             int h = (x * 73856093) ^ (z * 19349663);
             clear(x, z, ground - 3 - Math.floorMod(h, 8), ground);
         }

@@ -353,5 +353,84 @@ public final class AutoTest {
         } catch (Exception ex) { ex.printStackTrace(); }
     }
 
+
+    // ---------------- Fusion Atomic X ----------------
+    static BlockPos atom, atomTop;
+    static int atomGround;
+    static final java.util.List<BlockPos> atomLeaves = new ArrayList<>();
+    static final java.util.List<BlockPos> atomGrass = new ArrayList<>();
+
+    /** a 24 high stone hill around the bomb site (the flat world is too thin for a crater) */
+    static void atomicTerrain(ServerPlayer p) {
+        ServerLevel l = p.serverLevel();
+        atom = origin.offset(0, 0, 90);
+        int g = atom.getY() - 1;
+        atomGround = g + 24;
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        var grass = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
+        var m = new BlockPos.MutableBlockPos();
+        for (int dx = -56; dx <= 56; dx++) for (int dz = -56; dz <= 56; dz++) {
+            for (int y = g + 1; y <= atomGround; y++) l.setBlock(m.set(atom.getX() + dx, y, atom.getZ() + dz), y == atomGround ? grass : stone, 2 | 16);
+        }
+        // trees at 20 / 28 / 40 blocks from ground zero
+        for (int r : new int[]{20, 28, 40}) {
+            BlockPos b = new BlockPos(atom.getX() + r, atomGround + 1, atom.getZ());
+            for (int y = 0; y < 4; y++) l.setBlock(b.above(y), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState(), 2 | 16);
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int y = 3; y <= 5; y++) {
+                BlockPos q = b.offset(dx, y, dz);
+                if (l.getBlockState(q).isAir()) { l.setBlock(q, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState(), 2 | 16); atomLeaves.add(q.immutable()); }
+            }
+        }
+        for (int r : new int[]{25, 31, 40}) atomGrass.add(new BlockPos(atom.getX(), atomGround, atom.getZ() + r));
+        atomTop = new BlockPos(atom.getX(), atomGround + 1, atom.getZ());
+        say("atomic hill built, ground y=" + atomGround + ", leaves=" + atomLeaves.size());
+    }
+
+    static boolean atomPlaced;
+    static void atomicPlace(ServerPlayer p) {
+        ServerLevel l = p.serverLevel();
+        atomPlaced = useOn(p, "zaiagadgets:fusion_atomic_x", atomTop);
+        int parts = 0;
+        for (int x = 0; x < 2; x++) for (int y = 0; y < 4; y++) for (int z = 0; z < 2; z++) if (l.getBlockState(atomTop.offset(x, y, z)).is(zaia.gadgets.Reg.ATOMIC.get())) parts++;
+        say((atomPlaced && parts == 16 ? "PASS" : "FAIL") + " Fusion Atomic X placed as 2x4x2: parts=" + parts + "/16");
+    }
+
+    /** right click the bomb like a player: opens the screen */
+    static void atomicOpen(ServerPlayer p) {
+        ServerLevel l = p.serverLevel();
+        var st = l.getBlockState(atomTop);
+        var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(atomTop), net.minecraft.core.Direction.UP, atomTop, false);
+        var r = st.use(l, p, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        say((p.containerMenu instanceof zaia.gadgets.AtomicMenu ? "PASS" : "FAIL") + " right click opened the Fusion Atomic X screen (result " + r + ")");
+    }
+
+    static void atomicButton(ServerPlayer p, int id) {
+        boolean ok = p.containerMenu instanceof zaia.gadgets.AtomicMenu m && m.clickMenuButton(p, id);
+        var be = p.serverLevel().getBlockEntity(atomTop);
+        say((ok ? "PASS" : "FAIL") + " screen button " + id + " accepted; delay index/left ticks = " + (be instanceof zaia.gadgets.AtomicBomb.BE b ? b.debug() : "no block entity"));
+    }
+
+    static void atomicResults(ServerPlayer p) {
+        ServerLevel l = p.serverLevel();
+        int minY = l.getMinBuildHeight();
+        var c = atomTop;
+        boolean gone = l.getBlockState(c).isAir() || !l.getBlockState(c).is(zaia.gadgets.Reg.ATOMIC.get());
+        say((gone ? "PASS" : "FAIL") + " bomb blocks removed after the countdown");
+        int deep = -1;
+        for (int y = atomGround; y > minY; y--) { if (!l.getBlockState(new BlockPos(c.getX(), y, c.getZ())).isAir()) { deep = y; break; } }
+        say((deep <= minY + 8 ? "PASS" : "FAIL") + " crater reaches bedrock at ground zero: first solid block going down is y=" + deep + " (bedrock top " + (minY + 4) + ", ground was " + atomGround + ")");
+        say((l.getBlockState(new BlockPos(c.getX(), minY, c.getZ())).is(net.minecraft.world.level.block.Blocks.BEDROCK) ? "PASS" : "FAIL") + " bedrock layer untouched");
+        int leaves = 0;
+        for (BlockPos q : atomLeaves) if (l.getBlockState(q).is(net.minecraft.world.level.block.Blocks.OAK_LEAVES)) leaves++;
+        say("leaves left " + leaves + "/" + atomLeaves.size() + " (trees at 20/28/40 blocks; map is 4x smaller in the test: crater 12, flatten 27, leaves 32, edge 48)");
+        int far = 0;
+        for (int dx = 33; dx <= 47; dx++) for (int dz = -3; dz <= 3; dz++) if (!l.getBlockState(new BlockPos(c.getX() - dx, atomGround, c.getZ() + dz)).isAir()) far++;
+        say((far > 0 ? "PASS" : "FAIL") + " far edge (33..47 blocks) is not flattened: " + far + " ground blocks standing");
+        int coarse = 0;
+        for (int dx = 33; dx <= 47; dx++) for (int dz = -20; dz <= 20; dz++) if (l.getBlockState(new BlockPos(c.getX() - dx, atomGround, c.getZ() + dz)).is(net.minecraft.world.level.block.Blocks.COARSE_DIRT)) coarse++;
+        say((coarse > 0 ? "PASS" : "FAIL") + " grass turned to coarse dirt near the edge: " + coarse + " blocks");
+        try { Files.write(FMLPaths.GAMEDIR.get().resolve("zaia_autotest.txt"), log, StandardCharsets.UTF_8); } catch (Exception ex) { ex.printStackTrace(); }
+    }
+
     private AutoTest() { }
 }
