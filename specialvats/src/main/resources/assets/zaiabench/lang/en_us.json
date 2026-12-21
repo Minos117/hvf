@@ -29,5 +29,11 @@
  "gui.zaiabench.tab.craft": "< CRAFT",
  "block.zaiabench.growth_1": "Growth Accelerator I",
  "block.zaiabench.growth_2": "Growth Accelerator II",
- "block.zaiabench.growth_3": "Growth Accelerator III"
+ "block.zaiabench.growth_3": "Growth Accelerator III",
+ "block.zaiabench.armor_bench": "Armor Workbench",
+ "block.zaiabench.tool_bench": "Tool Workbench",
+ "block.zaiabench.block_bench": "Block Workbench",
+ "gui.zaiabench.title.1": "Armor Workbench",
+ "gui.zaiabench.title.2": "Tool Workbench",
+ "gui.zaiabench.title.3": "Block Workbench"
 }

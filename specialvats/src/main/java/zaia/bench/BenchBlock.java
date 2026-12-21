@@ -28,9 +28,15 @@ public class BenchBlock extends Block {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, 3);
 
-    public BenchBlock() {
+    /** which recipes this bench shows: 0 weapons, 1 armor, 2 tools, 3 blocks and materials */
+    public final int kind;
+
+    public BenchBlock() { this(0); }
+
+    public BenchBlock(int kind) {
         super(Properties.of().mapColor(MapColor.WOOD).strength(2.5f, 6f).sound(SoundType.WOOD).noOcclusion());
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.SOUTH).setValue(PART, 0));
+        this.kind = kind;
     }
 
     @Override

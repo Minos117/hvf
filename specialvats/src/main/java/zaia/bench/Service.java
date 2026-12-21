@@ -23,8 +23,29 @@ final class Service {
 
     static boolean cook(ServerPlayer p, BlockPos o) { return p.serverLevel().getBlockState(o).getBlock() instanceof CookBlock; }
     static boolean food(Item it) { return it.isEdible(); }
-    /** workbench hides food, cooking station shows only food, Pip-Boy shows all */
-    static boolean allowed(ServerPlayer p, BlockPos o, Item it) { return pip(p, o) || cook(p, o) == food(it); }
+    static int benchKind(ServerPlayer p, BlockPos o) { return p.serverLevel().getBlockState(o).getBlock() instanceof BenchBlock b ? b.kind : 0; }
+
+    /** 0 weapons, 1 armor, 2 tools, 3 everything else (blocks, materials) */
+    static int kindOf(Item it) {
+        var k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(it);
+        java.util.Set<String> t = new java.util.HashSet<>();
+        if (k != null) java.util.Collections.addAll(t, k.getPath().split("_"));
+        if (it instanceof net.minecraft.world.item.ArmorItem || it instanceof net.minecraft.world.item.ShieldItem || it instanceof net.minecraft.world.item.ElytraItem || it instanceof net.minecraft.world.item.HorseArmorItem
+            || t.contains("helmet") || t.contains("chestplate") || t.contains("leggings") || t.contains("boots") || t.contains("armor")) return 1;
+        if (it instanceof net.minecraft.world.item.SwordItem || it instanceof net.minecraft.world.item.BowItem || it instanceof net.minecraft.world.item.CrossbowItem || it instanceof net.minecraft.world.item.TridentItem || it instanceof net.minecraft.world.item.ArrowItem
+            || t.contains("sword") || t.contains("dagger") || t.contains("spear") || t.contains("knife") || t.contains("bow") || t.contains("crossbow") || t.contains("arrow") || t.contains("bolt") || t.contains("katana") || t.contains("halberd")) return 0;
+        if (it instanceof net.minecraft.world.item.DiggerItem || it instanceof net.minecraft.world.item.ShearsItem || it instanceof net.minecraft.world.item.FlintAndSteelItem || it instanceof net.minecraft.world.item.FishingRodItem
+            || it instanceof net.minecraft.world.item.SpyglassItem || it instanceof net.minecraft.world.item.BucketItem || new net.minecraft.world.item.ItemStack(it).is(net.minecraft.tags.ItemTags.TOOLS)
+            || t.contains("pickaxe") || t.contains("axe") || t.contains("shovel") || t.contains("hoe") || t.contains("hammer") || t.contains("wrench") || t.contains("saw") || t.contains("sickle") || t.contains("paxel") || t.contains("compass") || t.contains("clock") || t.contains("brush")) return 2;
+        return 3;
+    }
+
+    /** cooking station shows only food; each bench shows its own kind (never food); Pip-Boy shows all */
+    static boolean allowed(ServerPlayer p, BlockPos o, Item it) {
+        if (pip(p, o)) return true;
+        if (cook(p, o)) return food(it);
+        return !food(it) && kindOf(it) == benchKind(p, o);
+    }
 
     static boolean valid(ServerPlayer p, BlockPos o) {
         if (pip(p, o)) return p.blockPosition().distManhattan(o) <= 4;
@@ -56,7 +77,7 @@ final class Service {
         Storage stg = storage(p, o);
         Map<Item, Integer> base = stg.count(p);
         boolean pipMode = pip(p, o);
-        String ck = p.getUUID() + ":" + o.asLong() + ":" + (cook(p, o) ? "c" : "w");
+        String ck = p.getUUID() + ":" + o.asLong() + ":" + (cook(p, o) ? "c" : "w" + benchKind(p, o));
         Object rm = p.serverLevel().getRecipeManager();
         Cached hit = LAST.get(ck);
         if (hit != null && hit.rm() != rm) { LAST.clear(); hit = null; }

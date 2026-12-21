@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "XXX",
+  "PTP",
+  "LLL"
+ ],
+ "key": {
+  "P": {
+   "tag": "minecraft:planks"
+  },
+  "T": {
+   "item": "minecraft:crafting_table"
+  },
+  "L": {
+   "tag": "minecraft:logs"
+  },
+  "X": {
+   "item": "minecraft:stone_bricks"
+  }
+ },
+ "result": {
+  "item": "zaiabench:block_bench"
+ }
+}

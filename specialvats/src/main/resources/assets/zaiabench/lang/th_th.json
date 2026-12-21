@@ -29,5 +29,11 @@
  "gui.zaiabench.tab.craft": "< คราฟต์",
  "block.zaiabench.growth_1": "ตัวเร่งพืช ขั้น I",
  "block.zaiabench.growth_2": "ตัวเร่งพืช ขั้น II",
- "block.zaiabench.growth_3": "ตัวเร่งพืช ขั้น III"
+ "block.zaiabench.growth_3": "ตัวเร่งพืช ขั้น III",
+ "block.zaiabench.armor_bench": "โต๊ะช่างเกราะ",
+ "block.zaiabench.tool_bench": "โต๊ะช่างเครื่องมือ",
+ "block.zaiabench.block_bench": "โต๊ะช่างบล็อก",
+ "gui.zaiabench.title.1": "โต๊ะช่างเกราะ",
+ "gui.zaiabench.title.2": "โต๊ะช่างเครื่องมือ",
+ "gui.zaiabench.title.3": "โต๊ะช่างบล็อก"
 }

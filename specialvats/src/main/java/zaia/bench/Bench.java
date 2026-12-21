@@ -25,6 +25,13 @@ public class Bench {
     public static final RegistryObject<Block> BLOCK = BLOCKS.register("workbench", BenchBlock::new);
     public static final RegistryObject<Item> ITEM = ITEMS.register("workbench", () -> new BlockItem(BLOCK.get(), new Item.Properties()));
 
+    public static final RegistryObject<Block> ARMOR = BLOCKS.register("armor_bench", () -> new BenchBlock(1));
+    public static final RegistryObject<Item> ARMOR_ITEM = ITEMS.register("armor_bench", () -> new BlockItem(ARMOR.get(), new Item.Properties()));
+    public static final RegistryObject<Block> TOOLS = BLOCKS.register("tool_bench", () -> new BenchBlock(2));
+    public static final RegistryObject<Item> TOOLS_ITEM = ITEMS.register("tool_bench", () -> new BlockItem(TOOLS.get(), new Item.Properties()));
+    public static final RegistryObject<Block> BUILD = BLOCKS.register("block_bench", () -> new BenchBlock(3));
+    public static final RegistryObject<Item> BUILD_ITEM = ITEMS.register("block_bench", () -> new BlockItem(BUILD.get(), new Item.Properties()));
+
     public static final RegistryObject<Block> COOK = BLOCKS.register("cooking_station", CookBlock::new);
     public static final RegistryObject<Item> COOK_ITEM = ITEMS.register("cooking_station", () -> new BlockItem(COOK.get(), new Item.Properties()));
 
@@ -57,7 +64,7 @@ public class Bench {
         MENUS.register(bus);
         Net.init();
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(ITEM); e.accept(VAULT_ITEM); e.accept(COOK_ITEM); e.accept(GROW1_ITEM); e.accept(GROW2_ITEM); e.accept(GROW3_ITEM); }
+            if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) { e.accept(ITEM); e.accept(ARMOR_ITEM); e.accept(TOOLS_ITEM); e.accept(BUILD_ITEM); e.accept(VAULT_ITEM); e.accept(COOK_ITEM); e.accept(GROW1_ITEM); e.accept(GROW2_ITEM); e.accept(GROW3_ITEM); }
         });
     }
 }

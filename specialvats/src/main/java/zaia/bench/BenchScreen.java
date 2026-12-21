@@ -131,8 +131,14 @@ public class BenchScreen extends Screen {
     private PipBtn allBtn;
     private Net.Detail detail;
 
+    private static String titleKey(BlockPos o) {
+        var lv = net.minecraft.client.Minecraft.getInstance().level;
+        int k = lv != null && lv.getBlockState(o).getBlock() instanceof BenchBlock b ? b.kind : 0;
+        return k == 0 ? "gui.zaiabench.title" : "gui.zaiabench.title." + k;
+    }
+
     BenchScreen(BlockPos origin, int radius, List<ResourceLocation> ids, List<ResourceLocation> others, boolean pip, boolean cook) {
-        super(Component.translatable(cook ? "gui.zaiabench.cook.title" : "gui.zaiabench.title"));
+        super(Component.translatable(cook ? "gui.zaiabench.cook.title" : titleKey(origin)));
         var lv = net.minecraft.client.Minecraft.getInstance().level;
         if (builtLevel != lv) { ORDER.clear(); TABS.clear(); builtLevel = lv; }      // the creative-tab order is rebuilt once per world, not on every open (that rebuild is slow with many mods)
         this.cook = cook;

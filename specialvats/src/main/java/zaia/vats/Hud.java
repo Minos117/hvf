@@ -94,13 +94,13 @@ public final class Hud {
         if (st.isEmpty()) return null;
         if (st.isDamageableItem()) {
             int left = st.getMaxDamage() - st.getDamageValue();
-            return new String[] {String.valueOf(left), String.valueOf(st.getMaxDamage()), left * 5 <= st.getMaxDamage() ? "R" : "G"};
+            return new String[] {null, String.valueOf((float) left / st.getMaxDamage()), left * 5 <= st.getMaxDamage() ? "R" : "G"};
         }
         if (st.getMaxStackSize() > 1) {
             int n = 0;
             for (var s : pl.getInventory().items) if (net.minecraft.world.item.ItemStack.isSameItemSameTags(s, st)) n += s.getCount();
             for (var s : pl.getInventory().offhand) if (net.minecraft.world.item.ItemStack.isSameItemSameTags(s, st)) n += s.getCount();
-            return new String[] {String.valueOf(st.getCount()), String.valueOf(n), "G"};
+            return new String[] {String.valueOf(n), null, "G"};
         }
         return null;
     }
@@ -143,10 +143,15 @@ public final class Hud {
         // ammo / durability / stack counter above the AP bar: 012 over a line over 106
         String[] c = counter(mc);
         if (c != null) {
-            int col = c[2].equals("R") ? 0xFFFF5A4A : PIP, xr = w - 14, w2 = Math.max(font.width(c[0]), font.width(c[1])) * 2;
-            big(g, font, c[0], xr, h - 78, 2f, col);
-            g.fill(xr - Math.max(w2, 36), h - 59, xr, h - 58, col);
-            big(g, font, c[1], xr, h - 55, 2f, col);
+            int col = c[2].equals("R") ? 0xFFFF5A4A : PIP, xr = w - 14;
+            if (c[0] == null) fbar(g, xr - 80, h - 62, 80, 6, Float.parseFloat(c[1]), col, false);      // durability: a bar, no numbers
+            else if (c[1] == null) big(g, font, c[0], xr, h - 66, 2f, col);                              // stack: total in inventory only
+            else {
+                int w2 = Math.max(font.width(c[0]), font.width(c[1])) * 2;
+                big(g, font, c[0], xr, h - 78, 2f, col);
+                g.fill(xr - Math.max(w2, 36), h - 59, xr, h - 58, col);
+                big(g, font, c[1], xr, h - 55, 2f, col);
+            }
         }
         // compass at the bottom centre: ticks every 15 degrees, letters every 45, hostile mobs as red marks
         int cw = 190, cx = w / 2 - cw / 2, cy = h - 22;
