@@ -32,7 +32,7 @@ import java.util.List;
 public final class AtomicBlast {
     /** the CI self test runs the same code on a 4x smaller map */
     /** blast radius in blocks: config/zaiagadgets-atomic-radius.txt (one number, 32..250, default 192) */
-    static int radius() {
+    static int defaultRadius() {
         if (System.getenv("ZAIA_AUTOTEST") != null) return 48;
         try {
             java.nio.file.Path f = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("zaiagadgets-atomic-radius.txt");
@@ -40,29 +40,37 @@ public final class AtomicBlast {
             return Math.max(32, Math.min(250, Integer.parseInt(java.nio.file.Files.readString(f).trim())));
         } catch (Throwable t) { return 192; }
     }
-    static final double K = 192.0 / radius();
-    static final int R = (int) (192 / K), CRATER = (int) (80 / K), BLAST = (int) (125 / K), LEAF = (int) (130 / K), RAD_TICKS = 20 * 60 * 20, DEPTH = (int) Math.min(60, 50 / K), THERMAL = (int) (170 / K);
+    static final int RAD_TICKS = 20 * 60 * 20;
     static final List<AtomicBlast> ACTIVE = new ArrayList<>();
     static final List<Zone> ZONES = new ArrayList<>();
-    private static int[] ORDER;
+    private static final java.util.Map<Integer, int[]> ORDERS = new java.util.HashMap<>();
     private static java.lang.reflect.Method RADM;
 
     final ServerLevel level;
     final BlockPos c;
-    int[] order = order();
+    final double K;
+    final int R, CRATER, BLAST, LEAF, DEPTH, THERMAL;
+    int[] order;
     int idx, wait, pass;
     List<Integer> retry = new ArrayList<>();
     long age;
 
     static final class Zone {
-        final ServerLevel level; final Vec3 c; int left = RAD_TICKS, age;
-        Zone(ServerLevel l, Vec3 c) { level = l; this.c = c; }
+        final ServerLevel level; final Vec3 c; final int R; int left = RAD_TICKS, age;
+        Zone(ServerLevel l, Vec3 c, int r) { level = l; this.c = c; R = r; }
     }
 
-    private AtomicBlast(ServerLevel l, BlockPos c) { level = l; this.c = c; }
+    private AtomicBlast(ServerLevel l, BlockPos c, int radius) {
+        level = l; this.c = c;
+        K = 192.0 / radius;
+        R = radius; CRATER = (int) (80 / K); BLAST = (int) (125 / K); LEAF = (int) (130 / K);
+        DEPTH = (int) Math.min(60, 50 / K); THERMAL = (int) (170 / K);
+        order = order(R);
+    }
 
-    private static int[] order() {
-        if (ORDER != null) return ORDER;
+    private static int[] order(int R) {
+        int[] cached = ORDERS.get(R);
+        if (cached != null) return cached;
         long[] a = new long[(2 * R + 1) * (2 * R + 1)];
         int n = 0;
         for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) {
@@ -72,7 +80,8 @@ public final class AtomicBlast {
         Arrays.sort(a, 0, n);
         int[] o = new int[n];
         for (int i = 0; i < n; i++) o[i] = (int) (a[i] & 0xFFFFF);
-        return ORDER = o;
+        ORDERS.put(R, o);
+        return o;
     }
 
     static void rad(ServerPlayer p, int n) {
@@ -84,9 +93,13 @@ public final class AtomicBlast {
         }
     }
 
-    public static void start(ServerLevel sl, Vec3 p) {
-        ACTIVE.add(new AtomicBlast(sl, BlockPos.containing(p)));
-        ZONES.add(new Zone(sl, p));
+    public static void start(ServerLevel sl, Vec3 p, int radius) {
+        radius = Math.max(32, Math.min(250, radius));
+        AtomicBlast bl = new AtomicBlast(sl, BlockPos.containing(p), radius);
+        final int R = bl.R, BLAST = bl.BLAST, THERMAL = bl.THERMAL;
+        final double K = bl.K;
+        ACTIVE.add(bl);
+        ZONES.add(new Zone(sl, p, R));
         sl.playSound(null, p.x, p.y, p.z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 300f, 0.4f);
         sl.playSound(null, p.x, p.y, p.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 300f, 0.5f);
         for (ServerPlayer pl : sl.players()) {
@@ -168,7 +181,7 @@ public final class AtomicBlast {
     }
 
     /** long jagged scorch/crack streaks running outwards from the crater, each ray has its own length */
-    private static boolean ray(int dx, int dz, double d) {
+    private boolean ray(int dx, int dz, double d) {
         if (d < CRATER + 24.0 / K || d > R) return false;
         double dn = d * K;
         double t = Math.atan2(dz, dx) / (2 * Math.PI) * 26 + 0.4 * Math.sin(dn * 0.045 + Math.atan2(dz, dx) * 3);
@@ -218,7 +231,7 @@ public final class AtomicBlast {
                 level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, cx + Math.cos(a) * capR * 0.7, cy + h + capR * 0.35, cz + Math.sin(a) * capR * 0.7, 5, 5, 3, 5, 0.004);
                 level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, cx + Math.cos(a) * capR * 0.35, cy + h + capR * 0.5, cz + Math.sin(a) * capR * 0.35, 2, 5, 3, 5, 0.003);
             }
-            if (age < 300) level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, cx, cy + 2, cz, 40, Math.min(R, age * 0.4), 1.5, Math.min(R, age * 0.4), 0.02);
+            if (age < 300) level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, cx, cy + 2, cz, 40, Math.min(z.R, age * 0.4), 1.5, Math.min(z.R, age * 0.4), 0.02);
         }
     }
 
@@ -248,7 +261,7 @@ public final class AtomicBlast {
             for (ServerPlayer p : srv.getPlayerList().getPlayers()) {
                 if (p.level() != z.level) continue;
                 double d = Math.sqrt(p.distanceToSqr(z.c));
-                if (d < R) { int n = (int) Math.round(60 * Math.pow(1 - d / R, 2) * (0.3 + 0.7 * life)); if (n > 0) rad(p, n); }
+                if (d < z.R) { int n = (int) Math.round(60 * Math.pow(1 - d / z.R, 2) * (0.3 + 0.7 * life)); if (n > 0) rad(p, n); }
             }
             return z.left <= 0;
         });

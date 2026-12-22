@@ -14,21 +14,26 @@ public class AtomicMenu extends AbstractContainerMenu {
     final ContainerData data;
     final BlockPos pos;
 
-    public AtomicMenu(int id, Inventory inv, BlockPos pos) { this(id, inv, pos, new SimpleContainerData(2)); }
+    public AtomicMenu(int id, Inventory inv, BlockPos pos) { this(id, inv, pos, new SimpleContainerData(3)); }
 
     public AtomicMenu(int id, Inventory inv, BlockPos pos, ContainerData d) {
         super(Reg.ATOMIC_MENU.get(), id);
         this.pos = pos;
         data = d;
         addDataSlots(d);
-        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 126 + r * 18));
-        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 184));
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 148 + r * 18));
+        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 206));
     }
 
     @Override
     public boolean clickMenuButton(Player p, int id) {
         if (!(p.level().getBlockEntity(pos) instanceof AtomicBomb.BE be)) return false;
         if (id >= 0 && id < AtomicBomb.DELAYS.length && be.left < 0) { be.idx = id; be.setChanged(); return true; }
+        if ((id == 20 || id == 21) && be.left < 0) {
+            be.radius = Math.max(32, Math.min(250, be.radius + (id == 21 ? 16 : -16)));
+            be.setChanged();
+            return true;
+        }
         if (id == 10 && be.left < 0) { be.arm(); return true; }
         if (id == 11 && be.left > 60) { be.left = -1; be.setChanged(); return true; }
         return false;

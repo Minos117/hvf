@@ -114,6 +114,8 @@ public final class AutoTestClient {
                 case 1685 -> shot(mc, "19e_atomic_logo");
                 case 1720 -> { mc.options.hideGui = false; server.execute(() -> AutoTest.atomicOpen(sp)); }
                 case 1760 -> shot(mc, "20_atomic_gui");
+                case 1762 -> server.execute(() -> AutoTest.atomicButton(sp, 21));
+                case 1764 -> server.execute(() -> AutoTest.atomicButton(sp, 20));
                 case 1765 -> server.execute(() -> AutoTest.atomicButton(sp, 0));
                 case 1770 -> server.execute(() -> AutoTest.atomicButton(sp, 10));
                 case 1790 -> shot(mc, "21_atomic_gui_armed");

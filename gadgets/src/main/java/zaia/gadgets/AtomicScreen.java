@@ -8,12 +8,12 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class AtomicScreen extends AbstractContainerScreen<AtomicMenu> {
     private final Button[] pre = new Button[AtomicBomb.DELAYS.length];
-    private Button go;
+    private Button go, less, more;
     private int confirm;
 
     public AtomicScreen(AtomicMenu m, Inventory inv, Component title) {
         super(m, inv, title);
-        imageWidth = 176; imageHeight = 206;
+        imageWidth = 176; imageHeight = 228;
         inventoryLabelY = 1000;
     }
 
@@ -29,6 +29,8 @@ public class AtomicScreen extends AbstractContainerScreen<AtomicMenu> {
             pre[i] = addRenderableWidget(Button.builder(Component.literal(name(AtomicBomb.DELAYS[i])), b -> press(id))
                 .bounds(leftPos + 8 + (i % 3) * 54, topPos + 58 + (i / 3) * 20, 52, 18).build());
         }
+        less = addRenderableWidget(Button.builder(Component.literal("-"), b -> press(20)).bounds(leftPos + 8, topPos + 124, 24, 18).build());
+        more = addRenderableWidget(Button.builder(Component.literal("+"), b -> press(21)).bounds(leftPos + 144, topPos + 124, 24, 18).build());
         go = addRenderableWidget(Button.builder(Component.literal("ARM"), b -> {
             if (menu.data.get(1) >= 0) { press(11); return; }
             if (confirm > 0) { press(10); confirm = 0; } else confirm = 60;
@@ -39,6 +41,8 @@ public class AtomicScreen extends AbstractContainerScreen<AtomicMenu> {
     protected void containerTick() {
         boolean armed = menu.data.get(1) >= 0;
         for (int i = 0; i < pre.length; i++) pre[i].active = !armed && menu.data.get(0) != i;
+        less.active = !armed && menu.data.get(2) > 32;
+        more.active = !armed && menu.data.get(2) < 250;
         if (confirm > 0) confirm--;
         go.active = !armed || menu.data.get(1) > 60;
         go.setMessage(Component.literal(armed ? "DISARM" : confirm > 0 ? "CONFIRM? CLICK AGAIN" : "ARM  (Fusion Atomic X)"));
@@ -57,6 +61,8 @@ public class AtomicScreen extends AbstractContainerScreen<AtomicMenu> {
         g.pose().scale(2f, 2f, 1);
         g.drawString(font, t, -font.width(t) / 2, 0, col, false);
         g.pose().popPose();
+        String rt = "RADIUS " + menu.data.get(2) + " m";
+        g.drawString(font, rt, leftPos + 88 - font.width(rt) / 2, topPos + 129, 0xFF1F9A40, false);
         String sub = armed ? "DETONATION COUNTDOWN" : "TIMER (not armed)";
         g.drawString(font, sub, leftPos + 88 - font.width(sub) / 2, topPos + 42, armed ? 0xFFFF7070 : 0xFF1F9A40, false);
     }

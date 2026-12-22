@@ -89,11 +89,11 @@ public class AtomicBomb extends BaseEntityBlock {
     }
 
     public static class BE extends BlockEntity {
-        int idx = 1, left = -1;
+        int idx = 1, left = -1, radius = AtomicBlast.defaultRadius();
         final net.minecraft.world.inventory.ContainerData data = new net.minecraft.world.inventory.ContainerData() {
-            @Override public int get(int i) { return i == 0 ? idx : left; }
+            @Override public int get(int i) { return i == 0 ? idx : i == 1 ? left : radius; }
             @Override public void set(int i, int v) { }
-            @Override public int getCount() { return 2; }
+            @Override public int getCount() { return 3; }
         };
         public BE(BlockPos p, BlockState s) { super(Reg.ATOMIC_BE.get(), p, s); }
 
@@ -119,12 +119,12 @@ public class AtomicBomb extends BaseEntityBlock {
             if (left <= 0) {
                 silent = true;
                 try { for (BlockPos q : all(worldPosition)) sl.setBlock(q, Blocks.AIR.defaultBlockState(), 2 | 16); } finally { silent = false; }
-                AtomicBlast.start(sl, new Vec3(cx, cy, cz));
+                AtomicBlast.start(sl, new Vec3(cx, cy, cz), radius);
             }
         }
 
-        @Override protected void saveAdditional(CompoundTag t) { super.saveAdditional(t); t.putInt("Idx", idx); t.putInt("Left", left); }
-        @Override public void load(CompoundTag t) { super.load(t); idx = Math.max(0, Math.min(DELAYS.length - 1, t.getInt("Idx"))); left = t.contains("Left") ? t.getInt("Left") : -1; }
+        @Override protected void saveAdditional(CompoundTag t) { super.saveAdditional(t); t.putInt("Idx", idx); t.putInt("Left", left); t.putInt("Radius", radius); }
+        @Override public void load(CompoundTag t) { super.load(t); idx = Math.max(0, Math.min(DELAYS.length - 1, t.getInt("Idx"))); left = t.contains("Left") ? t.getInt("Left") : -1; if (t.contains("Radius")) radius = Math.max(32, Math.min(250, t.getInt("Radius"))); }
     }
 
     /** places all 16 blocks at once */
