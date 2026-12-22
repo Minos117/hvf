@@ -152,7 +152,8 @@ public final class AtomicBlast {
         if (d <= CRATER) {
             double q = 1 - (d / CRATER) * (d / CRATER);
             double f = q * Math.sqrt(q);
-            int low = Math.max(minY + 6, (int) Math.round(ground - DEPTH * f));
+            // the bowl is measured from the ground level at ground zero, so buildings and hills inside it are cut away too
+            int low = Math.max(minY + 6, Math.min(ground, (int) Math.round(c.getY() - 2 - DEPTH * f)));
             clear(x, z, low, top);
         } else if (d <= BLAST) {
             double tt = (d - CRATER) / (BLAST - CRATER);
