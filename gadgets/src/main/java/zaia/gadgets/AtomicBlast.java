@@ -120,20 +120,7 @@ public final class AtomicBlast {
             double f = q * Math.sqrt(q);
             int low = Math.max(minY + 6, (int) Math.round(ground - DEPTH * f));
             clear(x, z, low, top);
-            int hh = Math.floorMod((x * 73856093) ^ (z * 19349663), 100);
-            BlockState fused = d <= 12.0 / K ? Blocks.LAVA.defaultBlockState()
-                    : hh < 35 ? Blocks.OBSIDIAN.defaultBlockState() : hh < 60 ? Blocks.BLACKSTONE.defaultBlockState()
-                    : hh < 80 ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.SMOOTH_BASALT.defaultBlockState();
-            level.setBlock(new BlockPos(x, low, z), fused, 2 | 16);
         } else if (d <= BLAST) {
-            if (d <= CRATER + 22.0 / K) {
-                double nz = 0.55 + 0.45 * Math.sin(x * 0.31 + Math.sin(z * 0.17) * 2) * Math.cos(z * 0.27 + Math.sin(x * 0.13) * 2);
-                int rim = (int) Math.round(4.0 / K * (1 - (d - CRATER) / (22.0 / K)) * (0.5 + nz) + rnd.nextInt(2) * (K > 1 ? 0 : 1));
-                for (int y = 1; y <= rim; y++) {
-                    int r = rnd.nextInt(10);
-                    level.setBlock(new BlockPos(x, ground + y, z), r < 5 ? Blocks.COARSE_DIRT.defaultBlockState() : r < 7 ? Blocks.ANDESITE.defaultBlockState() : r < 9 ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState(), 2 | 16);
-                }
-            }
             int depth = (int) Math.round(14 * (1 - (d - CRATER) / (BLAST - CRATER))) + 1;
             clear(x, z, ground - depth + 1, top);
             if (d > CRATER + 22.0 / K && rnd.nextInt(25) == 0) { BlockPos fp = new BlockPos(x, ground - depth + 2, z); if (level.getBlockState(fp).isAir()) level.setBlock(fp, Blocks.FIRE.defaultBlockState(), 2 | 16); }
@@ -205,15 +192,19 @@ public final class AtomicBlast {
         double cx = z.c.x, cy = z.c.y, cz = z.c.z;
         RandomSource rnd = level.random;
         for (ServerPlayer pl : level.players()) if (pl.distanceToSqr(cx, cy, cz) < 400 * 400) {
-            if (age < 1500) level.sendParticles(pl, ParticleTypes.FLAME, true, cx, cy + h * 0.35, cz, 24, 3 + capR / 10, h * 0.35, 3 + capR / 10, 0.04);
-            level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, cx, cy + h * 0.5, cz, (int) (30 * f) + 1, 3.5, h * 0.5, 3.5, 0.01);
-            for (int k = 0; k < 10; k++) {
+            if (age < 1500) level.sendParticles(pl, ParticleTypes.FLAME, true, cx, cy + h * 0.35, cz, 30, 3 + capR / 10, h * 0.35, 3 + capR / 10, 0.04);
+            // thick stem
+            level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, cx, cy + h * 0.5, cz, (int) (90 * f) + 1, 4.5 + capR / 12, h * 0.5, 4.5 + capR / 12, 0.01);
+            level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, cx, cy + h * 0.5, cz, (int) (14 * f), 4, h * 0.5, 4, 0.005);
+            // cap: dense rolling ring plus a filled dome
+            for (int k = 0; k < 18; k++) {
                 if (rnd.nextDouble() > f) continue;
-                double a = k * Math.PI / 5 + age * 0.01;
-                level.sendParticles(pl, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, cx + Math.cos(a) * capR, cy + h, cz + Math.sin(a) * capR, 1, 2.5, 3, 2.5, 0.005);
-                level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, cx + Math.cos(a) * capR * 0.6, cy + h + capR * 0.3, cz + Math.sin(a) * capR * 0.6, 2, 3, 2, 3, 0.005);
+                double a = k * Math.PI / 9 + age * 0.01;
+                level.sendParticles(pl, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, cx + Math.cos(a) * capR, cy + h, cz + Math.sin(a) * capR, 4, 4, 4, 4, 0.004);
+                level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, cx + Math.cos(a) * capR * 0.7, cy + h + capR * 0.35, cz + Math.sin(a) * capR * 0.7, 5, 5, 3, 5, 0.004);
+                level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, cx + Math.cos(a) * capR * 0.35, cy + h + capR * 0.5, cz + Math.sin(a) * capR * 0.35, 2, 5, 3, 5, 0.003);
             }
-            if (age < 300) level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, cx, cy + 2, cz, 30, Math.min(R, age * 0.4), 1.5, Math.min(R, age * 0.4), 0.02);
+            if (age < 300) level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, cx, cy + 2, cz, 40, Math.min(R, age * 0.4), 1.5, Math.min(R, age * 0.4), 0.02);
         }
     }
 
