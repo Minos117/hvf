@@ -161,6 +161,20 @@ public final class AtomicBlast {
             clear(x, z, ground - depth + 1, top);
             if (d > CRATER + 22.0 / K && rnd.nextInt(25) == 0) { BlockPos fp = new BlockPos(x, ground - depth + 2, z); if (level.getBlockState(fp).isAir()) level.setBlock(fp, Blocks.FIRE.defaultBlockState(), 2 | 16); }
         } else {
+            if (d <= THERMAL || d < R) {
+                // blast wave shatters buildings: most frail blocks vanish, some stay as ruined skeleton
+                double pb = d <= THERMAL ? 0.9 * (1 - (d - BLAST) / (double) (THERMAL - BLAST)) + 0.15 : 0.0;
+                double pg = d <= THERMAL ? 0.95 : 0.6 * (1 - (d - THERMAL) / (double) (R - THERMAL));
+                BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos();
+                for (int y = top; y > ground - 22 && y > minY + 5; y--) {
+                    mp.set(x, y, z);
+                    BlockState bs = level.getBlockState(mp);
+                    if (bs.isAir()) continue;
+                    boolean glass = bs.is(BlockTags.IMPERMEABLE);
+                    if (glass ? rnd.nextDouble() < pg : (pb > 0 && frail(bs) && rnd.nextDouble() < Math.min(0.97, pb + Math.max(0, y - ground + 8) * 0.01)))
+                        level.setBlock(mp, Blocks.AIR.defaultBlockState(), 2 | 16);
+                }
+            }
             if (d <= THERMAL) {
                 double th = 1 - d / THERMAL;
                 for (int y = top; y > ground; y--) {
@@ -193,6 +207,14 @@ public final class AtomicBlast {
         }
     }
 
+    private static boolean frail(BlockState s) {
+        return s.is(BlockTags.PLANKS) || s.is(BlockTags.WOODEN_STAIRS) || s.is(BlockTags.WOODEN_SLABS) || s.is(BlockTags.WOODEN_DOORS)
+            || s.is(BlockTags.WOODEN_FENCES) || s.is(BlockTags.WOODEN_TRAPDOORS) || s.is(BlockTags.WOOL) || s.is(BlockTags.BEDS)
+            || s.is(BlockTags.STAIRS) || s.is(BlockTags.SLABS) || s.is(BlockTags.WALLS) || s.is(BlockTags.DOORS) || s.is(BlockTags.FENCES)
+            || s.is(Blocks.COBBLESTONE) || s.is(Blocks.MOSSY_COBBLESTONE) || s.is(Blocks.STONE_BRICKS) || s.is(Blocks.BRICKS)
+            || s.is(Blocks.TORCH) || s.is(Blocks.WALL_TORCH) || s.is(Blocks.LANTERN) || s.is(Blocks.BOOKSHELF) || s.is(Blocks.HAY_BLOCK);
+    }
+
     /** long jagged scorch/crack streaks running outwards from the crater, each ray has its own length */
     private boolean ray(int dx, int dz, double d) {
         if (d < CRATER + 24.0 / K || d > R) return false;
@@ -223,6 +245,7 @@ public final class AtomicBlast {
 
     /** the mushroom cloud stays up about 4 minutes (3 min full, then it thins out) */
     static final int CLOUD = 4800;
+    static final int FALLOUT = 6000;
     static void cloud(Zone z) {
         int age = z.age;
         double f = age < 3000 ? 1 : Math.max(0, 1 - (age - 3000) / 1800.0);
@@ -231,20 +254,36 @@ public final class AtomicBlast {
         ServerLevel level = z.level;
         double cx = z.c.x, cy = z.c.y, cz = z.c.z;
         RandomSource rnd = level.random;
+        // orange fire colour cooling to dark brown as the cloud ages
+        double cool = Math.min(1, age / 2400.0);
+        var orange = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1f - 0.55f * (float) cool, 0.45f - 0.25f * (float) cool, 0.08f), 4f);
         for (ServerPlayer pl : level.players()) if (pl.distanceToSqr(cx, cy, cz) < 400 * 400) {
             if (age < 1500) level.sendParticles(pl, ParticleTypes.FLAME, true, cx, cy + h * 0.35, cz, 30, 3 + capR / 10, h * 0.35, 3 + capR / 10, 0.04);
-            // thick stem
-            level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, cx, cy + h * 0.5, cz, (int) (90 * f) + 1, 4.5 + capR / 12, h * 0.5, 4.5 + capR / 12, 0.01);
-            level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, cx, cy + h * 0.5, cz, (int) (14 * f), 4, h * 0.5, 4, 0.005);
-            // cap: dense rolling ring plus a filled dome
+            // stem: orange glow inside the smoke
+            level.sendParticles(pl, orange, true, cx, cy + h * 0.5, cz, (int) (70 * f) + 1, 3.5 + capR / 14, h * 0.5, 3.5 + capR / 14, 0);
+            level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, cx, cy + h * 0.5, cz, (int) (60 * f) + 1, 4.5 + capR / 12, h * 0.5, 4.5 + capR / 12, 0.01);
+            level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, cx, cy + h * 0.5, cz, (int) (10 * f), 4, h * 0.5, 4, 0.005);
+            // cap: orange rolling ring plus a filled dome
             for (int k = 0; k < 18; k++) {
                 if (rnd.nextDouble() > f) continue;
                 double a = k * Math.PI / 9 + age * 0.01;
-                level.sendParticles(pl, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, cx + Math.cos(a) * capR, cy + h, cz + Math.sin(a) * capR, 4, 4, 4, 4, 0.004);
-                level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, cx + Math.cos(a) * capR * 0.7, cy + h + capR * 0.35, cz + Math.sin(a) * capR * 0.7, 5, 5, 3, 5, 0.004);
-                level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, cx + Math.cos(a) * capR * 0.35, cy + h + capR * 0.5, cz + Math.sin(a) * capR * 0.35, 2, 5, 3, 5, 0.003);
+                level.sendParticles(pl, orange, true, cx + Math.cos(a) * capR, cy + h, cz + Math.sin(a) * capR, 6, 4, 4, 4, 0);
+                level.sendParticles(pl, orange, true, cx + Math.cos(a) * capR * 0.7, cy + h + capR * 0.35, cz + Math.sin(a) * capR * 0.7, 5, 5, 3, 5, 0);
+                level.sendParticles(pl, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, cx + Math.cos(a) * capR, cy + h, cz + Math.sin(a) * capR, 3, 4, 4, 4, 0.004);
+                level.sendParticles(pl, ParticleTypes.LARGE_SMOKE, true, cx + Math.cos(a) * capR * 0.7, cy + h + capR * 0.35, cz + Math.sin(a) * capR * 0.7, 4, 5, 3, 5, 0.004);
             }
             if (age < 300) level.sendParticles(pl, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, cx, cy + 2, cz, 40, Math.min(z.R, age * 0.4), 1.5, Math.min(z.R, age * 0.4), 0.02);
+        }
+    }
+
+    /** green radioactive dust drifting down around players inside the zone, for about 5 minutes */
+    static void fallout(Zone z) {
+        double f = Math.max(0.15, 1 - z.age / (double) FALLOUT);
+        var dust = new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.LIME_CONCRETE_POWDER.defaultBlockState());
+        for (ServerPlayer pl : z.level.players()) {
+            if (pl.distanceToSqr(z.c.x, pl.getY(), z.c.z) > (double) z.R * z.R) continue;
+            z.level.sendParticles(pl, dust, true, pl.getX(), pl.getY() + 14, pl.getZ(), (int) (28 * f) + 2, 22, 8, 22, 0);
+            z.level.sendParticles(pl, ParticleTypes.ASH, true, pl.getX(), pl.getY() + 8, pl.getZ(), (int) (20 * f) + 2, 20, 8, 20, 0);
         }
     }
 
@@ -267,7 +306,7 @@ public final class AtomicBlast {
 
     static void tickAll(MinecraftServer srv) {
         ACTIVE.removeIf(AtomicBlast::step);
-        for (Zone z : ZONES) if (z.age < CLOUD) { z.age++; if (z.age % 3 == 0) cloud(z); }
+        for (Zone z : ZONES) if (z.age < FALLOUT) { z.age++; if (z.age < CLOUD && z.age % 3 == 0) cloud(z); if (z.age % 5 == 0) fallout(z); }
         if (ZONES.isEmpty() || srv.getTickCount() % 20 != 0) return;
         ZONES.removeIf(z -> {
             z.left -= 20;
