@@ -1,0 +1,84 @@
+creating test world
+joined world
+origin 0, -60, 9
+station WOOD placed at -9, -60, 13
+station STONE placed at -4, -60, 13
+station ORE placed at 1, -60, 13
+station FARM placed at 6, -60, 13
+ally husk is ally=true, spider spawned
+threw Poke Ball at server tick 71
+after normal Poke Ball: wither alive=true, master balls with a mob in inventory=0, balls still flying=0, server tick=187
+threw Master Ball at server tick 193
+screenshot 01_overview
+screenshot 02_station_wood
+screenshot 03_station_stone
+screenshot 04_station_ore
+after Master Ball: wither alive=false, master balls with a mob in inventory=1, balls still flying=0, server tick=597
+screenshot 10_closeup_pillar
+screenshot 06_ally_fight
+screenshot 11_closeup_rocks
+screenshot 07_gui_logging
+screenshot 08_gui_ore
+screenshot 09_gui_farm
+screenshot 12_ally_panel
+PASS uncatchable (trade/ride): villager=true horse=true pig=true trader=true, zombie catchable=true
+TACZ glock_17 index found=true ammo=tacz:9mm isGun=true damage=6.0
+panel status: matching box=0 (0 ready), wrong ammo=2 (2), empty box=3 (3), nothing=1 (1)
+infinity generator placed=true block=Block{zaiagadgets:infinity_generator}
+cobble melter placed=true block=Block{zaiacrusher:cobble_melter}
+cobble pushed into melter top: 256
+drone placed=true block=Block{zaiagadgets:drone}
+PASS battery III holds 16x battery I (40000 -> 640000)
+PASS infinity battery gave 5000 FE and still has 40000/40000
+PASS C key: both hands emptied=true, items in backpack=true, C again gave them back=true
+Workbench recipes with NBT results (TACZ guns need TACZ, not in this test): 3
+PASS Workbench recipes: 842 items, furnace (glass)=true, stonecutter (stone brick wall)=true, crafting (chest)=true
+Fusion Core bomb thrown at -40, -60, 49 dirt below=Block{minecraft:dirt}
+screenshot 13_infinity_generator_and_melter
+screenshot 14_infinity_generator_close
+screenshot 15_drone
+screenshot 16_sentry_mount
+PASS survival: ally zombie next to its owner, owner health 20.0 -> 20.0, still targeting owner=false
+PASS ally husk alive=true pos=-20, -60, -13
+PASS spider killed by ally=true
+PASS Ball button put the husk back into a ball: true
+PASS ally skeleton with a TACZ Glock killed the zombie: zombie alive=false, rounds left in box 26/30, ally alive=true
+PASS Fusion Core bomb exploded and broke blocks: crater at center=true, 6 blocks out=true, bomb entities left=0
+PASS Fusion Generator (with a Fusion Core) powered the melter: melter FE=999990
+PASS Cobble Melter made lava: 3000 mB
+PASS drone block with the new model placed
+---- results after 1260 ticks ----
+PASS WOOD: status=0 made=21 life 120000 -> 118740 food left=4 | 14x birch_log, 2x birch_sapling, 5x stick, 
+PASS STONE: status=0 made=140 life 120000 -> 118740 food left=4 | 64x cobblestone, 64x cobblestone, 12x cobblestone, 
+PASS ORE: status=0 made=8 life 120000 -> 119118 food left=4 | 8x raw_iron, 
+PASS FARM: status=0 made=57 life 120000 -> 118740 food left=4 | 5x wheat, 14x wheat_seeds, 20x carrot, 18x potato, 
+owner health=20.0
+ally life left (ticks)=118780
+screenshot 17_gun_ally_panel
+VATS recipes: TACZ sub-items with recipes=201, 'glock' -> tacz:glock_17 recipes=1 ingredients=1
+screenshot 18_vats_recipes_glock
+atomic hill built, ground y=-37, leaves=222
+PASS Fusion Atomic X placed as 2x4x2: parts=16/16
+screenshot 19_atomic_model
+screenshot 19b_atomic_model_other_side
+screenshot 19c_atomic_top_low
+screenshot 19d_atomic_top_down
+screenshot 19e_atomic_logo
+PASS right click opened the Fusion Atomic X screen (result CONSUME)
+PASS screen button 21 accepted; delay index/left ticks = ok (AtomicMenu)
+screenshot 20_atomic_gui
+PASS screen button 20 accepted; delay index/left ticks = ok (AtomicMenu)
+PASS screen button 0 accepted; delay index/left ticks = ok (AtomicMenu)
+PASS screen button 10 accepted; delay index/left ticks = ok (AtomicMenu)
+screenshot 21_atomic_gui_armed
+screenshot 21b_atomic_before_boom
+screenshot 22_atomic_boom_start
+screenshot 23_atomic_shockwave
+screenshot 24_atomic_aftermath
+screenshot 25_atomic_crater
+PASS bomb blocks removed after the countdown
+PASS crater is deep but does not reach bedrock: first solid block going down is y=-49 (bedrock top -60, ground was -37)
+PASS bedrock layer untouched
+leaves left 27/222 (trees at 20/28/40 blocks; map is 4x smaller in the test: crater 20, flatten 31, leaves 32, edge 48)
+PASS far edge (33..47 blocks) is not flattened: 96 ground blocks standing
+PASS grass turned to coarse dirt near the edge: 129 blocks

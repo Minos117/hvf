@@ -1,0 +1,300 @@
+[14:26:56] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key cookInterval was corrected from null to its default, 40. 
+[14:26:56] [modloading-worker-0/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key cookCost was corrected from null to its default, 100. 
+[14:26:56] [Worker-Main-3/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.0.06.hex, loading
+[14:26:57] [Worker-Main-1/WARN] [minecraft/SpriteLoader]: Texture zaiagadgets:block/generator with size 39x39 limits mip level from 4 to 0
+[14:26:58] [Render thread/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:shoot_cool_down for minecraft:living_entity
+[14:26:58] [Render thread/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:melee_cool_down for minecraft:living_entity
+[14:26:58] [Render thread/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:reload_state for minecraft:living_entity
+[14:26:58] [Render thread/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:aiming_progress for minecraft:living_entity
+[14:26:58] [Render thread/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:draw_cool_down for minecraft:living_entity
+[14:26:58] [Render thread/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:is_aiming for minecraft:living_entity
+[14:26:58] [Render thread/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:sprint_time for minecraft:living_entity
+[14:26:58] [Render thread/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:is_bolting for minecraft:living_entity
+[14:26:58] [Render thread/INFO] [tacz/SYNCED_ENTITY_DATA_TAC_COPY]: Registered synced data key tacz:throwable_using for minecraft:living_entity
+[14:26:58] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[14:26:58] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Found status: OUTDATED Current: 47.4.0 Target: 47.4.32
+[14:27:06] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[14:27:06] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[14:27:06] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:283) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
+	at com.mojang.blaze3d.audio.Library.init(Library.java:153) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
+	at net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:104) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:96) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:125) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
+	at net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:40) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
+	at net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:13) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading}
+	at java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718) ~[?:?] {}
+	at java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482) ~[?:?] {}
+	at net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$new$3(SimpleReloadInstance.java:69) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading}
+	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:156) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading,re:mixin}
+	at net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:130) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:115) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:accesstransformer:B,re:mixin,pl:accesstransformer:B}
+	at net.minecraft.client.Minecraft.runTick(Minecraft.java:1106) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at net.minecraft.client.Minecraft.run(Minecraft.java:718) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A}
+	at net.minecraft.client.main.Main.main(Main.java:218) ~[forge-1.20.1-47.4.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?] {}
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?] {}
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:111) ~[fmlloader-1.20.1-47.4.0.jar:?] {}
+	at net.minecraftforge.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:99) ~[fmlloader-1.20.1-47.4.0.jar:?] {}
+	at net.minecraftforge.fml.loading.targets.ForgeClientUserdevLaunchHandler.devService(ForgeClientUserdevLaunchHandler.java:19) ~[fmlloader-1.20.1-47.4.0.jar:?] {}
+	at net.minecraftforge.fml.loading.targets.CommonDevLaunchHandler.lambda$makeService$7(CommonDevLaunchHandler.java:135) ~[fmlloader-1.20.1-47.4.0.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.Launcher.run(Launcher.java:108) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.Launcher.main(Launcher.java:78) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141) ~[bootstraplauncher-1.1.2.jar:?] {}
+[14:27:06] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[14:27:06] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[14:27:06] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[14:27:06] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[14:27:06] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[14:27:06] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[14:27:06] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[14:27:06] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[14:27:06] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[14:27:06] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[14:27:07] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x128x0 minecraft:textures/atlas/particles.png-atlas
+[14:27:07] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x0 minecraft:textures/atlas/paintings.png-atlas
+[14:27:07] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[14:27:11] [Render thread/INFO] [simplebedrockmodel/]: Loaded 2 particle definitions
+[14:27:11] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x0 jei:textures/atlas/gui.png-atlas
+[ZAIA-AUTOTEST] creating test world
+[14:27:11] [Render thread/INFO] [tacz/GunPackFinder]: Start scanning for gun packs in /home/runner/work/hvf/hvf/pokeball/run/tacz
+[14:27:11] [Render thread/INFO] [tacz/GunPackFinder]: - tacz_default_gun, Main namespace: tacz
+[14:27:11] [Render thread/INFO] [tacz/GunPackFinder]: Found 1 possible gunpack(s) and added them to resource set.
+[14:27:12] [Realms Notification Availability checker #1/INFO] [mojang/RealmsClient]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[14:27:12] [Render thread/INFO] [minecraft/MinecraftServer]: Found new data pack tacz_resources, loading it automatically
+[14:27:13] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 8 recipes
+[14:27:13] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 1294 advancements
+[14:27:13] [Render thread/INFO] [tacz/]: Prepared gun pack sync: 205759 bytes -> 27299 compressed bytes, 1 part(s)
+[14:27:14] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.20.1
+[14:27:14] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./saves/zaia_autotest/serverconfig/tacz-server.toml is not correct. Correcting
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key interact_key was corrected from null to its default, SimpleCommentedConfig:{}. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key interact_key.InteractKeyWhitelistBlocks was corrected from null to its default, []. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key interact_key.InteractKeyWhitelistEntities was corrected from null to its default, []. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key interact_key.InteractKeyBlacklistBlocks was corrected from null to its default, []. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key interact_key.InteractKeyBlacklistEntities was corrected from null to its default, []. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun_pegboard was corrected from null to its default, SimpleCommentedConfig:{}. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun_pegboard.GunPegboardWhitelistItems was corrected from null to its default, []. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key gun_pegboard.GunPegboardBlacklistItems was corrected from null to its default, []. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key base_multiplier was corrected from null to its default, SimpleCommentedConfig:{}. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key base_multiplier.DamageBaseMultiplier was corrected from null to its default, 1.0. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key base_multiplier.ArmorIgnoreBaseMultiplier was corrected from null to its default, 1.0. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key base_multiplier.HeadShotBaseMultiplier was corrected from null to its default, 1.0. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key base_multiplier.WeightSpeedMultiplier was corrected from null to its default, 0.015. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc was corrected from null to its default, SimpleCommentedConfig:{}. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.HeadShotAABB was corrected from null to its default, []. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.AmmoBoxStackSize was corrected from null to its default, 3. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.ClientGunPackDownloadUrls was corrected from null to its default, []. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.EnableCrawl was corrected from null to its default, true. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.EnableCrawlWithoutGun was corrected from null to its default, true. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.CrawlMaxUpAngle was corrected from null to its default, 45.0. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.CrawlMaxDownAngle was corrected from null to its default, 30.0. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.UseHipFireInaccuracyWhileAirborne was corrected from null to its default, false. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.EnableDefaultGunSmithTableFilter was corrected from null to its default, true. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.BulletHitBlockEffectSendDistance was corrected from null to its default, 128. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.ServerShootNetworkCheck was corrected from null to its default, true. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key misc.ServerShootCooldownCheck was corrected from null to its default, true. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./saves/zaia_autotest/serverconfig/forge-server.toml is not correct. Correcting
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[14:27:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.useItemWithDurationZero was corrected from null to its default, false. 
+[14:27:15] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[14:27:16] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[14:27:16] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[14:27:16] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 15%
+[14:27:17] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 53%
+[14:27:17] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 93%
+[14:27:17] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[14:27:17] [Render thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 2039 ms
+[14:27:17] [Server thread/INFO] [minecraft/IntegratedServer]: Changing view distance to 5, from 10
+[14:27:17] [Server thread/INFO] [minecraft/IntegratedServer]: Changing simulation distance to 5, from 0
+[14:27:18] [Render thread/WARN] [io.ne.ut.in.SystemPropertyUtil/]: Unable to parse the boolean system property 'java.net.preferIPv6Addresses':system - using the default value: false
+[14:27:18] [Netty Local Client IO #0/INFO] [ne.mi.ne.NetworkHooks/]: Connected to a modded server.
+[14:27:18] [Server thread/INFO] [minecraft/PlayerList]: Dev[local:E:7fa02531] logged in with entity id 1 at (0.5, -60.0, 9.5)
+[14:27:18] [Server thread/INFO] [minecraft/MinecraftServer]: Dev joined the game
+[14:27:22] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Starting JEI...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Configuring JEI...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Configuring JEI took 1.009 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering item subtypes...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering item subtypes took 3.553 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering fluid subtypes...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering fluid subtypes took 403.0 microseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering ingredients...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering ingredients: jei:minecraft took 106.3 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering ingredients took 107.1 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering extra ingredients...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering extra ingredients took 379.7 microseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering search ingredient aliases...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering search ingredient aliases took 1.241 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering Mod Info...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering Mod Info took 360.1 microseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering categories...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering categories: jei:minecraft took 30.08 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering categories took 46.93 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering vanilla category extensions...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering vanilla category extensions took 5.994 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering recipe catalysts...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering recipe catalysts took 3.107 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building recipe registry...
+[14:27:22] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building recipe registry took 14.26 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering advanced plugins...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.re.AdvancedRegistration/]: Added typed recipe manager plugin: class mezz.jei.library.plugins.vanilla.crafting.FireworkStarRecipeManagerPlugin
+[14:27:22] [Render thread/INFO] [me.je.li.lo.re.AdvancedRegistration/]: Added typed recipe manager plugin: class mezz.jei.library.plugins.vanilla.crafting.FireworkRocketRecipeManagerPlugin
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering advanced plugins took 2.842 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering recipes...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering recipes: jei:minecraft took 476.3 milliseconds
+[14:27:22] [Render thread/INFO] [tacz/]: JEI query timings (ms): workbench/crafting=12, attachment build=18 (70 guns, 111 attachments, 7770 checks), attachment register=25, gun-attachment register=12, gun-ammo build=1, gun-ammo register=1, ammo build=1, ammo register=0
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering recipes: tacz:jei took 75.30 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering recipes: jei:internal took 28.09 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering recipes took 581.1 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering recipes transfer handlers...
+[14:27:22] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering recipes transfer handlers took 4.437 milliseconds
+[14:27:22] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building runtime...
+[14:27:23] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering gui handlers...
+[14:27:23] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering gui handlers took 9.747 milliseconds
+[14:27:23] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering advanced search...
+[14:27:23] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering advanced search took 1.674 milliseconds
+[14:27:23] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering Runtime...
+[14:27:23] [Render thread/INFO] [me.je.gu.st.JeiGuiStarter/]: Starting JEI GUI
+[14:27:23] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building ingredient list...
+[14:27:23] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building ingredient list took 32.56 milliseconds
+[14:27:23] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building ingredient filter...
+[14:27:23] [Render thread/INFO] [me.je.gu.in.IngredientFilter/]: Adding 1843 ingredients
+[14:27:23] [Render thread/INFO] [me.je.gu.in.IngredientFilter/]: Added 1843 ingredients
+[14:27:23] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building ingredient filter took 461.3 milliseconds
+[14:27:23] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering Runtime: jei:forge_gui took 599.7 milliseconds
+[14:27:23] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering Runtime took 605.2 milliseconds
+[14:27:23] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building runtime took 695.1 milliseconds
+[14:27:23] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Sending Runtime...
+[14:27:23] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Sending Runtime took 1.195 milliseconds
+[14:27:23] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Starting JEI took 1.543 seconds
+[14:27:23] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 2 advancements
+[ZAIA-AUTOTEST] joined world
+[14:27:25] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 15 advancements
+[ZAIA-AUTOTEST] origin 0, -60, 9
+[ZAIA-AUTOTEST] station WOOD placed at -9, -60, 13
+[ZAIA-AUTOTEST] station STONE placed at -4, -60, 13
+[ZAIA-AUTOTEST] station ORE placed at 1, -60, 13
+[ZAIA-AUTOTEST] station FARM placed at 6, -60, 13
+[ZAIA-AUTOTEST] ally husk is ally=true, spider spawned
+[ZAIA-AUTOTEST] threw Poke Ball at server tick 71
+[ZAIA-AUTOTEST] after normal Poke Ball: wither alive=true, master balls with a mob in inventory=0, balls still flying=0, server tick=187
+[ZAIA-AUTOTEST] threw Master Ball at server tick 193
+[ZAIA-AUTOTEST] screenshot 01_overview
+[ZAIA-AUTOTEST] screenshot 02_station_wood
+[ZAIA-AUTOTEST] screenshot 03_station_stone
+[ZAIA-AUTOTEST] screenshot 04_station_ore
+[ZAIA-AUTOTEST] after Master Ball: wither alive=false, master balls with a mob in inventory=1, balls still flying=0, server tick=597
+[ZAIA-AUTOTEST] screenshot 10_closeup_pillar
+[ZAIA-AUTOTEST] screenshot 06_ally_fight
+[ZAIA-AUTOTEST] screenshot 11_closeup_rocks
+[ZAIA-AUTOTEST] screenshot 07_gui_logging
+[ZAIA-AUTOTEST] screenshot 08_gui_ore
+[ZAIA-AUTOTEST] screenshot 09_gui_farm
+[ZAIA-AUTOTEST] screenshot 12_ally_panel
+[ZAIA-AUTOTEST] PASS uncatchable (trade/ride): villager=true horse=true pig=true trader=true, zombie catchable=true
+[ZAIA-AUTOTEST] TACZ glock_17 index found=true ammo=tacz:9mm isGun=true damage=6.0
+[ZAIA-AUTOTEST] panel status: matching box=0 (0 ready), wrong ammo=2 (2), empty box=3 (3), nothing=1 (1)
+[ZAIA-AUTOTEST] infinity generator placed=true block=Block{zaiagadgets:infinity_generator}
+[ZAIA-AUTOTEST] cobble melter placed=true block=Block{zaiacrusher:cobble_melter}
+[ZAIA-AUTOTEST] cobble pushed into melter top: 256
+[ZAIA-AUTOTEST] drone placed=true block=Block{zaiagadgets:drone}
+[ZAIA-AUTOTEST] PASS battery III holds 16x battery I (40000 -> 640000)
+[ZAIA-AUTOTEST] PASS infinity battery gave 5000 FE and still has 40000/40000
+[ZAIA-AUTOTEST] PASS C key: both hands emptied=true, items in backpack=true, C again gave them back=true
+[14:28:13] [Server thread/INFO] [za.be.Planner/]: [zaiabench] skipped custom: 16 total; gear examples: []
+[14:28:13] [Server thread/INFO] [za.be.Planner/]: [zaiabench] recipes indexed: 1203 of 1449 crafting recipes (0 errors), 842 result items
+[14:28:13] [Server thread/INFO] [za.be.Planner/]: [zaiabench] recipes with NBT results (guns etc.): 3
+[ZAIA-AUTOTEST] Workbench recipes with NBT results (TACZ guns need TACZ, not in this test): 3
+[ZAIA-AUTOTEST] PASS Workbench recipes: 842 items, furnace (glass)=true, stonecutter (stone brick wall)=true, crafting (chest)=true
+[14:28:13] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 17 advancements
+[ZAIA-AUTOTEST] Fusion Core bomb thrown at -40, -60, 49 dirt below=Block{minecraft:dirt}
+[ZAIA-AUTOTEST] screenshot 13_infinity_generator_and_melter
+[ZAIA-AUTOTEST] screenshot 14_infinity_generator_close
+[ZAIA-AUTOTEST] screenshot 15_drone
+[ZAIA-AUTOTEST] screenshot 16_sentry_mount
+[ZAIA-AUTOTEST] PASS survival: ally zombie next to its owner, owner health 20.0 -> 20.0, still targeting owner=false
+[ZAIA-AUTOTEST] PASS ally husk alive=true pos=-20, -60, -13
+[ZAIA-AUTOTEST] PASS spider killed by ally=true
+[ZAIA-AUTOTEST] PASS Ball button put the husk back into a ball: true
+[ZAIA-AUTOTEST] PASS ally skeleton with a TACZ Glock killed the zombie: zombie alive=false, rounds left in box 26/30, ally alive=true
+[ZAIA-AUTOTEST] PASS Fusion Core bomb exploded and broke blocks: crater at center=true, 6 blocks out=true, bomb entities left=0
+[ZAIA-AUTOTEST] PASS Fusion Generator (with a Fusion Core) powered the melter: melter FE=999990
+[ZAIA-AUTOTEST] PASS Cobble Melter made lava: 3000 mB
+[ZAIA-AUTOTEST] PASS drone block with the new model placed
+[ZAIA-AUTOTEST] ---- results after 1260 ticks ----
+[ZAIA-AUTOTEST] PASS WOOD: status=0 made=21 life 120000 -> 118740 food left=4 | 14x birch_log, 2x birch_sapling, 5x stick, 
+[ZAIA-AUTOTEST] PASS STONE: status=0 made=140 life 120000 -> 118740 food left=4 | 64x cobblestone, 64x cobblestone, 12x cobblestone, 
+[ZAIA-AUTOTEST] PASS ORE: status=0 made=8 life 120000 -> 119118 food left=4 | 8x raw_iron, 
+[ZAIA-AUTOTEST] PASS FARM: status=0 made=57 life 120000 -> 118740 food left=4 | 5x wheat, 14x wheat_seeds, 20x carrot, 18x potato, 
+[ZAIA-AUTOTEST] owner health=20.0
+[ZAIA-AUTOTEST] ally life left (ticks)=118780
+[ZAIA-AUTOTEST] screenshot 17_gun_ally_panel
+[ZAIA-AUTOTEST] VATS recipes: TACZ sub-items with recipes=201, 'glock' -> tacz:glock_17 recipes=1 ingredients=1
+[ZAIA-AUTOTEST] screenshot 18_vats_recipes_glock
+[ZAIA-AUTOTEST] atomic hill built, ground y=-37, leaves=222
+[ZAIA-AUTOTEST] PASS Fusion Atomic X placed as 2x4x2: parts=16/16
+[ZAIA-AUTOTEST] screenshot 19_atomic_model
+[ZAIA-AUTOTEST] screenshot 19b_atomic_model_other_side
+[ZAIA-AUTOTEST] screenshot 19c_atomic_top_low
+[ZAIA-AUTOTEST] screenshot 19d_atomic_top_down
+[ZAIA-AUTOTEST] screenshot 19e_atomic_logo
+[ZAIA-AUTOTEST] PASS right click opened the Fusion Atomic X screen (result CONSUME)
+[ZAIA-AUTOTEST] PASS screen button 21 accepted; delay index/left ticks = ok (AtomicMenu)
+[ZAIA-AUTOTEST] screenshot 20_atomic_gui
+[ZAIA-AUTOTEST] PASS screen button 20 accepted; delay index/left ticks = ok (AtomicMenu)
+[ZAIA-AUTOTEST] PASS screen button 0 accepted; delay index/left ticks = ok (AtomicMenu)
+[ZAIA-AUTOTEST] PASS screen button 10 accepted; delay index/left ticks = ok (AtomicMenu)
+[ZAIA-AUTOTEST] screenshot 21_atomic_gui_armed
+[ZAIA-AUTOTEST] screenshot 21b_atomic_before_boom
+[ZAIA-AUTOTEST] screenshot 22_atomic_boom_start
+[ZAIA-AUTOTEST] screenshot 23_atomic_shockwave
+[ZAIA-AUTOTEST] screenshot 24_atomic_aftermath
+[ZAIA-AUTOTEST] screenshot 25_atomic_crater
+[ZAIA-AUTOTEST] PASS bomb blocks removed after the countdown
+[ZAIA-AUTOTEST] PASS crater is deep but does not reach bedrock: first solid block going down is y=-49 (bedrock top -60, ground was -37)
+[ZAIA-AUTOTEST] PASS bedrock layer untouched
+[ZAIA-AUTOTEST] leaves left 27/222 (trees at 20/28/40 blocks; map is 4x smaller in the test: crater 20, flatten 31, leaves 32, edge 48)
+[ZAIA-AUTOTEST] PASS far edge (33..47 blocks) is not flattened: 96 ground blocks standing
+[ZAIA-AUTOTEST] PASS grass turned to coarse dirt near the edge: 129 blocks
+[ZAIA-AUTOTEST] done, quitting
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.8/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 5m 12s
+16 actionable tasks: 16 executed
