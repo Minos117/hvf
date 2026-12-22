@@ -31,8 +31,17 @@ import java.util.List;
  */
 public final class AtomicBlast {
     /** the CI self test runs the same code on a 4x smaller map */
-    static final int K = System.getenv("ZAIA_AUTOTEST") != null ? 4 : 1;
-    static final int R = 192 / K, CRATER = 80 / K, BLAST = 125 / K, LEAF = 130 / K, RAD_TICKS = 20 * 60 * 20, DEPTH = 50 / K, THERMAL = 170 / K;
+    /** blast radius in blocks: config/zaiagadgets-atomic-radius.txt (one number, 32..250, default 192) */
+    static int radius() {
+        if (System.getenv("ZAIA_AUTOTEST") != null) return 48;
+        try {
+            java.nio.file.Path f = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("zaiagadgets-atomic-radius.txt");
+            if (!java.nio.file.Files.exists(f)) { java.nio.file.Files.writeString(f, "192\n"); return 192; }
+            return Math.max(32, Math.min(250, Integer.parseInt(java.nio.file.Files.readString(f).trim())));
+        } catch (Throwable t) { return 192; }
+    }
+    static final double K = 192.0 / radius();
+    static final int R = (int) (192 / K), CRATER = (int) (80 / K), BLAST = (int) (125 / K), LEAF = (int) (130 / K), RAD_TICKS = 20 * 60 * 20, DEPTH = (int) Math.min(60, 50 / K), THERMAL = (int) (170 / K);
     static final List<AtomicBlast> ACTIVE = new ArrayList<>();
     static final List<Zone> ZONES = new ArrayList<>();
     private static int[] ORDER;
@@ -121,7 +130,8 @@ public final class AtomicBlast {
             int low = Math.max(minY + 6, (int) Math.round(ground - DEPTH * f));
             clear(x, z, low, top);
         } else if (d <= BLAST) {
-            int depth = (int) Math.round(14 * (1 - (d - CRATER) / (BLAST - CRATER))) + 1;
+            double tt = (d - CRATER) / (BLAST - CRATER);
+            int depth = (int) Math.max(0, Math.min(Math.round(4 * (1 - tt)) + 1, (int) ((d - CRATER) * K / 2)));
             clear(x, z, ground - depth + 1, top);
             if (d > CRATER + 22.0 / K && rnd.nextInt(25) == 0) { BlockPos fp = new BlockPos(x, ground - depth + 2, z); if (level.getBlockState(fp).isAir()) level.setBlock(fp, Blocks.FIRE.defaultBlockState(), 2 | 16); }
         } else {
