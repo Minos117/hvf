@@ -129,7 +129,11 @@ public final class AtomicBlast {
                 double th = 1 - d / THERMAL;
                 for (int y = top; y > ground; y--) {
                     BlockPos q = new BlockPos(x, y, z);
-                    if (level.getBlockState(q).is(BlockTags.LOGS) && level.getBlockState(q.above()).isAir() && rnd.nextDouble() < 0.5 + th) level.setBlock(q.above(), Blocks.FIRE.defaultBlockState(), 2 | 16);
+                    if (level.getBlockState(q).is(BlockTags.LOGS)) {
+                        // blast wave fells the trunk, a short burning stump may stay
+                        if (y > ground + 1 + (rnd.nextInt(3) == 0 ? 1 : 0)) level.setBlock(q, Blocks.AIR.defaultBlockState(), 2 | 16);
+                        else if (level.getBlockState(q.above()).isAir() && rnd.nextDouble() < 0.5 + th) level.setBlock(q.above(), Blocks.FIRE.defaultBlockState(), 2 | 16);
+                    }
                 }
                 if (rnd.nextDouble() < 0.06 * (0.3 + th)) { BlockPos fp = new BlockPos(x, ground + 1, z); if (level.getBlockState(fp).isAir()) level.setBlock(fp, Blocks.FIRE.defaultBlockState(), 2 | 16); }
             }

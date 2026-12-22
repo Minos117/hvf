@@ -106,20 +106,26 @@ public final class AutoTestClient {
                 case 1560 -> shot(mc, "19_atomic_model");
                 case 1565 -> { var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() + 5, b.getY() + 3, b.getZ() + 5, b.getX() + 1, b.getY() + 1.5, b.getZ() + 1); }
                 case 1590 -> shot(mc, "19b_atomic_model_other_side");
-                case 1600 -> { mc.options.hideGui = false; server.execute(() -> AutoTest.atomicOpen(sp)); }
-                case 1640 -> shot(mc, "20_atomic_gui");
-                case 1645 -> server.execute(() -> AutoTest.atomicButton(sp, 0));
-                case 1650 -> server.execute(() -> AutoTest.atomicButton(sp, 10));
-                case 1670 -> shot(mc, "21_atomic_gui_armed");
-                case 1680 -> { if (mc.player != null) mc.player.closeContainer(); mc.options.hideGui = true; var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() - 38, b.getY() + 30, b.getZ() - 38, b.getX() + 1, b.getY() + 6, b.getZ() + 1); }
-                case 1810 -> shot(mc, "21b_atomic_before_boom");
-                case 1870 -> shot(mc, "22_atomic_boom_start");
-                case 1960 -> shot(mc, "23_atomic_shockwave");
-                case 2200 -> shot(mc, "24_atomic_aftermath");
-                case 2210 -> { var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() + 26, b.getY() + 22, b.getZ() + 26, b.getX() + 1, b.getY() - 14, b.getZ() + 1); }
-                case 2250 -> shot(mc, "25_atomic_crater");
-                case 2260 -> server.execute(() -> AutoTest.atomicResults(sp));
-                case 2300 -> { AutoTest.say("done, quitting"); Runtime.getRuntime().halt(0); }
+                case 1600 -> { var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() + 4, b.getY() + 0.5, b.getZ() + 4, b.getX() + 1, b.getY() + 3.2, b.getZ() + 1); }
+                case 1625 -> shot(mc, "19c_atomic_top_low");
+                case 1630 -> { var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() + 2.5, b.getY() + 6, b.getZ() + 2.5, b.getX() + 1, b.getY() + 3.5, b.getZ() + 1); }
+                case 1655 -> shot(mc, "19d_atomic_top_down");
+                case 1660 -> { var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() + 3.2, b.getY() + 2.4, b.getZ() + 3.2, b.getX() + 1, b.getY() + 2.4, b.getZ() + 1); }
+                case 1685 -> shot(mc, "19e_atomic_logo");
+                case 1720 -> { mc.options.hideGui = false; server.execute(() -> AutoTest.atomicOpen(sp)); }
+                case 1760 -> shot(mc, "20_atomic_gui");
+                case 1765 -> server.execute(() -> AutoTest.atomicButton(sp, 0));
+                case 1770 -> server.execute(() -> AutoTest.atomicButton(sp, 10));
+                case 1790 -> shot(mc, "21_atomic_gui_armed");
+                case 1800 -> { if (mc.player != null) mc.player.closeContainer(); mc.options.hideGui = true; var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() - 38, b.getY() + 30, b.getZ() - 38, b.getX() + 1, b.getY() + 6, b.getZ() + 1); }
+                case 1930 -> shot(mc, "21b_atomic_before_boom");
+                case 1990 -> shot(mc, "22_atomic_boom_start");
+                case 2080 -> shot(mc, "23_atomic_shockwave");
+                case 2320 -> shot(mc, "24_atomic_aftermath");
+                case 2330 -> { var b = AutoTest.atomTop; if (b != null) look(server, sp, b.getX() + 26, b.getY() + 22, b.getZ() + 26, b.getX() + 1, b.getY() - 14, b.getZ() + 1); }
+                case 2370 -> shot(mc, "25_atomic_crater");
+                case 2380 -> server.execute(() -> AutoTest.atomicResults(sp));
+                case 2420 -> { AutoTest.say("done, quitting"); Runtime.getRuntime().halt(0); }
                 default -> {
                     for (int i = 0; i < 4; i++) {
                         int s0 = 300 + i * 80;

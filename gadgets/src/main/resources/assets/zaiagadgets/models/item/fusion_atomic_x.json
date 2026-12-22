@@ -6,7 +6,8 @@
  "gui_light": "side",
  "textures": {
   "particle": "zaiagadgets:block/atomic_palette",
-  "tex": "zaiagadgets:block/atomic_palette"
+  "tex": "zaiagadgets:block/atomic_palette",
+  "logo": "zaiagadgets:block/atomic_logo"
  },
  "display": {
   "gui": {
