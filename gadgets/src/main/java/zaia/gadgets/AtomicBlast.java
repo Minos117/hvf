@@ -45,6 +45,8 @@ public final class AtomicBlast {
     static final List<Zone> ZONES = new ArrayList<>();
     private static final java.util.Map<Integer, int[]> ORDERS = new java.util.HashMap<>();
     private static java.lang.reflect.Method RADM;
+    /** asks the server to load a chunk for a while, it expires on its own */
+    static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> TICKET = net.minecraft.server.level.TicketType.create("zaiaatom", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 1200);
 
     final ServerLevel level;
     final BlockPos c;
@@ -53,6 +55,13 @@ public final class AtomicBlast {
     int[] order;
     int idx, wait, pass;
     List<Integer> retry = new ArrayList<>();
+    final java.util.Set<Long> asked = new java.util.HashSet<>();
+
+    private void want(int cx, int cz) {
+        var cp = new net.minecraft.world.level.ChunkPos(cx, cz);
+        asked.add(cp.toLong());
+        level.getChunkSource().addRegionTicket(TICKET, cp, 0, cp);
+    }
     long age;
 
     static final class Zone {
@@ -129,7 +138,10 @@ public final class AtomicBlast {
     private void column(int packed) {
         int dx = packed / 512 - R, dz = packed % 512 - R;
         int x = c.getX() + dx, z = c.getZ() + dz;
-        if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) { retry.add(packed); return; }
+        if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) {
+            if (!asked.contains(net.minecraft.world.level.ChunkPos.asLong(x >> 4, z >> 4))) want(x >> 4, z >> 4);
+            retry.add(packed); return;
+        }
         double d = Math.sqrt(dx * dx + dz * dz);
         int minY = level.getMinBuildHeight();
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
@@ -240,8 +252,9 @@ public final class AtomicBlast {
         long end = System.nanoTime() + 18_000_000L;
         while (idx < order.length && System.nanoTime() < end) column(order[idx++]);
         if (idx < order.length) return false;
-        if (!retry.isEmpty() && pass < 3) {
-            if (++wait >= 100) {
+        if (!retry.isEmpty() && pass < 12) {
+            if (wait == 0) for (long l : asked) want((int) l, (int) (l >> 32));
+            if (++wait >= 40) {
                 order = retry.stream().mapToInt(Integer::intValue).toArray();
                 retry = new ArrayList<>();
                 idx = 0; pass++; wait = 0;
