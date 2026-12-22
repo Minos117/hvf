@@ -122,7 +122,7 @@ public final class AtomicBlast {
             int hh = Math.floorMod((x * 73856093) ^ (z * 19349663), 100);
             BlockState fused = d <= 12.0 / K ? Blocks.LAVA.defaultBlockState()
                     : hh < 35 ? Blocks.OBSIDIAN.defaultBlockState() : hh < 60 ? Blocks.BLACKSTONE.defaultBlockState()
-                    : hh < 80 ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.GREEN_STAINED_GLASS.defaultBlockState();
+                    : hh < 80 ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.SMOOTH_BASALT.defaultBlockState();
             level.setBlock(new BlockPos(x, low, z), fused, 2 | 16);
         } else if (d <= BLAST) {
             if (d <= CRATER + 22.0 / K) {
