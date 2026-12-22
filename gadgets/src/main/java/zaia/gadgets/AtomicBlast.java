@@ -116,7 +116,8 @@ public final class AtomicBlast {
         ground = Math.min(ground, top);
         RandomSource rnd = level.random;
         if (d <= CRATER) {
-            double f = 1 - (d / CRATER) * (d / CRATER);
+            double q = 1 - (d / CRATER) * (d / CRATER);
+            double f = q * Math.sqrt(q);
             int low = Math.max(minY + 6, (int) Math.round(ground - DEPTH * f));
             clear(x, z, low, top);
             int hh = Math.floorMod((x * 73856093) ^ (z * 19349663), 100);
@@ -126,8 +127,12 @@ public final class AtomicBlast {
             level.setBlock(new BlockPos(x, low, z), fused, 2 | 16);
         } else if (d <= BLAST) {
             if (d <= CRATER + 22.0 / K) {
-                int rim = (int) Math.round(7.0 / K * (1 - (d - CRATER) / (22.0 / K))) ;
-                for (int y = 1; y <= rim; y++) level.setBlock(new BlockPos(x, ground + y, z), (y > rim - 1 || rnd.nextInt(4) == 0) ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRAVEL.defaultBlockState(), 2 | 16);
+                double nz = 0.55 + 0.45 * Math.sin(x * 0.31 + Math.sin(z * 0.17) * 2) * Math.cos(z * 0.27 + Math.sin(x * 0.13) * 2);
+                int rim = (int) Math.round(4.0 / K * (1 - (d - CRATER) / (22.0 / K)) * (0.5 + nz) + rnd.nextInt(2) * (K > 1 ? 0 : 1));
+                for (int y = 1; y <= rim; y++) {
+                    int r = rnd.nextInt(10);
+                    level.setBlock(new BlockPos(x, ground + y, z), r < 5 ? Blocks.COARSE_DIRT.defaultBlockState() : r < 7 ? Blocks.ANDESITE.defaultBlockState() : r < 9 ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState(), 2 | 16);
+                }
             }
             int depth = (int) Math.round(14 * (1 - (d - CRATER) / (BLAST - CRATER))) + 1;
             clear(x, z, ground - depth + 1, top);
@@ -155,7 +160,7 @@ public final class AtomicBlast {
                 if (s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.PODZOL) || s.is(Blocks.MYCELIUM)) level.setBlock(g, Blocks.COARSE_DIRT.defaultBlockState(), 2 | 16);
             }
         }
-        if ((d > CRATER + 10.0 / K && d < 170.0 / K && crack(x, z)) || ray(dx, dz, d)) {
+        if ((d > CRATER + 24.0 / K && d < 170.0 / K && crack(x, z)) || ray(dx, dz, d)) {
             int h = (x * 73856093) ^ (z * 19349663);
             clear(x, z, ground - 3 - Math.floorMod(h, 8), ground);
         }
@@ -163,7 +168,7 @@ public final class AtomicBlast {
 
     /** long jagged scorch/crack streaks running outwards from the crater, each ray has its own length */
     private static boolean ray(int dx, int dz, double d) {
-        if (d < CRATER * 0.9 || d > R) return false;
+        if (d < CRATER + 24.0 / K || d > R) return false;
         double dn = d * K;
         double t = Math.atan2(dz, dx) / (2 * Math.PI) * 26 + 0.4 * Math.sin(dn * 0.045 + Math.atan2(dz, dx) * 3);
         long i = Math.round(t);
