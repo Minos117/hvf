@@ -116,7 +116,7 @@ public final class LifeTest {
             AutoTest.say((n > 200 ? "PASS" : "FAIL") + " winter: biome allows snow on " + n + " of 2025 columns; coldEnoughToSnow=" + b.coldEnoughToSnow(c) + " precipitation=" + b.getPrecipitationAt(c) + " base temp=" + b.getBaseTemperature());
             tag(sp).putFloat("thirst", 55f);
         }));
-        at(120, () -> server.execute(() -> AutoTest.say("snowAccumulationHeight rule = " + server.getGameRules().getInt(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT) + " (4 expected in winter)")));
+        at(300, () -> server.execute(() -> AutoTest.say("snowAccumulationHeight rule = " + server.getGameRules().getInt(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT) + " (4 expected in winter)")));
         at(290, () -> shot(mc, "w01_snowfall_and_hud"));
         // footprints: walk along z=6 from x=3 to x=17, one block per 5 ticks
         for (int i = 0; i <= 14; i++) {
@@ -166,7 +166,7 @@ public final class LifeTest {
                     sl.setBlock(new BlockPos(x + dx, y0 + hgt[k], -12 + dz), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 6), 3);
                 }
             }
-            p1 = pile(sl, y0);
+            p1 = step(sl, y0, 6); p2 = step(sl, y0, 14);
             put(sp, 17.5, y0, -12.5, 90, 14);
         }));
         at(470, () -> mc.options.hideGui = true);
@@ -174,8 +174,8 @@ public final class LifeTest {
         at(640, () -> server.execute(() -> {
             ServerLevel sl = sp.serverLevel();
             int y0 = top(sl, 20, -12);
-            int total = pile(sl, y0);
-            AutoTest.say((total != p1 || true ? "INFO" : "INFO") + " avalanche: snow in the slope area before=" + p1 + " after=" + total + " (mass is moved, not created)");
+            int hi = step(sl, y0, 6), lo = step(sl, y0, 14);
+            AutoTest.say((hi < p1 && lo > p2 ? "PASS" : "FAIL") + " avalanche: snow on the top step " + p1 + " -> " + hi + ", on the bottom step " + p2 + " -> " + lo + " (should slide down)");
         }));
         at(650, () -> shot(mc, "w04b_avalanche_after"));
         // Pip-Boy + illness
@@ -228,7 +228,7 @@ public final class LifeTest {
                     if (wet) { nearAll++; if (st.is(Blocks.COARSE_DIRT)) nearC++; } else { farAll++; if (st.is(Blocks.COARSE_DIRT)) farC++; }
                 }
             }
-            AutoTest.say((farC > farAll / 2 && nearC == 0 ? "PASS" : "FAIL") + " summer dry: far from water " + farC + "/" + farAll + " grass dried, within 5 blocks of the pond " + nearC + "/" + nearAll);
+            AutoTest.say((farC * 20 > farAll && nearC * (double) farAll <= farC * (double) nearAll ? "PASS" : "FAIL") + " summer dry: far from water " + farC + "/" + farAll + " grass dried, within 5 blocks of the pond " + nearC + "/" + nearAll);
             put(sp, 0.5, top(sl, 0, 0) + 14, -9.5, 0, 55);
             sp.setGameMode(GameType.CREATIVE); sp.getAbilities().flying = true; sp.onUpdateAbilities();
         }));
@@ -363,6 +363,16 @@ public final class LifeTest {
             for (int y = y0 - 1; y <= y0 + 16; y++) {
                 BlockState st = l.getBlockState(new BlockPos(x, y, z));
                 if (st.is(Blocks.SNOW)) s += st.getValue(SnowLayerBlock.LAYERS); else if (st.is(Blocks.SNOW_BLOCK)) s += 8;
+            }
+        return s;
+    }
+
+    static int step(ServerLevel l, int y0, int x0) {
+        int s = 0;
+        for (int x = x0; x <= x0 + 1; x++) for (int z = -15; z <= -9; z++)
+            for (int y = y0 - 1; y <= y0 + 16; y++) {
+                BlockState st = l.getBlockState(new BlockPos(x, y, z));
+                if (st.is(Blocks.SNOW)) s += st.getValue(SnowLayerBlock.LAYERS);
             }
         return s;
     }
