@@ -7,12 +7,18 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.Direction;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.common.MinecraftForge;
@@ -51,8 +57,20 @@ public class ZaiaSeason {
         Season s = Season.now();
         if (s == Season.NONE) return;
         if (t % 20 == 0) weather(sl, s);
+        if (t % 200 == 0) snowRule(sl, s);
         int n = s == Season.AUTUMN ? (Cfg.AUTUMN_LEAVES ? Cfg.LEAF_SAMPLES : 0) : Cfg.SAMPLES;
         for (ServerPlayer p : sl.players()) for (int i = 0; i < n; i++) sample(sl, p, s);
+    }
+
+    private static boolean ruleChanged = false;
+
+    /** winter lets snow pile up several layers (vanilla stops at 1); other seasons put the rule back */
+    private void snowRule(ServerLevel sl, Season s) {
+        if (Cfg.SNOW_HEIGHT <= 1) return;
+        var rule = sl.getGameRules().getRule(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT);
+        if (s == Season.WINTER && Cfg.WINTER_SNOW) {
+            if (rule.get() != Cfg.SNOW_HEIGHT) { rule.set(Cfg.SNOW_HEIGHT, sl.getServer()); ruleChanged = true; }
+        } else if (ruleChanged) { rule.set(1, sl.getServer()); ruleChanged = false; }
     }
 
     private void weather(ServerLevel sl, Season s) {
@@ -81,6 +99,7 @@ public class ZaiaSeason {
             sl.setBlock(up, Blocks.AIR.defaultBlockState(), 3);
             return;
         }
+        if (s == Season.WINTER && Cfg.AVALANCHE) { slide(sl, pos, r); return; }
         if (s == Season.SUMMER && Cfg.SUMMER_DRY) {
             if (!lived && st.is(Blocks.GRASS_BLOCK) && sl.canSeeSky(up) && r.nextDouble() < Cfg.DRY_CHANCE && !nearWater(sl, pos)) {
                 sl.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), 3);
@@ -99,6 +118,52 @@ public class ZaiaSeason {
             BlockState cs = sl.getBlockState(up);
             if (cs.getBlock() instanceof CropBlock cb && !cb.isMaxAge(cs) && r.nextBoolean()) cs.randomTick(sl, up, r);
         }
+    }
+
+    /** a deep pile of snow on a steep slope slips down: 2 layers move to the lower neighbour, snow puffs, anyone standing there is slowed */
+    private void slide(ServerLevel sl, BlockPos ground, RandomSource r) {
+        if (r.nextDouble() > Cfg.AVALANCHE_CHANCE) return;
+        BlockPos up = ground.above();
+        BlockState st = sl.getBlockState(up);
+        if (!st.is(Blocks.SNOW) || st.getValue(SnowLayerBlock.LAYERS) < 3) return;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            int nx = up.getX() + d.getStepX(), nz = up.getZ() + d.getStepZ();
+            int ny = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, nx, nz); // first free block above the neighbour
+            if (ny > up.getY() - 2) continue;                                          // not steep enough
+            BlockPos tp = new BlockPos(nx, ny, nz);
+            BlockState tg = sl.getBlockState(tp);
+            if (!tg.isAir() && !tg.is(Blocks.SNOW)) continue;
+            int have = tg.is(Blocks.SNOW) ? tg.getValue(SnowLayerBlock.LAYERS) : 0;
+            if (have >= 8) continue;
+            int moved = 2, left = st.getValue(SnowLayerBlock.LAYERS) - moved;
+            sl.setBlock(up, left > 0 ? st.setValue(SnowLayerBlock.LAYERS, left) : Blocks.AIR.defaultBlockState(), 3);
+            int total = have + moved;
+            sl.setBlock(tp, total >= 8 ? Blocks.SNOW_BLOCK.defaultBlockState() : Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, total), 3);
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, up.getX() + 0.5, up.getY() + 0.6, up.getZ() + 0.5, 12, 0.3, 0.2, 0.3, 0.05);
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, tp.getX() + 0.5, tp.getY() + 0.4, tp.getZ() + 0.5, 6, 0.3, 0.1, 0.3, 0.02);
+            sl.playSound(null, up, SoundEvents.SNOW_BREAK, SoundSource.BLOCKS, 0.8f, 0.7f);
+            for (ServerPlayer p : sl.players())
+                if (p.blockPosition().distSqr(tp) <= 9) p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, true, false, true));
+            return;
+        }
+    }
+
+    private final java.util.Map<java.util.UUID, BlockPos> lastStep = new java.util.HashMap<>();
+
+    /** walking on snow tramples it: the layer gets thinner under your feet and puffs up */
+    @SubscribeEvent
+    public void onPlayerTick(TickEvent.PlayerTickEvent e) {
+        if (!Cfg.FOOTPRINTS || e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 4 != 0) return;
+        if (p.isSpectator() || p.isFlying() || !p.onGround()) return;
+        BlockPos feet = p.blockPosition();
+        BlockPos prev = lastStep.put(p.getUUID(), feet);
+        if (feet.equals(prev)) return;
+        ServerLevel sl = p.serverLevel();
+        BlockState st = sl.getBlockState(feet);
+        if (!st.is(Blocks.SNOW)) return;
+        int layers = st.getValue(SnowLayerBlock.LAYERS);
+        if (p.getRandom().nextFloat() < 0.75f) sl.setBlock(feet, layers > 1 ? st.setValue(SnowLayerBlock.LAYERS, layers - 1) : Blocks.AIR.defaultBlockState(), 3);
+        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, p.getX(), p.getY() + 0.1, p.getZ(), 4, 0.2, 0.05, 0.2, 0.02);
     }
 
     private void leaf(ServerLevel sl, int x, int z, RandomSource r) {

@@ -10,6 +10,9 @@ import java.util.Map;
 final class Cfg {
     static Season FORCE = Season.NONE;           // NONE = follow the real date
     static final Season[] MONTH = new Season[13]; // 1..12
+    static boolean AVALANCHE = true, FOOTPRINTS = true;
+    static int SNOW_HEIGHT = 4;
+    static double AVALANCHE_CHANCE = 0.08;
     static boolean COLORS = true, WINTER_SNOW = true, SUMMER_DRY = true, RAINY_GROW = true, AUTUMN_LEAVES = true;
     static double RAIN_CHANCE = 0.003, SNOW_CHANCE = 0.006, DRY_CHANCE = 0.15, GROW_CHANCE = 0.25;
     static int SAMPLES = 4, LEAF_SAMPLES = 10, RADIUS = 48;
@@ -41,6 +44,13 @@ final class Cfg {
                         "rainy_grow=true",
                         "# autumn: leaves fall as coloured particles",
                         "autumn_leaves=true",
+                        "# winter: snow can pile this many layers (vanilla 1). 1 = leave the game rule alone",
+                        "snow_height=4",
+                        "# winter: deep snow on steep slopes slips down",
+                        "avalanche=true",
+                        "avalanche_chance=0.08",
+                        "# walking on snow makes the layer thinner (footprints)",
+                        "footprints=true",
                         "# chance per second that rain starts in the rainy season / snow starts in winter",
                         "rain_chance=0.003",
                         "snow_chance=0.006",
@@ -68,6 +78,9 @@ final class Cfg {
                 months(m.get("rainy_months"), Season.RAINY);
                 months(m.get("autumn_months"), Season.AUTUMN);
             }
+            SNOW_HEIGHT = (int) num(m, "snow_height", 4, 1, 8);
+            AVALANCHE = bool(m, "avalanche"); FOOTPRINTS = bool(m, "footprints");
+            AVALANCHE_CHANCE = num(m, "avalanche_chance", 0.08, 0, 1);
             COLORS = bool(m, "colors"); WINTER_SNOW = bool(m, "winter_snow"); SUMMER_DRY = bool(m, "summer_dry");
             RAINY_GROW = bool(m, "rainy_grow"); AUTUMN_LEAVES = bool(m, "autumn_leaves");
             RAIN_CHANCE = num(m, "rain_chance", 0.003, 0, 1); SNOW_CHANCE = num(m, "snow_chance", 0.006, 0, 1);
