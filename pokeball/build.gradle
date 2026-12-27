@@ -3,6 +3,7 @@ version = "1.3.5"; group = 'zaia.pokeball'
 base { archivesName = 'zaia_pokeball-1.20.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 if (System.getenv('ZAIA_AUTOTEST')) { evaluationDependsOn(':gadgets'); evaluationDependsOn(':crusher'); evaluationDependsOn(':specialvats') }
+if (System.getenv('ZAIA_AUTOTEST_SCENE')) { evaluationDependsOn(':season'); evaluationDependsOn(':survival') }
 minecraft {
   mappings channel: 'official', version: '1.20.1'
   runs {
@@ -20,6 +21,10 @@ minecraft {
           specialvats { source project(':specialvats').sourceSets.main }
           pipboy { source project(':specialvats').sourceSets.main }
           zaiabench { source project(':specialvats').sourceSets.main }
+        }
+        if (System.getenv('ZAIA_AUTOTEST_SCENE')) {
+          zaiaseason { source project(':season').sourceSets.main }
+          zaiasurvival { source project(':survival').sourceSets.main }
         }
       }
     }
@@ -44,6 +49,7 @@ if (System.getenv('ZAIA_AUTOTEST')) {
   afterEvaluate {
     tasks.matching { it.name == 'runClient' || it.name == 'prepareRunClient' }.configureEach {
       dependsOn ':gadgets:classes', ':crusher:classes', ':specialvats:classes'
+      if (System.getenv('ZAIA_AUTOTEST_SCENE')) dependsOn ':season:classes', ':survival:classes'
     }
   }
 }

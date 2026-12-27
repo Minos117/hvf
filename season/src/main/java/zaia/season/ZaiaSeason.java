@@ -79,7 +79,7 @@ public class ZaiaSeason {
         boolean wet = (s == Season.RAINY && Cfg.RAINY_GROW) || (s == Season.WINTER && Cfg.WINTER_SNOW);
         if (wet && !sl.isRaining() && r.nextDouble() < (s == Season.RAINY ? Cfg.RAIN_CHANCE : Cfg.SNOW_CHANCE))
             sl.setWeatherParameters(0, 3600 + r.nextInt(6000), true, s == Season.RAINY && r.nextInt(6) == 0);
-        if (s == Season.SUMMER && Cfg.SUMMER_DRY && sl.isRaining() && r.nextDouble() < 0.05)
+        if (s == Season.SUMMER && Cfg.SUMMER_DRY && sl.isRaining() && r.nextDouble() < Cfg.RAIN_CANCEL)
             sl.setWeatherParameters(12000 + r.nextInt(24000), 0, false, false);
     }
 
@@ -93,13 +93,14 @@ public class ZaiaSeason {
         BlockPos pos = new BlockPos(x, sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
         BlockState st = sl.getBlockState(pos);
         BlockPos up = pos.above();
+        BlockPos snowPos = st.is(Blocks.SNOW) ? pos : up; // 2+ layers block movement, so the height map already points at the snow itself
         boolean lived = sl.getChunkAt(pos).getInhabitedTime() > 72000; // chunk where players spent >1 h: leave their lawns and paths alone
-        if (s != Season.WINTER && st.isAir() == false && sl.getBlockState(up).is(Blocks.SNOW)
-                && sl.getBiome(up).value().warmEnoughToRain(up)) { // snow from winter melts once the season is over
-            sl.setBlock(up, Blocks.AIR.defaultBlockState(), 3);
+        if (s != Season.WINTER && sl.getBlockState(snowPos).is(Blocks.SNOW)
+                && sl.getBiome(snowPos).value().warmEnoughToRain(snowPos)) { // snow from winter melts once the season is over
+            sl.setBlock(snowPos, Blocks.AIR.defaultBlockState(), 3);
             return;
         }
-        if (s == Season.WINTER && Cfg.AVALANCHE) { slide(sl, pos, r); return; }
+        if (s == Season.WINTER && Cfg.AVALANCHE) { slide(sl, snowPos, r); return; }
         if (s == Season.SUMMER && Cfg.SUMMER_DRY) {
             if (!lived && st.is(Blocks.GRASS_BLOCK) && sl.canSeeSky(up) && r.nextDouble() < Cfg.DRY_CHANCE && !nearWater(sl, pos)) {
                 sl.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), 3);
@@ -121,9 +122,8 @@ public class ZaiaSeason {
     }
 
     /** a deep pile of snow on a steep slope slips down: 2 layers move to the lower neighbour, snow puffs, anyone standing there is slowed */
-    private void slide(ServerLevel sl, BlockPos ground, RandomSource r) {
+    private void slide(ServerLevel sl, BlockPos up, RandomSource r) {
         if (r.nextDouble() > Cfg.AVALANCHE_CHANCE) return;
-        BlockPos up = ground.above();
         BlockState st = sl.getBlockState(up);
         if (!st.is(Blocks.SNOW) || st.getValue(SnowLayerBlock.LAYERS) < 3) return;
         for (Direction d : Direction.Plane.HORIZONTAL) {

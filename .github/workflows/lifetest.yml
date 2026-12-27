@@ -1,0 +1,65 @@
+name: lifetest
+on:
+  workflow_dispatch:
+  push:
+    paths: ['season/**', 'survival/**', 'specialvats/**', 'pokeball/src/main/java/zaia/pokeball/LifeTest.java', '.github/workflows/lifetest.yml']
+permissions:
+  contents: write
+jobs:
+  scene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [winter, summer, rainy, autumn]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: '8.8' }
+      - name: Download JEI (compile-only API, from Modrinth)
+        run: |
+          vers=$(curl -s 'https://api.modrinth.com/v2/project/jei/version?loaders=%5B%22forge%22%5D&game_versions=%5B%221.20.1%22%5D')
+          url=$(echo "$vers" | jq -r '[.[] | select(.version_number | contains("15.75"))][0].files[0].url // .[0].files[0].url')
+          echo "downloading $url"; curl -sL "$url" -o libs/jei.jar; cp libs/jei.jar libs/jei-1.jar; ls -l libs/jei.jar
+          pid=$(curl -s 'https://api.modrinth.com/v2/search?query=mezz%20config&limit=10' | jq -r '[.hits[] | select((.title + .slug) | test("(?i)mezz"))][0].project_id')
+          echo "mezz_config project $pid"
+          url=$(curl -s "https://api.modrinth.com/v2/project/$pid/version?loaders=%5B%22forge%22%5D&game_versions=%5B%221.20.1%22%5D" | jq -r '.[0].files[0].url')
+          echo "downloading $url"; curl -sL "$url" -o libs/mezzconfig-1.jar; ls -l libs/mezzconfig-1.jar || true
+      - name: Download TACZ (compile-only API, from Modrinth)
+        run: |
+          url=$(curl -s 'https://api.modrinth.com/v2/project/timeless-and-classics-zero/version?loaders=%5B%22forge%22%5D&game_versions=%5B%221.20.1%22%5D' | jq -r '.[0].files[0].url')
+          curl -sL "$url" -o libs/tacz.jar; cp libs/tacz.jar libs/tacz-1.jar; ls -l libs/tacz.jar; echo "$url"
+      - name: Install virtual screen + software OpenGL
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils > /dev/null
+      - name: Prepare run folder
+        run: |
+          mkdir -p pokeball/run/config
+          printf 'onboardAccessibility:false\ntutorialStep:none\nrenderDistance:6\nsimulationDistance:6\npauseOnLostFocus:false\nnarrator:0\njoinedFirstServer:true\nskipMultiplayerWarning:true\ngraphicsMode:1\nmaxFps:30\nguiScale:2\nsoundCategory_master:0.0\n' > pokeball/run/options.txt
+          printf 'force_season=${{ matrix.scene }}\nsamples=24\nleaf_samples=10\nradius=24\navalanche_chance=0.6\ndry_chance=0.5\nrain_cancel=1.0\n' > pokeball/run/config/zaiaseason.txt
+          printf 'thirst_minutes=1\ntemp_speed=0.3\n' > pokeball/run/config/zaiasurvival.txt
+      - name: Run Minecraft scene
+        env: { ZAIA_AUTOTEST: '1', ZAIA_AUTOTEST_SCENE: '${{ matrix.scene }}', LIBGL_ALWAYS_SOFTWARE: '1' }
+        run: |
+          set +e
+          timeout 30m xvfb-run -a -s "-screen 0 1280x720x24" gradle :pokeball:runClient --no-daemon > run.log 2>&1
+          echo "exit $?"
+          grep -E "ZAIA-AUTOTEST|FATAL" run.log | head -100
+          exit 0
+      - name: Save results
+        run: |
+          mkdir -p /tmp/res
+          cp pokeball/run/zaia_autotest.txt /tmp/res/ 2>/dev/null || echo "no result file" > /tmp/res/zaia_autotest.txt
+          cp pokeball/run/screenshots/*.png /tmp/res/ 2>/dev/null || true
+          grep -E "ZAIA-AUTOTEST|Exception|ERROR|FATAL|Caused by" run.log | head -300 > /tmp/res/log_excerpt.txt || true
+          tail -200 run.log > /tmp/res/log_tail.txt
+          cp pokeball/run/config/zaiaseason.txt pokeball/run/config/zaiasurvival.txt /tmp/res/ 2>/dev/null || true
+          cp pokeball/run/crash-reports/*.txt /tmp/res/ 2>/dev/null || true
+          cd /tmp/res
+          git init -q && git checkout -q -b lifetest-${{ matrix.scene }}
+          git config user.name "autotest" && git config user.email "autotest@users.noreply.github.com"
+          echo "run ${{ github.run_number }} commit ${{ github.sha }}" > RUN.txt
+          git add -A && git commit -qm "lifetest ${{ matrix.scene }} run ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" lifetest-${{ matrix.scene }}

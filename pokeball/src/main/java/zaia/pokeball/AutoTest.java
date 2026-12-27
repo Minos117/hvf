@@ -31,7 +31,8 @@ public final class AutoTest {
     static int lifeStart;
 
     public static void init() {
-        if (System.getenv("ZAIA_AUTOTEST") != null && FMLEnvironment.dist == Dist.CLIENT) MinecraftForge.EVENT_BUS.register(AutoTestClient.class);
+        if (System.getenv("ZAIA_AUTOTEST") != null && FMLEnvironment.dist == Dist.CLIENT)
+            MinecraftForge.EVENT_BUS.register(System.getenv("ZAIA_AUTOTEST_SCENE") != null ? LifeTest.class : AutoTestClient.class);
     }
 
     static void say(String s) { log.add(s); System.out.println("[ZAIA-AUTOTEST] " + s); }

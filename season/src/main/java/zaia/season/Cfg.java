@@ -12,7 +12,7 @@ final class Cfg {
     static final Season[] MONTH = new Season[13]; // 1..12
     static boolean AVALANCHE = true, FOOTPRINTS = true;
     static int SNOW_HEIGHT = 4;
-    static double AVALANCHE_CHANCE = 0.08;
+    static double AVALANCHE_CHANCE = 0.08, RAIN_CANCEL = 0.05;
     static boolean COLORS = true, WINTER_SNOW = true, SUMMER_DRY = true, RAINY_GROW = true, AUTUMN_LEAVES = true;
     static double RAIN_CHANCE = 0.003, SNOW_CHANCE = 0.006, DRY_CHANCE = 0.15, GROW_CHANCE = 0.25;
     static int SAMPLES = 4, LEAF_SAMPLES = 10, RADIUS = 48;
@@ -54,6 +54,8 @@ final class Cfg {
                         "# chance per second that rain starts in the rainy season / snow starts in winter",
                         "rain_chance=0.003",
                         "snow_chance=0.006",
+                        "# summer: chance per second that a running rain is cancelled",
+                        "rain_cancel=0.05",
                         "# per sample chance of drying (summer) and of growing back (rainy season)",
                         "dry_chance=0.15",
                         "grow_chance=0.25",
@@ -81,6 +83,7 @@ final class Cfg {
             SNOW_HEIGHT = (int) num(m, "snow_height", 4, 1, 8);
             AVALANCHE = bool(m, "avalanche"); FOOTPRINTS = bool(m, "footprints");
             AVALANCHE_CHANCE = num(m, "avalanche_chance", 0.08, 0, 1);
+            RAIN_CANCEL = num(m, "rain_cancel", 0.05, 0, 1);
             COLORS = bool(m, "colors"); WINTER_SNOW = bool(m, "winter_snow"); SUMMER_DRY = bool(m, "summer_dry");
             RAINY_GROW = bool(m, "rainy_grow"); AUTUMN_LEAVES = bool(m, "autumn_leaves");
             RAIN_CHANCE = num(m, "rain_chance", 0.003, 0, 1); SNOW_CHANCE = num(m, "snow_chance", 0.006, 0, 1);
