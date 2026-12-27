@@ -132,13 +132,16 @@ public class ZaiaSeason {
             if (ny > up.getY() - 2) continue;                                          // not steep enough
             BlockPos tp = new BlockPos(nx, ny, nz);
             BlockState tg = sl.getBlockState(tp);
+            BlockState bel = sl.getBlockState(tp.below()); // a partly filled snow block below is the real heap top
+            if (bel.is(Blocks.SNOW) && bel.getValue(SnowLayerBlock.LAYERS) < 8) { tp = tp.below(); tg = bel; }
             if (!tg.isAir() && !tg.is(Blocks.SNOW)) continue;
             int have = tg.is(Blocks.SNOW) ? tg.getValue(SnowLayerBlock.LAYERS) : 0;
-            if (have >= 8) continue;
-            int moved = 2, left = st.getValue(SnowLayerBlock.LAYERS) - moved;
+            int moved = st.getValue(SnowLayerBlock.LAYERS) >= 6 ? 3 : 2, left = st.getValue(SnowLayerBlock.LAYERS) - moved;
             sl.setBlock(up, left > 0 ? st.setValue(SnowLayerBlock.LAYERS, left) : Blocks.AIR.defaultBlockState(), 3);
             int total = have + moved;
             sl.setBlock(tp, total >= 8 ? Blocks.SNOW_BLOCK.defaultBlockState() : Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, total), 3);
+            if (total > 8 && sl.getBlockState(tp.above()).isAir()) // overflow piles on top, so a heap can grow taller than one block
+                sl.setBlock(tp.above(), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, total - 8), 3);
             sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, up.getX() + 0.5, up.getY() + 0.6, up.getZ() + 0.5, 12, 0.3, 0.2, 0.3, 0.05);
             sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, tp.getX() + 0.5, tp.getY() + 0.4, tp.getZ() + 0.5, 6, 0.3, 0.1, 0.3, 0.02);
             sl.playSound(null, up, SoundEvents.SNOW_BREAK, SoundSource.BLOCKS, 0.8f, 0.7f);
