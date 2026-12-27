@@ -372,7 +372,7 @@ public final class LifeTest {
         for (int x = x0; x <= x0 + 1; x++) for (int z = -15; z <= -9; z++)
             for (int y = y0 - 1; y <= y0 + 16; y++) {
                 BlockState st = l.getBlockState(new BlockPos(x, y, z));
-                if (st.is(Blocks.SNOW)) s += st.getValue(SnowLayerBlock.LAYERS);
+                if (st.is(Blocks.SNOW)) s += st.getValue(SnowLayerBlock.LAYERS); else if (st.is(Blocks.SNOW_BLOCK)) s += 8;
             }
         return s;
     }
