@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -55,36 +56,43 @@ public class ZaiaSeason {
     }
 
     private void weather(ServerLevel sl, Season s) {
+        if (!sl.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE)) return;
         RandomSource r = sl.random;
         boolean wet = (s == Season.RAINY && Cfg.RAINY_GROW) || (s == Season.WINTER && Cfg.WINTER_SNOW);
         if (wet && !sl.isRaining() && r.nextDouble() < (s == Season.RAINY ? Cfg.RAIN_CHANCE : Cfg.SNOW_CHANCE))
-            sl.setWeatherParameters(0, 3600 + r.nextInt(6000), true, false);
-        if (s == Season.SUMMER && Cfg.SUMMER_DRY && sl.isRaining() && r.nextDouble() < 0.3)
+            sl.setWeatherParameters(0, 3600 + r.nextInt(6000), true, s == Season.RAINY && r.nextInt(6) == 0);
+        if (s == Season.SUMMER && Cfg.SUMMER_DRY && sl.isRaining() && r.nextDouble() < 0.05)
             sl.setWeatherParameters(12000 + r.nextInt(24000), 0, false, false);
     }
 
     private void sample(ServerLevel sl, ServerPlayer p, Season s) {
         RandomSource r = sl.random;
-        int x = p.getBlockX() + r.nextInt(Cfg.RADIUS * 2 + 1) - Cfg.RADIUS;
-        int z = p.getBlockZ() + r.nextInt(Cfg.RADIUS * 2 + 1) - Cfg.RADIUS;
-        if (!sl.hasChunkAt(new BlockPos(x, 0, z))) return;
+        int rad = s == Season.AUTUMN ? Math.min(Cfg.RADIUS, 30) : Cfg.RADIUS; // particles only reach 32 blocks
+        int x = p.getBlockX() + r.nextInt(rad * 2 + 1) - rad;
+        int z = p.getBlockZ() + r.nextInt(rad * 2 + 1) - rad;
+        if (!sl.hasChunksAt(x - 6, 0, z - 6, x + 6, 0, z + 6)) return;
         if (s == Season.AUTUMN) { leaf(sl, x, z, r); return; }
         BlockPos pos = new BlockPos(x, sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
         BlockState st = sl.getBlockState(pos);
         BlockPos up = pos.above();
+        boolean lived = sl.getChunkAt(pos).getInhabitedTime() > 72000; // chunk where players spent >1 h: leave their lawns and paths alone
+        if (s != Season.WINTER && st.isAir() == false && sl.getBlockState(up).is(Blocks.SNOW)
+                && sl.getBiome(up).value().warmEnoughToRain(up)) { // snow from winter melts once the season is over
+            sl.setBlock(up, Blocks.AIR.defaultBlockState(), 3);
+            return;
+        }
         if (s == Season.SUMMER && Cfg.SUMMER_DRY) {
-            if (st.is(Blocks.GRASS_BLOCK) && sl.canSeeSky(up) && r.nextDouble() < Cfg.DRY_CHANCE && !nearWater(sl, pos)) {
+            if (!lived && st.is(Blocks.GRASS_BLOCK) && sl.canSeeSky(up) && r.nextDouble() < Cfg.DRY_CHANCE && !nearWater(sl, pos)) {
                 sl.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), 3);
+                DrySpots.get(sl).add(pos);
                 if (sl.getBlockState(up).is(Blocks.GRASS)) sl.setBlock(up, Blocks.DEAD_BUSH.defaultBlockState(), 3);
             }
         } else if (s == Season.RAINY && Cfg.RAINY_GROW) {
-            if ((st.is(Blocks.COARSE_DIRT) || st.is(Blocks.DIRT)) && sl.getBlockState(up).isAir() && sl.canSeeSky(up)) {
-                boolean grassBeside = false;
-                for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL)
-                    if (sl.getBlockState(pos.relative(d)).is(Blocks.GRASS_BLOCK)) { grassBeside = true; break; }
-                if (r.nextDouble() < (grassBeside ? Cfg.GROW_CHANCE : Cfg.GROW_CHANCE * 0.05))
+            if (st.is(Blocks.COARSE_DIRT) && sl.getBlockState(up).isAir() && sl.canSeeSky(up)) {
+                // only the spots summer dried: natural or player-made coarse dirt stays
+                if (r.nextDouble() < Cfg.GROW_CHANCE && DrySpots.get(sl).remove(pos))
                     sl.setBlock(pos, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
-            } else if (st.is(Blocks.GRASS_BLOCK) && sl.getBlockState(up).isAir() && r.nextDouble() < Cfg.GROW_CHANCE * 0.3) {
+            } else if (!lived && st.is(Blocks.GRASS_BLOCK) && sl.getBlockState(up).isAir() && r.nextDouble() < Cfg.GROW_CHANCE * 0.15) {
                 BlockState plant = (r.nextInt(12) == 0 ? FLOWERS[r.nextInt(FLOWERS.length)] : Blocks.GRASS).defaultBlockState();
                 if (plant.canSurvive(sl, up)) sl.setBlock(up, plant, 3);
             }
@@ -97,6 +105,8 @@ public class ZaiaSeason {
         int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
         BlockState st = sl.getBlockState(new BlockPos(x, y, z));
         if (!(st.getBlock() instanceof LeavesBlock)) return;
+        for (int i = 0; i < 12 && sl.getBlockState(new BlockPos(x, y - 1, z)).getBlock() instanceof LeavesBlock; i++) y--; // bottom of the canopy
+        if (!sl.getBlockState(new BlockPos(x, y - 1, z)).isAir()) return;
         sl.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, st), x + 0.2 + r.nextDouble() * 0.6, y - 0.05, z + 0.2 + r.nextDouble() * 0.6, 1, 0.2, 0, 0.2, 0);
     }
 

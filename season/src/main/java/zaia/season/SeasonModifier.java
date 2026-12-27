@@ -19,7 +19,9 @@ public record SeasonModifier(HolderSet<Biome> biomes) implements BiomeModifier {
         Season s = Season.now();
         if (s == Season.NONE) return;
         var climate = builder.getClimateSettings();
-        if (s == Season.WINTER && Cfg.WINTER_SNOW && climate.hasPrecipitation()) climate.setTemperature(-0.3f);
+        String id = biome.unwrapKey().map(k -> k.location().getPath()).orElse("");
+        boolean water = id.contains("ocean") || id.contains("river");
+        if (s == Season.WINTER && Cfg.WINTER_SNOW && climate.hasPrecipitation() && !water) climate.setTemperature(-0.3f);
         if (!Cfg.COLORS) return;
         var fx = builder.getSpecialEffects();
         switch (s) {

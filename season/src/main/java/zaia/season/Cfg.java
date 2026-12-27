@@ -11,7 +11,7 @@ final class Cfg {
     static Season FORCE = Season.NONE;           // NONE = follow the real date
     static final Season[] MONTH = new Season[13]; // 1..12
     static boolean COLORS = true, WINTER_SNOW = true, SUMMER_DRY = true, RAINY_GROW = true, AUTUMN_LEAVES = true;
-    static double RAIN_CHANCE = 0.01, SNOW_CHANCE = 0.006, DRY_CHANCE = 0.15, GROW_CHANCE = 0.25;
+    static double RAIN_CHANCE = 0.003, SNOW_CHANCE = 0.006, DRY_CHANCE = 0.15, GROW_CHANCE = 0.25;
     static int SAMPLES = 4, LEAF_SAMPLES = 10, RADIUS = 48;
 
     static Season of(int month) { return MONTH[month]; }
@@ -33,16 +33,16 @@ final class Cfg {
                         "autumn_months=10,11",
                         "# grass and leaf colours follow the season (needs a world reload to change)",
                         "colors=true",
-                        "# winter: rain turns into snow, water edges freeze (all overworld biomes that have rain)",
+                        "# winter: rain turns into snow and water edges freeze (overworld biomes that have rain, except oceans and rivers)",
                         "winter_snow=true",
-                        "# summer: grass dries into coarse dirt away from water, rain is mostly cancelled",
+                        "# summer: grass dries into coarse dirt away from water (not in areas where players spent over an hour), rain is mostly cancelled",
                         "summer_dry=true",
                         "# rainy season: more rain, dry dirt turns back to grass, grass and flowers spread, crops grow faster",
                         "rainy_grow=true",
                         "# autumn: leaves fall as coloured particles",
                         "autumn_leaves=true",
                         "# chance per second that rain starts in the rainy season / snow starts in winter",
-                        "rain_chance=0.01",
+                        "rain_chance=0.003",
                         "snow_chance=0.006",
                         "# per sample chance of drying (summer) and of growing back (rainy season)",
                         "dry_chance=0.15",
@@ -70,7 +70,7 @@ final class Cfg {
             }
             COLORS = bool(m, "colors"); WINTER_SNOW = bool(m, "winter_snow"); SUMMER_DRY = bool(m, "summer_dry");
             RAINY_GROW = bool(m, "rainy_grow"); AUTUMN_LEAVES = bool(m, "autumn_leaves");
-            RAIN_CHANCE = num(m, "rain_chance", 0.01, 0, 1); SNOW_CHANCE = num(m, "snow_chance", 0.006, 0, 1);
+            RAIN_CHANCE = num(m, "rain_chance", 0.003, 0, 1); SNOW_CHANCE = num(m, "snow_chance", 0.006, 0, 1);
             DRY_CHANCE = num(m, "dry_chance", 0.15, 0, 1); GROW_CHANCE = num(m, "grow_chance", 0.25, 0, 1);
             SAMPLES = (int) num(m, "samples", 4, 0, 64); LEAF_SAMPLES = (int) num(m, "leaf_samples", 10, 0, 128);
             RADIUS = (int) num(m, "radius", 48, 8, 96);
