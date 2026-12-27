@@ -5,7 +5,7 @@ license="All-Rights-Reserved"
 modId="zaiaseason"
 version="1.0.0"
 displayName="ZAIA Season"
-description='''Animals breed on their own and die of old age. Settings: config/zaiaseason.txt. Needs no other mod.'''
+description='''Real-date seasons: snow in winter, dry ground in summer, grass in the rainy season, orange leaves in autumn. Settings: config/zaiaseason.txt. Needs no other mod.'''
 [[dependencies.zaiaseason]]
 modId="forge"
 mandatory=true
