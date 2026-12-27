@@ -5,7 +5,7 @@ license="All-Rights-Reserved"
 modId="zaiasurvival"
 version="1.0.0"
 displayName="ZAIA Survival"
-description='''Animals breed on their own and die of old age. Settings: config/zaiasurvival.txt. Needs no other mod.'''
+description='''Body temperature, thirst and illnesses with craftable medicines (ARK / Project Zomboid style). Settings: config/zaiasurvival.txt. Needs no other mod.'''
 [[dependencies.zaiasurvival]]
 modId="forge"
 mandatory=true

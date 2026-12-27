@@ -20,7 +20,7 @@ public final class Hud {
     static void render(ForgeGui gui, GuiGraphics g, float pt, int w, int h) {
         Minecraft mc = Minecraft.getInstance();
         if (!Cfg.HUD || !ClientBody.seen || mc.options.hideGui || mc.player == null || mc.player.isCreative() || mc.player.isSpectator()) return;
-        int x = w / 2 + 91, y = h - gui.rightHeight;
+        int x = w / 2 + 91, y = Math.min(h - gui.rightHeight, h - 49); // another mod may have cancelled the food bar
         gui.rightHeight += 10;
         float f = Math.max(0f, Math.min(1f, ClientBody.thirst / 100f));
         int fill = f < 0.2f ? 0xFFE06030 : 0xFF3A8DFF;

@@ -46,7 +46,7 @@ public class Body {
 
     @SubscribeEvent
     public void tick(TickEvent.PlayerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 20 != 0) return;
+        if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || !p.isAlive() || p.tickCount % 20 != 0) return;
         CompoundTag t = tag(p);
         if (p.isCreative() || p.isSpectator()) {
             t.putFloat("temp", 37f);
@@ -67,19 +67,18 @@ public class Body {
             if (temp < 33f) {
                 effect(p, MobEffects.MOVEMENT_SLOWDOWN, 1);
                 effect(p, MobEffects.WEAKNESS, 0);
-                p.setTicksFrozen(p.getTicksRequiredToFreeze() - 1); // frost overlay without vanilla freeze damage
                 if (p.tickCount % 100 == 0) hurt(p, p.damageSources().freeze(), 1f);
             }
             if (temp > 39.5f) { effect(p, MobEffects.WEAKNESS, 0); effect(p, MobEffects.DIG_SLOWDOWN, 0); }
             if (temp > 41f && p.tickCount % 100 == 0) hurt(p, p.damageSources().generic(), 1f);
         } else temp = 37f;
         if (Cfg.THIRST) {
-            float drain = 100f / ((float) Cfg.THIRST_MINUTES * 60f);
+            float base = 100f / ((float) Cfg.THIRST_MINUTES * 60f), drain = base;
             if (temp > 38.5f) drain *= 2f;
             if (p.isSprinting()) drain *= 1.8f;
-            drain *= Illness.thirstMul(p);
+            drain = Math.min(base * 3f, drain * Illness.thirstMul(p)); // never faster than 3x
             thirst = Math.max(0f, thirst - drain);
-            if (thirst < 20f) p.setSprinting(false);
+            if (thirst < 20f) effect(p, MobEffects.MOVEMENT_SLOWDOWN, 0);
             if (thirst < 10f) { effect(p, MobEffects.WEAKNESS, 0); effect(p, MobEffects.MOVEMENT_SLOWDOWN, 0); }
             if (thirst <= 0f && p.tickCount % 80 == 0) hurt(p, p.damageSources().starve(), 1f);
         } else thirst = 100f;
@@ -103,8 +102,17 @@ public class Body {
         t.putFloat("thirst", Math.max(0f, Math.min(100f, t.getFloat("thirst") + n)));
     }
 
+    /** coming back from the End keeps body and illness (Forge only copies its own sub-tag on its own) */
+    @SubscribeEvent
+    public void clone(PlayerEvent.Clone e) {
+        if (e.isWasDeath() || !(e.getEntity() instanceof ServerPlayer np)) return;
+        CompoundTag o = e.getOriginal().getPersistentData();
+        if (o.contains(TAG)) np.getPersistentData().put(TAG, o.getCompound(TAG).copy());
+    }
+
     @SubscribeEvent
     public void respawn(PlayerEvent.PlayerRespawnEvent e) {
+        if (e.isEndConquered()) return;
         if (e.getEntity() instanceof ServerPlayer p) {
             CompoundTag t = tag(p);
             t.putFloat("temp", 37f);
@@ -137,7 +145,7 @@ public class Body {
         if (!p.level().getFluidState(pos).is(FluidTags.WATER)) return;
         long now = p.level().getGameTime();
         Long last = LAST_SIP.get(p.getUUID());
-        if (last != null && now - last < 10) return;
+        if (last != null && now >= last && now - last < 10) return;
         LAST_SIP.put(p.getUUID(), now);
         String id = p.level().getBiome(pos).unwrapKey().map(k -> k.location().getPath()).orElse("");
         boolean salty = id.contains("ocean");

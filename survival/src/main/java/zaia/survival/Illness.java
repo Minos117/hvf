@@ -27,7 +27,7 @@ public final class Illness {
     private static final String[] ALL = {COLD, POISON, WOUND, INFECTION, HEAT, PAIN};
     private static final Map<String, String> NAME = Map.of(COLD, "Cold", POISON, "Food poisoning", WOUND, "Wound",
             INFECTION, "Infection", HEAT, "Heatstroke", PAIN, "Pain");
-    private static final Map<String, Integer> SECONDS = Map.of(COLD, 600, POISON, 300, WOUND, 180, INFECTION, 1, HEAT, 400, PAIN, 120);
+    private static final Map<String, Integer> SECONDS = Map.of(COLD, 600, POISON, 300, WOUND, 600, INFECTION, 1200, HEAT, 400, PAIN, 120);
     /** chance of food poisoning from eating these */
     private static final Map<Item, Float> RAW = Map.ofEntries(
             Map.entry(Items.ROTTEN_FLESH, 0.7f), Map.entry(Items.CHICKEN, 0.45f), Map.entry(Items.SPIDER_EYE, 0.5f),
@@ -74,7 +74,7 @@ public final class Illness {
     }
 
     static void waterRisk(ServerPlayer p, String biomeId) {
-        float c = biomeId.contains("swamp") ? 0.45f : biomeId.contains("river") ? 0.15f : 0.10f;
+        float c = biomeId.contains("swamp") ? 0.12f : biomeId.contains("river") ? 0.03f : 0.02f;
         if (p.getRandom().nextFloat() < c) infect(p, POISON);
     }
 
@@ -90,13 +90,13 @@ public final class Illness {
         if (temp > 39.5f) hot++; else hot = Math.max(0, hot - 2);
         if (hot >= 30) { infect(p, HEAT); hot = 0; }
         t.putInt("hot", hot);
-        for (String id : new String[]{COLD, POISON, WOUND, HEAT, PAIN}) {
+        for (String id : new String[]{COLD, POISON, WOUND, INFECTION, HEAT, PAIN}) {
             int v = il.getInt(id);
             if (v <= 0) continue;
             v -= id.equals(HEAT) && temp < 38f ? 3 : 1;
             if (v > 0) { il.putInt(id, v); continue; }
             il.remove(id);
-            if (id.equals(WOUND)) { il.putInt(INFECTION, 1); p.displayClientMessage(Component.literal("Your wound is infected! You need an antibiotic"), true); }
+            if (id.equals(WOUND)) { il.putInt(INFECTION, SECONDS.get(INFECTION)); p.displayClientMessage(Component.literal("Your wound is infected! You need an antibiotic"), true); }
             else p.displayClientMessage(Component.literal("You recovered: " + NAME.get(id)), true);
         }
         long n = p.tickCount;
@@ -122,7 +122,6 @@ public final class Illness {
         }
         if (has(p, PAIN)) {
             Body.effect(p, MobEffects.MOVEMENT_SLOWDOWN, 0);
-            Body.effect(p, MobEffects.DIG_SLOWDOWN, 0);
         }
     }
 
@@ -138,7 +137,7 @@ public final class Illness {
         if (!Cfg.ILLNESS || !(e.getEntity() instanceof ServerPlayer p) || p.isCreative() || p.isSpectator()) return;
         float a = e.getAmount();
         if (a <= 0) return;
-        if (e.getSource().getEntity() instanceof LivingEntity && a >= 3f && p.getRandom().nextFloat() < 0.25f && !has(p, WOUND) && !has(p, INFECTION)) infect(p, WOUND);
+        if (e.getSource().getEntity() instanceof LivingEntity && a >= 3f && p.getRandom().nextFloat() < 0.10f && !has(p, WOUND) && !has(p, INFECTION)) infect(p, WOUND);
         if (a >= 6f || (a >= 5f && e.getSource().is(DamageTypeTags.IS_FALL))) infect(p, PAIN);
     }
 }
