@@ -202,6 +202,7 @@ public final class LifeTest {
         at(835, () -> mc.setScreen(null));
         at(840, () -> server.execute(() -> cureTest(sp)));
         at(860, () -> server.execute(() -> drinkTest(sp)));
+        at(870, () -> server.execute(() -> roomTest(sp)));
         at(900, () -> finish(sp));
     }
 
@@ -404,6 +405,30 @@ public final class LifeTest {
         band.finishUsingItem(st, sp.serverLevel(), sp);
         AutoTest.say((has(sp, "wound") && st.getCount() == 1 ? "PASS" : "FAIL") + " cure: wrong medicine (painkiller on a wound) does nothing and is not used up");
         illness(sp, "cure", "wound");
+    }
+
+    static float ambient(ServerPlayer sp) throws Exception {
+        var m = Class.forName("zaia.survival.Climate").getDeclaredMethod("ambient", ServerPlayer.class);
+        m.setAccessible(true);
+        return (float) m.invoke(null, sp);
+    }
+
+    static void roomTest(ServerPlayer sp) {
+        try {
+            ServerLevel sl = sp.serverLevel();
+            int bx = 30, bz = 30, y = top(sl, bx, bz);
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = 0; dy <= 4; dy++) {
+                boolean wall = Math.abs(dx) == 3 || Math.abs(dz) == 3 || dy == 4;
+                sl.setBlock(new BlockPos(bx + dx, y + dy, bz + dz), wall ? Blocks.OAK_PLANKS.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
+            }
+            put(sp, bx + 0.5, y, bz + 0.5, 0, 0);
+            float cold = ambient(sp);
+            sl.setBlock(new BlockPos(bx + 2, y, bz), Blocks.FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT, true), 3);
+            float furnace = ambient(sp);
+            sl.setBlock(new BlockPos(bx - 2, y, bz), Blocks.CAMPFIRE.defaultBlockState(), 3);
+            float both = ambient(sp);
+            AutoTest.say((furnace > cold + 3 && both > furnace + 3 ? "PASS" : "FAIL") + " room warmth: roofed room " + cold + " C, + lit furnace " + furnace + " C, + campfire " + both + " C");
+        } catch (Throwable ex) { AutoTest.say("FAIL room test " + ex); }
     }
 
     static void drinkTest(ServerPlayer sp) {

@@ -39,24 +39,31 @@ final class Climate {
         return Math.min(total, 46f);
     }
 
-    /** warmth from lava, fire, campfires, lit furnaces and torches within 4 blocks */
+    /** warmth from every fire-making block: fire, campfires, furnaces, lava, magma, torches, lanterns, candles. A roofed room keeps the heat in (wider reach, stronger). */
     private static float heat(Level l, BlockPos c, boolean cold, boolean nether) {
+        boolean room = !l.canSeeSky(c);
+        int r = room ? 6 : 4;
+        double reach = room ? 7.0 : 5.0;
+        float gain = room ? 1.5f : 1f;
         float sum = 0;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) for (int dy = -2; dy <= 3; dy++) {
+        for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) for (int dy = -2; dy <= 3; dy++) {
             BlockState s = l.getBlockState(m.set(c.getX() + dx, c.getY() + dy, c.getZ() + dz));
             if (s.isAir()) continue;
             float w = 0;
             if (s.getFluidState().is(FluidTags.LAVA)) w = 22;
             else if (s.is(Blocks.FIRE)) w = 10;
             else if (s.is(Blocks.SOUL_FIRE)) w = 8;
-            else if (s.getBlock() instanceof CampfireBlock && s.getValue(CampfireBlock.LIT)) w = 14;
-            else if (cold && s.getBlock() instanceof AbstractFurnaceBlock && s.getValue(AbstractFurnaceBlock.LIT)) w = 8;
+            else if (s.getBlock() instanceof CampfireBlock && s.getValue(CampfireBlock.LIT)) w = s.is(Blocks.SOUL_CAMPFIRE) ? 12 : 14;
+            else if (s.getBlock() instanceof AbstractFurnaceBlock && s.getValue(AbstractFurnaceBlock.LIT)) w = 8; // furnace, blast furnace, smoker
             else if (s.is(Blocks.MAGMA_BLOCK)) w = 6;
-            else if (cold && (s.is(Blocks.TORCH) || s.is(Blocks.WALL_TORCH) || s.is(Blocks.LANTERN))) w = 2.5f;
+            else if (cold && (s.is(Blocks.TORCH) || s.is(Blocks.WALL_TORCH) || s.is(Blocks.SOUL_TORCH) || s.is(Blocks.SOUL_WALL_TORCH)
+                    || s.is(Blocks.LANTERN) || s.is(Blocks.SOUL_LANTERN))) w = 2.5f;
+            else if (cold && s.is(Blocks.JACK_O_LANTERN)) w = 2.5f;
+            else if (cold && s.getBlock() instanceof net.minecraft.world.level.block.CandleBlock && s.getValue(net.minecraft.world.level.block.CandleBlock.LIT)) w = 1f * s.getValue(net.minecraft.world.level.block.CandleBlock.CANDLES);
             if (w == 0) continue;
             double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            sum += w * (float) Math.max(0, 1 - d / 5.0);
+            sum += w * gain * (float) Math.max(0, 1 - d / reach);
         }
         return Math.min(nether ? 3f : 30f, sum);
     }
