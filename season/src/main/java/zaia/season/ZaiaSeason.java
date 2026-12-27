@@ -154,7 +154,7 @@ public class ZaiaSeason {
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent e) {
         if (!Cfg.FOOTPRINTS || e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 4 != 0) return;
-        if (p.isSpectator() || p.isFlying() || !p.onGround()) return;
+        if (p.isSpectator() || p.getAbilities().flying || !p.onGround()) return;
         BlockPos feet = p.blockPosition();
         BlockPos prev = lastStep.put(p.getUUID(), feet);
         if (feet.equals(prev)) return;
