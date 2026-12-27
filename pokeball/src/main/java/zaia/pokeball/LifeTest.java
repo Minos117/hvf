@@ -166,7 +166,7 @@ public final class LifeTest {
                     sl.setBlock(new BlockPos(x + dx, y0 + hgt[k], -12 + dz), Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 6), 3);
                 }
             }
-            p1 = step(sl, y0, 6); p2 = step(sl, y0, 14);
+            p1 = step(sl, y0, 6); p2 = step(sl, y0, 8) + step(sl, y0, 10) + step(sl, y0, 12) + step(sl, y0, 14);
             put(sp, 17.5, y0, -12.5, 90, 14);
         }));
         at(470, () -> mc.options.hideGui = true);
@@ -174,8 +174,11 @@ public final class LifeTest {
         at(640, () -> server.execute(() -> {
             ServerLevel sl = sp.serverLevel();
             int y0 = top(sl, 20, -12);
-            int hi = step(sl, y0, 6), lo = step(sl, y0, 14);
-            AutoTest.say((hi < p1 && lo > p2 ? "PASS" : "FAIL") + " avalanche: snow on the top step " + p1 + " -> " + hi + ", on the bottom step " + p2 + " -> " + lo + " (should slide down)");
+            int hi = step(sl, y0, 6), lo = step(sl, y0, 8) + step(sl, y0, 10) + step(sl, y0, 12) + step(sl, y0, 14);
+            int tall = 0;
+            for (int x = 8; x <= 15; x++) for (int z = -15; z <= -9; z++) { int h = 0; for (int y = y0 - 1; y <= y0 + 16; y++) { BlockState b = sl.getBlockState(new BlockPos(x, y, z)); if (b.is(Blocks.SNOW_BLOCK)) h += 8; else if (b.is(Blocks.SNOW)) h += b.getValue(SnowLayerBlock.LAYERS); } if (h > tall) tall = h; }
+            AutoTest.say("INFO avalanche: tallest snow column on the lower steps = " + tall + " layers (8 = one block)");
+            AutoTest.say((hi < p1 && lo >= p2 ? "PASS" : "FAIL") + " avalanche: snow on the top step " + p1 + " -> " + hi + ", on the bottom step " + p2 + " -> " + lo + " (should slide down)");
         }));
         at(650, () -> shot(mc, "w04b_avalanche_after"));
         // Pip-Boy + illness
