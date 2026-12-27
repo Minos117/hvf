@@ -3,8 +3,9 @@ package zaia.life;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.Saddleable;
+import net.minecraft.world.entity.animal.PolarBear;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
-import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -25,8 +26,9 @@ public class ZaiaLife {
     /** pets, named animals, leashed animals and Pokeball allies never age and never auto-breed */
     static boolean protectedAnimal(Animal a) {
         if (a.hasCustomName() || a.isLeashed()) return true;
-        if (a instanceof TamableAnimal t && t.isTame()) return true;
-        if (a instanceof AbstractHorse h && h.isTamed()) return true;
+        // wolves/cats/parrots and horses/donkeys/llamas cannot breed wild in vanilla, polar bears have no breed goal: leave them alone
+        if (a instanceof TamableAnimal || a instanceof AbstractHorse || a instanceof PolarBear) return true;
+        if (a.isVehicle() || (a instanceof Saddleable s && s.isSaddled())) return true;
         return a.getPersistentData().hasUUID(OWNER);
     }
 
@@ -51,7 +53,7 @@ public class ZaiaLife {
         d.putInt(AGE, age);
         if (age >= d.getInt(SPAN)) {
             if (Cfg.DEATH_DROPS) a.hurt(a.damageSources().genericKill(), Float.MAX_VALUE);
-            else a.kill();
+            else a.discard();
         }
     }
 
