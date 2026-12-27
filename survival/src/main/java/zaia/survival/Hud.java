@@ -1,0 +1,62 @@
+package zaia.survival;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** client only: thirst bar above the hunger bar, a COLD/HOT warning, and sneak + right-click on water to drink */
+public final class Hud {
+    private Hud() { }
+
+    static void render(ForgeGui gui, GuiGraphics g, float pt, int w, int h) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!Cfg.HUD || !ClientBody.seen || mc.options.hideGui || mc.player == null || mc.player.isCreative() || mc.player.isSpectator()) return;
+        int x = w / 2 + 91, y = h - gui.rightHeight;
+        gui.rightHeight += 10;
+        float f = Math.max(0f, Math.min(1f, ClientBody.thirst / 100f));
+        int fill = f < 0.2f ? 0xFFE06030 : 0xFF3A8DFF;
+        for (int i = 0; i < 10; i++) {
+            int ix = x - i * 8 - 8;
+            float a = Math.max(0f, Math.min(1f, f * 10f - i));
+            g.fill(ix, y, ix + 8, y + 9, 0xFF1B2A3A);
+            int hgt = Math.round(7 * a);
+            if (hgt > 0) g.fill(ix + 1, y + 8 - hgt, ix + 7, y + 8, fill);
+        }
+        String warn = ClientBody.temp < 35f ? "COLD" : ClientBody.temp > 38.5f ? "HOT" : null;
+        if (warn != null) g.drawString(mc.font, warn, x - 82 - mc.font.width(warn), y, ClientBody.temp < 35f ? 0x7FC8FF : 0xFF9040, true);
+    }
+
+    @Mod.EventBusSubscriber(modid = "zaiasurvival", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static final class Reg {
+        @SubscribeEvent
+        public static void overlays(RegisterGuiOverlaysEvent e) {
+            e.registerAbove(VanillaGuiOverlay.FOOD_LEVEL.id(), "thirst", Hud::render);
+        }
+    }
+
+    @Mod.EventBusSubscriber(modid = "zaiasurvival", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+    public static final class Drinker {
+        @SubscribeEvent
+        public static void use(InputEvent.InteractionKeyMappingTriggered e) {
+            if (!e.isUseItem()) return;
+            Minecraft mc = Minecraft.getInstance();
+            var p = mc.player;
+            if (p == null || mc.level == null || mc.screen != null || !p.isShiftKeyDown() || !p.getMainHandItem().isEmpty() || !p.getOffhandItem().isEmpty()) return;
+            HitResult hit = p.pick(5.0, 0f, true);
+            if (hit instanceof BlockHitResult b && mc.level.getFluidState(b.getBlockPos()).is(FluidTags.WATER)) {
+                Net.CH.sendToServer(new Net.Drink(b.getBlockPos()));
+                e.setCanceled(true);
+                e.setSwingHand(true);
+            }
+        }
+    }
+}

@@ -38,6 +38,19 @@ public class PipStatScreen extends Screen {
         try { return Class.forName("zaia.vats.ClientHooks").getField("data").get(null); } catch (Throwable t) { return null; }
     }
 
+    /** from the optional zaiasurvival mod: {body C, ambient C, thirst %} or null when it is not installed / nothing received yet */
+    private static float[] survival() {
+        try {
+            Class<?> c = Class.forName("zaia.survival.ClientBody");
+            if (!c.getField("seen").getBoolean(null)) return null;
+            return new float[]{c.getField("temp").getFloat(null), c.getField("ambient").getFloat(null), c.getField("thirst").getFloat(null)};
+        } catch (Throwable t) { return null; }
+    }
+
+    private static String illness() {
+        try { return (String) Class.forName("zaia.survival.ClientBody").getField("ill").get(null); } catch (Throwable t) { return null; }
+    }
+
     private static int[] vals(Object d) {
         try { return (int[]) d.getClass().getField("v").get(d); } catch (Throwable t) { return null; }
     }
@@ -117,6 +130,14 @@ public class PipStatScreen extends Screen {
             r.add(new String[]{"Armor", String.valueOf(player.getArmorValue())});
             r.add(new String[]{"Carry weight", Ui.weight(Weights.carried(player.getInventory()), Ui.maxWeight()).substring(7)});
             if (d != null) r.add(new String[]{"Radiation", num(d, "rad") + " / 1000"});
+            float[] sv = survival();
+            if (sv != null) {
+                r.add(new String[]{"Body temp", String.format("%.1f C", sv[0]) + (sv[0] < 35f ? "  COLD" : sv[0] > 38.5f ? "  HOT" : "")});
+                r.add(new String[]{"Ambient", Math.round(sv[1]) + " C"});
+                r.add(new String[]{"Thirst", Math.round(sv[2]) + " %" + (sv[2] < 20f ? "  LOW" : "")});
+                String ill = illness();
+                r.add(new String[]{"Illness", ill == null || ill.isEmpty() ? "None" : ill});
+            }
             if (d != null) {
                 r.add(new String[]{"Level", String.valueOf(num(d, "level"))});
                 r.add(new String[]{"XP", num(d, "xp") + " / " + (int) call(d, "xpNeed")});
