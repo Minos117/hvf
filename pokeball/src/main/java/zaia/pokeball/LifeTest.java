@@ -53,11 +53,14 @@ public final class LifeTest {
             }
             if (state == 1 && mc.player != null && mc.getSingleplayerServer() != null && mc.level != null) { state = 2; t = 0; AutoTest.say("joined world"); }
             if (state != 2) return;
+            // the S.P.E.C.I.A.L. point screen of specialvats pauses the single-player server: close it so the world keeps ticking
+            if (mc.screen != null && mc.screen.getClass().getName().contains("Special")) mc.setScreen(null);
             t++;
             var server = mc.getSingleplayerServer();
             ServerPlayer sp = server.getPlayerList().getPlayer(mc.player.getUUID());
             if (sp == null) return;
             if (t == 5) build(mc, server, sp);
+            if (t % 200 == 0) AutoTest.say("tick " + t + " game time " + server.overworld().getGameTime() + " paused=" + mc.isPaused());
             Runnable r = plan.get(t);
             if (r != null) r.run();
         } catch (Throwable ex) {
