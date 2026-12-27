@@ -33,7 +33,7 @@ public class Body {
     static final String TAG = "zaiaSurv";
     private static final Map<UUID, Long> LAST_SIP = new HashMap<>();
 
-    private static CompoundTag tag(ServerPlayer p) {
+    static CompoundTag tag(ServerPlayer p) {
         CompoundTag d = p.getPersistentData();
         if (!d.contains(TAG)) {
             CompoundTag t = new CompoundTag();
@@ -51,7 +51,7 @@ public class Body {
         if (p.isCreative() || p.isSpectator()) {
             t.putFloat("temp", 37f);
             t.putFloat("thirst", 100f);
-            Net.CH.send(PacketDistributor.PLAYER.with(() -> p), new Net.Sync(37f, Climate.ambient(p), 100f));
+            Net.CH.send(PacketDistributor.PLAYER.with(() -> p), new Net.Sync(37f, Climate.ambient(p), 100f, ""));
             return;
         }
         float temp = t.getFloat("temp"), thirst = t.getFloat("thirst");
@@ -77,6 +77,7 @@ public class Body {
             float drain = 100f / ((float) Cfg.THIRST_MINUTES * 60f);
             if (temp > 38.5f) drain *= 2f;
             if (p.isSprinting()) drain *= 1.8f;
+            drain *= Illness.thirstMul(p);
             thirst = Math.max(0f, thirst - drain);
             if (thirst < 20f) p.setSprinting(false);
             if (thirst < 10f) { effect(p, MobEffects.WEAKNESS, 0); effect(p, MobEffects.MOVEMENT_SLOWDOWN, 0); }
@@ -84,15 +85,16 @@ public class Body {
         } else thirst = 100f;
         t.putFloat("temp", temp);
         t.putFloat("thirst", thirst);
-        Net.CH.send(PacketDistributor.PLAYER.with(() -> p), new Net.Sync(temp, amb, thirst));
+        if (Cfg.ILLNESS) Illness.tick(p, temp, amb);
+        Net.CH.send(PacketDistributor.PLAYER.with(() -> p), new Net.Sync(temp, amb, thirst, Cfg.ILLNESS ? Illness.label(p) : ""));
     }
 
-    private static void effect(ServerPlayer p, MobEffect eff, int amp) {
+    static void effect(ServerPlayer p, MobEffect eff, int amp) {
         p.addEffect(new MobEffectInstance(eff, 60, amp, true, false, true));
     }
 
     /** like starvation: never kills on easy/normal, can kill on hard */
-    private static void hurt(ServerPlayer p, DamageSource src, float amt) {
+    static void hurt(ServerPlayer p, DamageSource src, float amt) {
         if (p.getHealth() > 2f || p.level().getDifficulty() == Difficulty.HARD) p.hurt(src, amt);
     }
 
@@ -107,6 +109,7 @@ public class Body {
             CompoundTag t = tag(p);
             t.putFloat("temp", 37f);
             t.putFloat("thirst", 70f);
+            t.remove("ill"); t.remove("chill"); t.remove("hot");
         }
     }
 
@@ -139,6 +142,7 @@ public class Body {
         String id = p.level().getBiome(pos).unwrapKey().map(k -> k.location().getPath()).orElse("");
         boolean salty = id.contains("ocean");
         addThirst(p, salty ? -4f : id.contains("swamp") ? 4f : 9f);
+        if (!salty && Cfg.ILLNESS) Illness.waterRisk(p, id);
         p.level().playSound(null, p.blockPosition(), SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 0.6f, 1f);
         p.swing(InteractionHand.MAIN_HAND, true);
         if (salty) p.displayClientMessage(Component.literal("Salt water - it makes you thirstier"), true);

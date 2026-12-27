@@ -31,6 +31,8 @@ public final class Hud {
             int hgt = Math.round(7 * a);
             if (hgt > 0) g.fill(ix + 1, y + 8 - hgt, ix + 7, y + 8, fill);
         }
+        String ill = ClientBody.ill;
+        if (ill != null && !ill.isEmpty()) g.drawString(mc.font, ill, x - 82 - mc.font.width(ill), y - 10, 0xFF7070, true);
         String warn = ClientBody.temp < 35f ? "COLD" : ClientBody.temp > 38.5f ? "HOT" : null;
         if (warn != null) g.drawString(mc.font, warn, x - 82 - mc.font.width(warn), y, ClientBody.temp < 35f ? 0x7FC8FF : 0xFF9040, true);
     }

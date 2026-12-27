@@ -8,7 +8,7 @@ import java.util.Map;
 
 /** config/zaiasurvival.txt, one "key=value" per line, auto-created. Bad values fall back to defaults. */
 final class Cfg {
-    static boolean TEMPERATURE = true, THIRST = true, HUD = true;
+    static boolean TEMPERATURE = true, THIRST = true, HUD = true, ILLNESS = true;
     static double THIRST_MINUTES = 25, TEMP_SPEED = 0.04;
 
     static void load() {
@@ -20,6 +20,8 @@ final class Cfg {
                         "# ZAIA Survival settings. Restart the game after editing.",
                         "temperature=true",
                         "thirst=true",
+                        "# illnesses: cold, food poisoning, wound/infection, heatstroke, pain (medicines are crafted)",
+                        "illness=true",
                         "# thirst bar above the hunger bar",
                         "hud=true",
                         "# real minutes from full to empty while standing still (running and heat drain faster)",
@@ -37,6 +39,7 @@ final class Cfg {
             TEMPERATURE = !"false".equalsIgnoreCase(m.get("temperature"));
             THIRST = !"false".equalsIgnoreCase(m.get("thirst"));
             HUD = !"false".equalsIgnoreCase(m.get("hud"));
+            ILLNESS = !"false".equalsIgnoreCase(m.get("illness"));
             THIRST_MINUTES = num(m, "thirst_minutes", 25, 1, 1000);
             TEMP_SPEED = num(m, "temp_speed", 0.04, 0.01, 0.2);
         } catch (Exception ex) {
