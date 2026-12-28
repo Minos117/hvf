@@ -1,0 +1,12 @@
+scene summer: creating test world
+joined world
+summer: raining at start=false
+PASS summer: rain cancelled by the season (raining now=false)
+tick 200 game time 203 paused=false
+PASS summer dry: far from water 156/741 grass dried, within 5 blocks of the pond 1/75
+screenshot s01_dry_ground_near_pond
+tick 400 game time 403 paused=false
+screenshot s02_heat_hot_warning_low_thirst
+PASS heat: body temperature next to buried lava = 38.707016
+PASS drinking from a water block: thirst 30.0 -> 39.0
+scene summer done
