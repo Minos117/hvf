@@ -1,0 +1,12 @@
+scene dive: creating test world
+joined world
+PASS pressure: no gear, 4 s at the bottom, health 20 -> 16.9
+screenshot d01_deep_no_gear_gauge
+tick 200 game time 206 paused=false
+PASS pressure suit + helmet: health lost 1 versus 3 without gear; air 276/300
+screenshot d02_deep_with_gear
+PASS bends: surfaced from about 44 blocks in a few seconds, decompression sickness = true
+screenshot d03_decompression_sickness_icon
+PASS decompression tablet cures it
+tick 400 game time 407 paused=false
+scene dive done
