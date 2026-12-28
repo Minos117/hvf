@@ -1,0 +1,11 @@
+scene rainy: creating test world
+joined world
+screenshot r00_before_regrowth
+tick 200 game time 202 paused=false
+tick 400 game time 402 paused=false
+FAIL rainy regrowth: dried patch now grass 42 / coarse 39 (81 blocks), grass plants and flowers on it 2
+PASS rainy: untouched coarse-dirt path stayed 9/9
+INFO wheat block now: Block{minecraft:wheat}[age=0]
+screenshot r01_grass_regrown_path_kept
+screenshot r02_crops_in_rain
+scene rainy done
