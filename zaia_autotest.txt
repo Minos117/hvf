@@ -1,0 +1,18 @@
+scene flood: creating test world
+joined world
+hollows built, ground y=-61, raining=false
+screenshot f01_dry_hollows
+tick 200 game time 205 paused=false
+PASS puddles: stone hollow A holds 12 water blocks while raining (B=9, C=12)
+PASS flood: A rose over the rim, 12 blocks (a one-deep hollow alone holds 9)
+screenshot f02_puddles_and_flood
+tick 400 game time 405 paused=false
+diag raining=false precip=RAIN sky=false surfY=-60 g=-61 below=Block{minecraft:stone} hasChunks=true nb=-59
+diag Cfg.PUDDLES=true samples=200
+after the rain stopped: A=12 B=0 C=0
+PASS drain: hollow B with iron bars holds 0 (less than A=12)
+PASS soil: hollow C with dirt floor holds 0 (soaks in, less than A)
+screenshot f03_after_rain_drained
+PASS squeegee item registered=true, recipe=true
+squeegee right-click: water 12 -> 0 (needs the cursor on the water; server call has no raytrace, see next line)
+scene flood done
