@@ -37,7 +37,8 @@ public class Squeegee extends Item {
             var st = sl.getBlockState(q);
             if (!st.is(Blocks.WATER)) continue;
             boolean src = st.getFluidState().isSource();
-            if (src && !d.drop(q)) continue; // only rain water: natural and placed sources stay
+            if (ZaiaSeason.HYDRA) { if (st.getFluidState().getAmount() > 2) continue; } // Hydraulica: only thin puddles, never real water bodies
+            else if (src && !d.drop(q)) continue; // only rain water: natural and placed sources stay
             sl.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
             n++;
         }

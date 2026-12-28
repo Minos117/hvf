@@ -39,6 +39,7 @@ import com.mojang.serialization.Codec;
 public class ZaiaSeason {
     static final DeferredRegister<Codec<? extends BiomeModifier>> MODIFIERS =
             DeferredRegister.create(ForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, "zaiaseason");
+    static final boolean HYDRA = net.minecraftforge.fml.ModList.get() != null && net.minecraftforge.fml.ModList.get().isLoaded("hydraulica");
     static final DeferredRegister<net.minecraft.world.item.Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, "zaiaseason");
     static final net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.Item> SQUEEGEE = ITEMS.register("squeegee", Squeegee::new);
     static { MODIFIERS.register("season", () -> SeasonModifier.CODEC); }
@@ -54,7 +55,7 @@ public class ZaiaSeason {
             if (ev.getTabKey() == net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES) ev.accept(SQUEEGEE);
         });
         MinecraftForge.EVENT_BUS.register(this);
-        MinecraftForge.EVENT_BUS.register(new Puddles());
+        if (!HYDRA) MinecraftForge.EVENT_BUS.register(new Puddles()); // Hydraulica already does finite rain puddles, flooding, evaporation and drains
     }
 
     @SubscribeEvent
