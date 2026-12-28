@@ -401,7 +401,7 @@ public final class LifeTest {
                 BlockPos hp = new BlockPos(-12, p1, 30);
                 AutoTest.say("diag raining=" + sl.isRaining() + " precip=" + sl.getBiome(hp).value().getPrecipitationAt(hp) + " sky=" + sl.canSeeSky(hp)
                     + " surfY=" + sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, -12, 30) + " g=" + p1
-                    + " below=" + sl.getBlockState(hp.below()) + " hasChunks=" + sl.hasChunksAt(hp)
+                    + " below=" + sl.getBlockState(hp.below()) + " hasChunks=" + sl.hasChunksAt(hp, hp)
                     + " nb=" + sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, -11, 30));
                 Class<?> pc = Class.forName("zaia.season.Puddles"), cc = Class.forName("zaia.season.Cfg");
                 var f = cc.getDeclaredField("PUDDLES"); f.setAccessible(true);
