@@ -1,0 +1,15 @@
+force_season=autumn
+samples=40
+leaf_samples=10
+radius=24
+avalanche_chance=1.0
+grow_chance=1.0
+dry_chance=0.5
+rain_cancel=1.0
+puddle_samples=200
+puddle_radius=14
+puddle_chance=1.0
+flood_chance=1.0
+seep_chance=0.1
+evaporate_chance=0.002
+settle_picks=100

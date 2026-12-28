@@ -1,0 +1,6 @@
+scene autumn: creating test world
+joined world
+tick 200 game time 203 paused=false
+screenshot a01_orange_leaves_falling_1
+screenshot a02_orange_leaves_falling_2
+scene autumn done
