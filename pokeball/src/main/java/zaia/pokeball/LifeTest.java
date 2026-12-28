@@ -392,6 +392,7 @@ public final class LifeTest {
             AutoTest.say("hollows built, ground y=" + g + ", raining=" + sl.isRaining());
         }));
         at(45, () -> mc.options.hideGui = true);
+        for (int k = 50; k < 520; k += 40) at(k, () -> server.execute(() -> sp.serverLevel().setWeatherParameters(0, 1000000, true, false)));
         at(60, () -> shot(mc, "f01_dry_hollows"));
         at(500, () -> server.execute(() -> {
             ServerLevel sl = sp.serverLevel();
