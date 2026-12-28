@@ -136,6 +136,14 @@ final class Puddles {
 
     private static boolean isDrain(BlockState s) { return s.is(Blocks.IRON_BARS) || s.is(Blocks.HOPPER) || s.is(Blocks.IRON_TRAPDOOR); }
 
+    /** iron bars, hopper or iron trapdoor within 3 blocks sideways (and 2 below to 1 above) pull the puddle in */
+    private static boolean nearDrain(ServerLevel sl, BlockPos p) {
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = -2; dy <= 1; dy++)
+            if (isDrain(sl.getBlockState(m.set(p.getX() + dx, p.getY() + dy, p.getZ() + dz)))) return true;
+        return false;
+    }
+
     private static boolean permeable(BlockState s) {
         return s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL) || s.is(Blocks.FARMLAND) || s.is(Blocks.DIRT_PATH);
     }
@@ -150,9 +158,8 @@ final class Puddles {
             BlockState st = sl.getBlockState(pos);
             if (st.is(Blocks.ICE)) continue; // frozen puddle keeps its entry
             if (!st.is(Blocks.WATER) || !st.getFluidState().isSource()) { d.removeAt(idx); continue; }
-            if (d.has(pos.above())) continue; // only the top of a stack dries first
-            boolean drain = false;
-            if (Cfg.DRAIN) for (Direction dir : Direction.values()) if (isDrain(sl.getBlockState(pos.relative(dir)))) { drain = true; break; }
+            boolean drain = Cfg.DRAIN && nearDrain(sl, pos);
+            if (!drain && d.has(pos.above())) continue; // only the top of a stack dries first (a drain sucks any layer)
             boolean go = drain;
             if (!go) {
                 BlockPos g = pos.below();
