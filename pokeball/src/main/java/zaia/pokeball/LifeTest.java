@@ -397,6 +397,17 @@ public final class LifeTest {
         at(500, () -> server.execute(() -> {
             ServerLevel sl = sp.serverLevel();
             int a = wet(sl, -12, 30), b = wet(sl, 0, 30), c = wet(sl, 12, 30);
+            try {
+                BlockPos hp = new BlockPos(-12, p1, 30);
+                AutoTest.say("diag raining=" + sl.isRaining() + " precip=" + sl.getBiome(hp).value().getPrecipitationAt(hp) + " sky=" + sl.canSeeSky(hp)
+                    + " surfY=" + sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, -12, 30) + " g=" + p1
+                    + " below=" + sl.getBlockState(hp.below()) + " hasChunks=" + sl.hasChunksAt(hp)
+                    + " nb=" + sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, -11, 30));
+                Class<?> pc = Class.forName("zaia.season.Puddles"), cc = Class.forName("zaia.season.Cfg");
+                var f = cc.getDeclaredField("PUDDLES"); f.setAccessible(true);
+                var g2 = cc.getDeclaredField("PUDDLE_SAMPLES"); g2.setAccessible(true);
+                AutoTest.say("diag Cfg.PUDDLES=" + f.get(null) + " samples=" + g2.get(null));
+            } catch (Throwable ex) { AutoTest.say("diag err " + ex); }
             AutoTest.say((a >= 9 ? "PASS" : "FAIL") + " puddles: stone hollow A holds " + a + " water blocks after rain");
             AutoTest.say((b < a ? "PASS" : "FAIL") + " drain: hollow B with iron bars holds " + b + " (less than A)");
             AutoTest.say((c < a ? "PASS" : "FAIL") + " soil: hollow C with dirt floor holds " + c + " (soaks in, less than A)");
