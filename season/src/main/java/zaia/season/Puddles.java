@@ -66,6 +66,13 @@ final class Puddles {
         @Override public CompoundTag save(CompoundTag t) { t.putLongArray("p", list.toLongArray()); return t; }
     }
 
+    /** rain water never makes new infinite sources next to it (they would be untracked and never dry) */
+    @SubscribeEvent
+    public void noSpread(net.minecraftforge.event.level.BlockEvent.CreateFluidSourceEvent e) {
+        if (e.getLevel() instanceof ServerLevel sl && sl.dimension() == Level.OVERWORLD && Data.get(sl).has(e.getPos()))
+            e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
+    }
+
     @SubscribeEvent
     public void tick(TickEvent.LevelTickEvent e) {
         if (!Cfg.PUDDLES || e.phase != TickEvent.Phase.END || !(e.level instanceof ServerLevel sl) || sl.dimension() != Level.OVERWORLD) return;
@@ -139,10 +146,11 @@ final class Puddles {
         for (int i = 0; i < picks && d.size() > 0; i++) {
             int idx = r.nextInt(d.size());
             BlockPos pos = BlockPos.of(d.at(idx));
-            if (!sl.hasChunkAt(pos)) continue;
+            if (!sl.hasChunksAt(pos.offset(-1, 0, -1), pos.offset(1, 0, 1))) continue;
             BlockState st = sl.getBlockState(pos);
+            if (st.is(Blocks.ICE)) continue; // frozen puddle keeps its entry
             if (!st.is(Blocks.WATER) || !st.getFluidState().isSource()) { d.removeAt(idx); continue; }
-            if (!sl.getBlockState(pos.above()).isAir()) continue; // only the top of a stack dries first
+            if (d.has(pos.above())) continue; // only the top of a stack dries first
             boolean drain = false;
             if (Cfg.DRAIN) for (Direction dir : Direction.values()) if (isDrain(sl.getBlockState(pos.relative(dir)))) { drain = true; break; }
             boolean go = drain;

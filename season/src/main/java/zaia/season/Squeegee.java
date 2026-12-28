@@ -25,6 +25,7 @@ public class Squeegee extends Item {
         ItemStack s = p.getItemInHand(h);
         BlockHitResult hit = getPlayerPOVHitResult(l, p, ClipContext.Fluid.ANY);
         if (hit.getType() != HitResult.Type.BLOCK) return InteractionResultHolder.pass(s);
+        if (!p.mayBuild()) return InteractionResultHolder.pass(s);
         if (l.isClientSide) return InteractionResultHolder.success(s);
         ServerLevel sl = (ServerLevel) l;
         Puddles.Data d = Puddles.Data.get(sl);
@@ -32,6 +33,7 @@ public class Squeegee extends Item {
         int n = 0;
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int dy = -1; dy <= 1; dy++) {
             BlockPos q = c.offset(dx, dy, dz);
+            if (!sl.mayInteract(p, q)) continue;
             var st = sl.getBlockState(q);
             if (!st.is(Blocks.WATER)) continue;
             boolean src = st.getFluidState().isSource();
