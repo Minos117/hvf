@@ -17,9 +17,33 @@ import net.minecraftforge.fml.common.Mod;
 public final class Hud {
     private Hud() { }
 
+    /** with the Pip-Boy HUD (hearts and food are hidden) the readouts go to the bottom left, next to HP and carry weight */
+    private static final boolean PIP = pip();
+
+    private static boolean pip() {
+        try { Class.forName("zaia.vats.Hud"); return true; } catch (Throwable t) { return false; }
+    }
+
+    private static void left(GuiGraphics g, Minecraft mc, int h) {
+        var f = mc.font;
+        boolean cold = ClientBody.temp < 35f, hot = ClientBody.temp > 38.5f;
+        int tc = cold ? 0xFF7FC8FF : hot ? 0xFFFF9040 : 0xFF4CFF7A;
+        String t = String.format(java.util.Locale.ROOT, "TEMP %.1f C", ClientBody.temp) + (cold ? "  COLD" : hot ? "  HOT" : "");
+        g.drawString(f, t, 12, h - 48, tc, true);
+        float fr = Math.max(0f, Math.min(1f, ClientBody.thirst / 100f));
+        int wc = fr < 0.2f ? 0xFFE06030 : 0xFF3A8DFF;
+        g.drawString(f, "WATER", 12, h - 38, wc, true);
+        int bx = 12 + f.width("WATER ") + 2, bw = 60;
+        g.fill(bx, h - 36, bx + bw, h - 31, 0xFF1B2A3A);
+        g.fill(bx, h - 36, bx + Math.round(bw * fr), h - 31, wc);
+        String ill = ClientBody.ill;
+        if (ill != null && !ill.isEmpty()) g.drawString(f, "ILL " + ill, 12, h - 68, 0xFFFF7070, true);
+    }
+
     static void render(ForgeGui gui, GuiGraphics g, float pt, int w, int h) {
         Minecraft mc = Minecraft.getInstance();
         if (!Cfg.HUD || !ClientBody.seen || mc.options.hideGui || mc.player == null || mc.player.isCreative() || mc.player.isSpectator()) return;
+        if (PIP) { left(g, mc, h); return; }
         int x = w / 2 + 91, y = Math.min(h - gui.rightHeight, h - 49); // another mod may have cancelled the food bar
         gui.rightHeight += 10;
         float f = Math.max(0f, Math.min(1f, ClientBody.thirst / 100f));
