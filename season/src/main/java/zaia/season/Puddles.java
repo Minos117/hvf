@@ -98,11 +98,19 @@ final class Puddles {
                 BlockState bs = sl.getBlockState(below);
                 boolean onPuddle = d.has(below);
                 if (!onPuddle && (!bs.isFaceSturdy(sl, below, Direction.UP) || !bs.getFluidState().isEmpty())) continue; // natural water below: leave lakes alone
-                int hmin = Math.min(Math.min(surface(sl, x + 1, z), surface(sl, x - 1, z)), Math.min(surface(sl, x, z + 1), surface(sl, x, z - 1)));
-                if (hmin > y) {
-                    if (r.nextDouble() < Cfg.PUDDLE_CHANCE * mul) put(sl, d, pos);
-                } else if (hmin == y && Cfg.FLOOD && onPuddle && stack(d, below) < Cfg.FLOOD_DEPTH && r.nextDouble() < Cfg.FLOOD_CHANCE * mul) {
-                    put(sl, d, pos); // already full to the rim and still raining: it spills over
+                int[][] nb = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                int hmin = Integer.MAX_VALUE;
+                boolean wall = false; // a higher neighbour that is terrain, not another puddle
+                for (int[] o : nb) {
+                    int h = surface(sl, x + o[0], z + o[1]);
+                    hmin = Math.min(hmin, h);
+                    if (h > y && !sl.getBlockState(new BlockPos(x + o[0], h - 1, z + o[1])).is(Blocks.WATER)) wall = true;
+                }
+                if (hmin < y) continue; // water would run downhill
+                if (!onPuddle) {
+                    if (wall && r.nextDouble() < Cfg.PUDDLE_CHANCE * mul) put(sl, d, pos); // low spot: rain pools
+                } else if (Cfg.FLOOD && stack(d, below) < Cfg.FLOOD_DEPTH && r.nextDouble() < Cfg.FLOOD_CHANCE * mul) {
+                    put(sl, d, pos); // pool already full and still raining: it rises and spills
                 }
             }
         }

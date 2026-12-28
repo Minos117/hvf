@@ -411,7 +411,7 @@ public final class LifeTest {
             AutoTest.say((a >= 9 ? "PASS" : "FAIL") + " puddles: stone hollow A holds " + a + " water blocks after rain");
             AutoTest.say((b < a ? "PASS" : "FAIL") + " drain: hollow B with iron bars holds " + b + " (less than A)");
             AutoTest.say((c < a ? "PASS" : "FAIL") + " soil: hollow C with dirt floor holds " + c + " (soaks in, less than A)");
-            AutoTest.say((a > 18 ? "PASS" : "FAIL") + " flood: A overflowed the rim, water blocks around it " + a + " (hollow alone holds 18)");
+            AutoTest.say((a > 9 ? "PASS" : "FAIL") + " flood: A overflowed the rim, water blocks around it " + a + " (a one-deep hollow alone holds 9)");
             put(sp, 0.5, p1 + 14, 12.5, 0, 55);
         }));
         at(520, () -> shot(mc, "f02_puddles_and_flood"));
