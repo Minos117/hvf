@@ -39,14 +39,22 @@ import com.mojang.serialization.Codec;
 public class ZaiaSeason {
     static final DeferredRegister<Codec<? extends BiomeModifier>> MODIFIERS =
             DeferredRegister.create(ForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, "zaiaseason");
+    static final DeferredRegister<net.minecraft.world.item.Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, "zaiaseason");
+    static final net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.Item> SQUEEGEE = ITEMS.register("squeegee", Squeegee::new);
     static { MODIFIERS.register("season", () -> SeasonModifier.CODEC); }
 
     private static final Block[] FLOWERS = {Blocks.DANDELION, Blocks.POPPY, Blocks.AZURE_BLUET, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER};
 
     public ZaiaSeason() {
         Cfg.load();
-        MODIFIERS.register(FMLJavaModLoadingContext.get().getModEventBus());
+        var bus = FMLJavaModLoadingContext.get().getModEventBus();
+        MODIFIERS.register(bus);
+        ITEMS.register(bus);
+        bus.addListener((net.minecraftforge.event.BuildCreativeModeTabContentsEvent ev) -> {
+            if (ev.getTabKey() == net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES) ev.accept(SQUEEGEE);
+        });
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new Puddles());
     }
 
     @SubscribeEvent

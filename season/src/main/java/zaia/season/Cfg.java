@@ -11,6 +11,9 @@ final class Cfg {
     static Season FORCE = Season.NONE;           // NONE = follow the real date
     static final Season[] MONTH = new Season[13]; // 1..12
     static boolean AVALANCHE = true, FOOTPRINTS = true;
+    static boolean PUDDLES = true, FLOOD = true, DRAIN = true;
+    static double PUDDLE_CHANCE = 0.25, FLOOD_CHANCE = 0.05, SEEP = 0.08, EVAP = 0.01;
+    static int PUDDLE_SAMPLES = 24, PUDDLE_RADIUS = 32, FLOOD_DEPTH = 3, SETTLE_PICKS = 30;
     static int SNOW_HEIGHT = 4;
     static double AVALANCHE_CHANCE = 0.08, RAIN_CANCEL = 0.05;
     static boolean COLORS = true, WINTER_SNOW = true, SUMMER_DRY = true, RAINY_GROW = true, AUTUMN_LEAVES = true;
@@ -59,6 +62,22 @@ final class Cfg {
                         "# per sample chance of drying (summer) and of growing back (rainy season)",
                         "dry_chance=0.15",
                         "grow_chance=0.25",
+                        "# rain leaves puddles in low spots; a full hollow in lasting rain spills over and floods; drains: iron bars, hopper, iron trapdoor next to the water",
+                        "puddles=true",
+                        "flood=true",
+                        "drain=true",
+                        "puddle_chance=0.25",
+                        "flood_chance=0.05",
+                        "# per check: how fast puddles soak into soil/sand/gravel, and dry on hard ground",
+                        "seep_chance=0.08",
+                        "evaporate_chance=0.01",
+                        "# how many random columns near each player get a puddle check every half second, and how far",
+                        "puddle_samples=24",
+                        "puddle_radius=32",
+                        "# how many extra water blocks a flood may stack above the rim",
+                        "flood_depth=3",
+                        "# how many puddle blocks are checked for drying every half second",
+                        "settle_picks=30",
                         "# how many random columns near each player are checked every half second, and how far (blocks)",
                         "samples=4",
                         "leaf_samples=10",
@@ -80,6 +99,11 @@ final class Cfg {
                 months(m.get("rainy_months"), Season.RAINY);
                 months(m.get("autumn_months"), Season.AUTUMN);
             }
+            PUDDLES = bool(m, "puddles"); FLOOD = bool(m, "flood"); DRAIN = bool(m, "drain");
+            PUDDLE_CHANCE = num(m, "puddle_chance", 0.25, 0, 1); FLOOD_CHANCE = num(m, "flood_chance", 0.05, 0, 1);
+            SEEP = num(m, "seep_chance", 0.08, 0, 1); EVAP = num(m, "evaporate_chance", 0.01, 0, 1);
+            PUDDLE_SAMPLES = (int) num(m, "puddle_samples", 24, 0, 400); PUDDLE_RADIUS = (int) num(m, "puddle_radius", 32, 4, 64);
+            FLOOD_DEPTH = (int) num(m, "flood_depth", 3, 1, 8); SETTLE_PICKS = (int) num(m, "settle_picks", 30, 1, 400);
             SNOW_HEIGHT = (int) num(m, "snow_height", 4, 1, 8);
             AVALANCHE = bool(m, "avalanche"); FOOTPRINTS = bool(m, "footprints");
             AVALANCHE_CHANCE = num(m, "avalanche_chance", 0.08, 0, 1);
