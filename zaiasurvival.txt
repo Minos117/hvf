@@ -1,0 +1,2 @@
+thirst_minutes=1
+temp_speed=0.3

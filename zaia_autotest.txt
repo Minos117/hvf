@@ -1,0 +1,35 @@
+scene winter: creating test world
+joined world
+PASS winter: biome allows snow on 1962 of 2025 columns; coldEnoughToSnow=true precipitation=SNOW base temp=-0.3
+tick 200 game time 204 paused=false
+screenshot w01_snowfall_and_hud
+PASS footprints: snow layers along the walked line = 20, along an untouched line = 30
+tick 400 game time 404 paused=false
+screenshot w02_footprints_trail
+PASS torch: snow layers within 2 blocks of the torch 48 -> 21, farther ring 202 -> 204
+screenshot w03_torch_clears_snow
+screenshot w04a_avalanche_before
+tick 600 game time 604 paused=false
+INFO avalanche: tallest snow column on the lower steps = 9 layers (8 = one block)
+PASS avalanche: snow on the top step 84 -> 55, on the bottom step 281 -> 295 (should slide down)
+screenshot w04b_avalanche_after
+screenshot w05_pipboy_stat_temp_thirst_illness
+screenshot w05b_hud_cold_illness
+PASS medicine bandage: item registered=true, recipe loaded=true
+PASS medicine cold_medicine: item registered=true, recipe loaded=true
+PASS medicine charcoal_tablet: item registered=true, recipe loaded=true
+PASS medicine antibiotic: item registered=true, recipe loaded=true
+PASS medicine painkiller: item registered=true, recipe loaded=true
+PASS medicine rehydration_salts: item registered=true, recipe loaded=true
+tick 800 game time 760 paused=false
+screenshot w06_medicines_in_inventory
+PASS cure: bandage vs wound: sick before=true, after=false
+PASS cure: cold_medicine vs cold: sick before=true, after=false
+PASS cure: charcoal_tablet vs poison: sick before=true, after=false
+PASS cure: antibiotic vs infection: sick before=true, after=false
+PASS cure: painkiller vs pain: sick before=true, after=false
+PASS cure: rehydration_salts vs heat: sick before=true, after=false
+PASS cure: wrong medicine (painkiller on a wound) does nothing and is not used up
+PASS drinking from a water block: thirst 30.0 -> 39.0
+PASS room warmth: roofed room 4.75 C, + lit furnace 9.55 C, + campfire 17.95 C
+scene winter done
