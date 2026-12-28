@@ -51,7 +51,7 @@ public class Body {
         if (p.isCreative() || p.isSpectator()) {
             t.putFloat("temp", 37f);
             t.putFloat("thirst", 100f);
-            Net.CH.send(PacketDistributor.PLAYER.with(() -> p), new Net.Sync(37f, Climate.ambient(p), 100f, ""));
+            Net.CH.send(PacketDistributor.PLAYER.with(() -> p), new Net.Sync(37f, Climate.ambient(p), 100f, "", Pressure.depth(p)));
             return;
         }
         float temp = t.getFloat("temp"), thirst = t.getFloat("thirst");
@@ -85,7 +85,8 @@ public class Body {
         t.putFloat("temp", temp);
         t.putFloat("thirst", thirst);
         if (Cfg.ILLNESS) Illness.tick(p, temp, amb);
-        Net.CH.send(PacketDistributor.PLAYER.with(() -> p), new Net.Sync(temp, amb, thirst, Cfg.ILLNESS ? Illness.label(p) : ""));
+        int depth = Pressure.tick(p);
+        Net.CH.send(PacketDistributor.PLAYER.with(() -> p), new Net.Sync(temp, amb, thirst, Cfg.ILLNESS ? Illness.label(p) : "", depth));
     }
 
     static void effect(ServerPlayer p, MobEffect eff, int amp) {
@@ -117,7 +118,7 @@ public class Body {
             CompoundTag t = tag(p);
             t.putFloat("temp", 37f);
             t.putFloat("thirst", 70f);
-            t.remove("ill"); t.remove("chill"); t.remove("hot");
+            t.remove("ill"); t.remove("chill"); t.remove("hot"); t.remove("dmax"); t.remove("dts");
         }
     }
 

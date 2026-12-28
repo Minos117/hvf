@@ -18,16 +18,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Five illnesses in the spirit of Project Zomboid: cold (long chill), food poisoning (raw food, dirty water),
- * wound that turns into an infection if not bandaged, heatstroke (long overheating) and pain (big hits, hard falls).
+ * Six illnesses in the spirit of Project Zomboid: cold (long chill), food poisoning (raw food, dirty water),
+ * wound that turns into an infection if not bandaged, heatstroke (long overheating), pain (big hits, hard falls) and decompression sickness (surfacing too fast from deep water).
  * Each has a timer in seconds, stored under "ill" in the player's persistent data. Medicines are crafted items (see Med).
  */
 public final class Illness {
-    public static final String COLD = "cold", POISON = "poison", WOUND = "wound", INFECTION = "infection", HEAT = "heat", PAIN = "pain";
-    private static final String[] ALL = {COLD, POISON, WOUND, INFECTION, HEAT, PAIN};
+    public static final String COLD = "cold", POISON = "poison", WOUND = "wound", INFECTION = "infection", HEAT = "heat", PAIN = "pain", BENDS = "bends";
+    private static final String[] ALL = {COLD, POISON, WOUND, INFECTION, HEAT, PAIN, BENDS};
     private static final Map<String, String> NAME = Map.of(COLD, "Cold", POISON, "Food poisoning", WOUND, "Wound",
-            INFECTION, "Infection", HEAT, "Heatstroke", PAIN, "Pain");
-    private static final Map<String, Integer> SECONDS = Map.of(COLD, 600, POISON, 300, WOUND, 600, INFECTION, 1200, HEAT, 400, PAIN, 120);
+            INFECTION, "Infection", HEAT, "Heatstroke", PAIN, "Pain", BENDS, "Decompression sickness");
+    private static final Map<String, Integer> SECONDS = Map.of(COLD, 600, POISON, 300, WOUND, 600, INFECTION, 1200, HEAT, 400, PAIN, 120, BENDS, 600);
     /** chance of food poisoning from eating these */
     private static final Map<Item, Float> RAW = Map.ofEntries(
             Map.entry(Items.ROTTEN_FLESH, 0.7f), Map.entry(Items.CHICKEN, 0.45f), Map.entry(Items.SPIDER_EYE, 0.5f),
@@ -64,6 +64,16 @@ public final class Illness {
         return String.join(", ", l);
     }
 
+    /** icon ids for a HUD label such as "Cold, Wound" */
+    public static List<String> idsOf(String label) {
+        List<String> r = new ArrayList<>();
+        if (label == null || label.isEmpty()) return r;
+        for (String id : ALL) if (label.contains(NAME.get(id))) r.add(id);
+        return r;
+    }
+
+    public static String nameOf(String id) { return NAME.get(id); }
+
     static float thirstMul(ServerPlayer p) {
         float m = 1f;
         if (has(p, COLD)) m *= 1.3f;
@@ -90,7 +100,7 @@ public final class Illness {
         if (temp > 39.5f) hot++; else hot = Math.max(0, hot - 2);
         if (hot >= 30) { infect(p, HEAT); hot = 0; }
         t.putInt("hot", hot);
-        for (String id : new String[]{COLD, POISON, WOUND, INFECTION, HEAT, PAIN}) {
+        for (String id : ALL) {
             int v = il.getInt(id);
             if (v <= 0) continue;
             v -= id.equals(HEAT) && temp < 38f ? 3 : 1;
@@ -122,6 +132,12 @@ public final class Illness {
         }
         if (has(p, PAIN)) {
             Body.effect(p, MobEffects.MOVEMENT_SLOWDOWN, 0);
+        }
+        if (has(p, BENDS)) {
+            Body.effect(p, MobEffects.WEAKNESS, 0);
+            Body.effect(p, MobEffects.MOVEMENT_SLOWDOWN, 0);
+            if (n % 300 == 0) p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0, true, false, true));
+            if (n % 600 == 0) Body.hurt(p, p.damageSources().magic(), 1f);
         }
     }
 

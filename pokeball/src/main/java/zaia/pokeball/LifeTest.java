@@ -78,6 +78,7 @@ public final class LifeTest {
             case "winter" -> winter(mc, server, sp, sl);
             case "summer" -> summer(mc, server, sp, sl);
             case "rainy" -> rainy(mc, server, sp, sl);
+            case "dive" -> dive(mc, server, sp, sl);
             default -> autumn(mc, server, sp, sl);
         }
     }
@@ -312,6 +313,54 @@ public final class LifeTest {
         }));
         at(500, () -> shot(mc, "r02_crops_in_rain"));
         at(510, () -> finish(sp));
+    }
+
+    static ItemStack zs(String k) { return new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("zaiasurvival", k))); }
+
+    static void dive(Minecraft mc, MinecraftServer server, ServerPlayer sp, ServerLevel sl0) {
+        common(mc, server, sp, false, true);
+        at(40, () -> server.execute(() -> {
+            ServerLevel sl = sp.serverLevel();
+            int y0 = top(sl, 40, 40);
+            p1 = y0;
+            for (int y = y0; y <= y0 + 46; y++) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+                boolean wall = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+                sl.setBlock(new BlockPos(40 + dx, y, 40 + dz), wall ? Blocks.GLASS.defaultBlockState() : Blocks.WATER.defaultBlockState(), 2);
+            }
+            sp.getInventory().setItem(0, zs("depth_gauge"));
+            sp.setHealth(20f);
+            put(sp, 40.5, y0 + 1, 40.5, 0, 20);
+        }));
+        at(60, () -> server.execute(() -> { sp.setHealth(20f); p2 = 0; }));
+        at(140, () -> server.execute(() -> {
+            AutoTest.say((sp.getHealth() < 20f ? "PASS" : "FAIL") + " pressure: no gear, 4 s at the bottom, health 20 -> " + sp.getHealth());
+            p2 = (int) (20 - sp.getHealth());
+        }));
+        at(141, () -> shot(mc, "d01_deep_no_gear_gauge"));
+        at(150, () -> server.execute(() -> {
+            sp.getInventory().armor.set(3, zs("diving_helmet")); sp.getInventory().armor.set(2, zs("pressure_suit"));
+            sp.setHealth(20f); sp.setAirSupply(300);
+            put(sp, 40.5, p1 + 1, 40.5, 0, 20);
+        }));
+        at(230, () -> server.execute(() -> {
+            int lost = (int) (20 - sp.getHealth());
+            AutoTest.say((lost < p2 ? "PASS" : "FAIL") + " pressure suit + helmet: health lost " + lost + " versus " + p2 + " without gear; air " + sp.getAirSupply() + "/300");
+        }));
+        at(231, () -> shot(mc, "d02_deep_with_gear"));
+        at(240, () -> server.execute(() -> {
+            sp.getInventory().armor.set(3, ItemStack.EMPTY); sp.getInventory().armor.set(2, ItemStack.EMPTY);
+            sp.setHealth(20f); sp.setAirSupply(300);
+            put(sp, 40.5, p1 + 1, 40.5, 0, 20);
+        }));
+        at(300, () -> server.execute(() -> { sp.setHealth(20f); sp.setAirSupply(300); put(sp, 40.5, p1 + 42, 40.5, 0, 10); }));
+        at(380, () -> server.execute(() -> AutoTest.say((has(sp, "bends") ? "PASS" : "FAIL") + " bends: surfaced from about 44 blocks in a few seconds, decompression sickness = " + has(sp, "bends"))));
+        at(381, () -> { mc.options.hideGui = false; shot(mc, "d03_decompression_sickness_icon"); });
+        at(390, () -> server.execute(() -> {
+            var it = ForgeRegistries.ITEMS.getValue(new ResourceLocation("zaiasurvival", "decompression_tablet"));
+            it.finishUsingItem(new ItemStack(it), sp.serverLevel(), sp);
+            AutoTest.say((!has(sp, "bends") ? "PASS" : "FAIL") + " decompression tablet cures it");
+        }));
+        at(420, () -> finish(sp));
     }
 
     static void autumn(Minecraft mc, MinecraftServer server, ServerPlayer sp, ServerLevel sl0) {

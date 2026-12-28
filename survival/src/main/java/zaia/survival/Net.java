@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 public final class Net {
-    private static final String V = "2";
+    private static final String V = "3";
     public static final SimpleChannel CH = NetworkRegistry.newSimpleChannel(new ResourceLocation("zaiasurvival", "main"), () -> V, V::equals, V::equals);
 
     public static void init() {
@@ -22,11 +22,11 @@ public final class Net {
     }
 
     /** server -> client: body temperature, ambient temperature (both in C) and thirst 0..100 */
-    public record Sync(float temp, float ambient, float thirst, String ill) {
-        static void enc(Sync m, FriendlyByteBuf b) { b.writeFloat(m.temp); b.writeFloat(m.ambient); b.writeFloat(m.thirst); b.writeUtf(m.ill); }
-        static Sync dec(FriendlyByteBuf b) { return new Sync(b.readFloat(), b.readFloat(), b.readFloat(), b.readUtf(64)); }
+    public record Sync(float temp, float ambient, float thirst, String ill, int depth) {
+        static void enc(Sync m, FriendlyByteBuf b) { b.writeFloat(m.temp); b.writeFloat(m.ambient); b.writeFloat(m.thirst); b.writeUtf(m.ill); b.writeVarInt(m.depth); }
+        static Sync dec(FriendlyByteBuf b) { return new Sync(b.readFloat(), b.readFloat(), b.readFloat(), b.readUtf(96), b.readVarInt()); }
         static void handle(Sync m, Supplier<NetworkEvent.Context> c) {
-            c.get().enqueueWork(() -> { ClientBody.temp = m.temp; ClientBody.ambient = m.ambient; ClientBody.thirst = m.thirst; ClientBody.ill = m.ill; ClientBody.seen = true; });
+            c.get().enqueueWork(() -> { ClientBody.temp = m.temp; ClientBody.ambient = m.ambient; ClientBody.thirst = m.thirst; ClientBody.ill = m.ill; ClientBody.depth = m.depth; ClientBody.seen = true; });
             c.get().setPacketHandled(true);
         }
     }

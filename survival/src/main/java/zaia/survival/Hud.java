@@ -37,7 +37,27 @@ public final class Hud {
         g.fill(bx, h - 66, bx + bw, h - 60, 0xFF1B2A3A);
         g.fill(bx, h - 66, bx + Math.round(bw * fr), h - 60, wc);
         String ill = ClientBody.ill;
-        if (ill != null && !ill.isEmpty()) g.drawString(f, "ILL " + ill, 12, h - 94, 0xFFFF7070, true);
+        if (ill != null && !ill.isEmpty()) {
+            int ix = 12;
+            for (String id : Illness.idsOf(ill)) { icon(g, id, ix, h - 96); ix += 14; }
+            g.drawString(f, ill, ix + 2, h - 93, 0xFFFF7070, true);
+        }
+        if (gauge(mc) && ClientBody.depth > 0) g.drawString(f, "DEPTH " + ClientBody.depth + " m", 12, h - 110, depthColor(), true);
+    }
+
+    private static void icon(GuiGraphics g, String id, int x, int y) {
+        g.blit(new net.minecraft.resources.ResourceLocation("zaiasurvival", "textures/gui/ill/" + id + ".png"), x, y, 12, 12, 0f, 0f, 16, 16, 16, 16);
+    }
+
+    private static boolean gauge(Minecraft mc) {
+        var inv = mc.player.getInventory();
+        for (int i = 0; i < 9; i++) if (inv.getItem(i).is(ZaiaSurvival.GAUGE.get())) return true;
+        return mc.player.getOffhandItem().is(ZaiaSurvival.GAUGE.get());
+    }
+
+    private static int depthColor() {
+        int d = ClientBody.depth;
+        return d > Cfg.PRESSURE_START + 20 ? 0xFFFF5A4A : d > Cfg.PRESSURE_START ? 0xFFFFA040 : 0xFF7FC8FF;
     }
 
     static void render(ForgeGui gui, GuiGraphics g, float pt, int w, int h) {
@@ -56,7 +76,12 @@ public final class Hud {
             if (hgt > 0) g.fill(ix + 1, y + 8 - hgt, ix + 7, y + 8, fill);
         }
         String ill = ClientBody.ill;
-        if (ill != null && !ill.isEmpty()) g.drawString(mc.font, ill, x - 82 - mc.font.width(ill), y - 10, 0xFF7070, true);
+        if (ill != null && !ill.isEmpty()) {
+            int ix = x - 82 - mc.font.width(ill) - 3;
+            g.drawString(mc.font, ill, x - 82 - mc.font.width(ill), y - 10, 0xFF7070, true);
+            for (String id : Illness.idsOf(ill)) { ix -= 14; icon(g, id, ix, y - 12); }
+        }
+        if (gauge(mc) && ClientBody.depth > 0) g.drawString(mc.font, "DEPTH " + ClientBody.depth + " m", x - 82 - mc.font.width("DEPTH 00 m"), y - 22, depthColor(), true);
         String warn = ClientBody.temp < 35f ? "COLD" : ClientBody.temp > 38.5f ? "HOT" : null;
         if (warn != null) g.drawString(mc.font, warn, x - 82 - mc.font.width(warn), y, ClientBody.temp < 35f ? 0x7FC8FF : 0xFF9040, true);
     }

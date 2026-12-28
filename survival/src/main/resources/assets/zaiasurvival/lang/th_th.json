@@ -4,5 +4,9 @@
  "item.zaiasurvival.charcoal_tablet": "ยาถ่าน",
  "item.zaiasurvival.antibiotic": "ยาปฏิชีวนะ",
  "item.zaiasurvival.painkiller": "ยาแก้ปวด",
- "item.zaiasurvival.rehydration_salts": "เกลือแร่"
+ "item.zaiasurvival.rehydration_salts": "เกลือแร่",
+ "item.zaiasurvival.diving_helmet": "หมวกดำน้ำ",
+ "item.zaiasurvival.pressure_suit": "ชุดกันแรงดัน",
+ "item.zaiasurvival.depth_gauge": "เกจวัดความลึก",
+ "item.zaiasurvival.decompression_tablet": "ยาลดความดัน"
 }

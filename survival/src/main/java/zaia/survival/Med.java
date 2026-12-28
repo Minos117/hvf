@@ -36,6 +36,7 @@ public class Med extends Item {
                 case "charcoal_tablet" -> Illness.cure(p, Illness.POISON);
                 case "antibiotic" -> { boolean a = Illness.cure(p, Illness.INFECTION); boolean b = Illness.cure(p, Illness.WOUND); yield a || b; }
                 case "painkiller" -> Illness.cure(p, Illness.PAIN);
+                case "decompression_tablet" -> Illness.cure(p, Illness.BENDS);
                 case "rehydration_salts" -> { Illness.cure(p, Illness.HEAT); Body.addThirst(p, 30f); yield true; }
                 default -> false;
             };

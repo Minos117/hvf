@@ -4,5 +4,9 @@
  "item.zaiasurvival.charcoal_tablet": "Charcoal Tablet",
  "item.zaiasurvival.antibiotic": "Antibiotic",
  "item.zaiasurvival.painkiller": "Painkiller",
- "item.zaiasurvival.rehydration_salts": "Rehydration Salts"
+ "item.zaiasurvival.rehydration_salts": "Rehydration Salts",
+ "item.zaiasurvival.diving_helmet": "Diving Helmet",
+ "item.zaiasurvival.pressure_suit": "Pressure Suit",
+ "item.zaiasurvival.depth_gauge": "Depth Gauge",
+ "item.zaiasurvival.decompression_tablet": "Decompression Tablet"
 }

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [winter, summer, rainy, autumn]
+        scene: [winter, summer, rainy, autumn, dive]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
