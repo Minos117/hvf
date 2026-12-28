@@ -29,15 +29,15 @@ public final class Hud {
         boolean cold = ClientBody.temp < 35f, hot = ClientBody.temp > 38.5f;
         int tc = cold ? 0xFF7FC8FF : hot ? 0xFFFF9040 : 0xFF4CFF7A;
         String t = String.format(java.util.Locale.ROOT, "TEMP %.1f C", ClientBody.temp) + (cold ? "  COLD" : hot ? "  HOT" : "");
-        g.drawString(f, t, 12, h - 48, tc, true);
+        g.drawString(f, t, 12, h - 80, tc, true);
         float fr = Math.max(0f, Math.min(1f, ClientBody.thirst / 100f));
         int wc = fr < 0.2f ? 0xFFE06030 : 0xFF3A8DFF;
-        g.drawString(f, "WATER", 12, h - 38, wc, true);
+        g.drawString(f, "WATER", 12, h - 68, wc, true);
         int bx = 12 + f.width("WATER ") + 2, bw = 60;
-        g.fill(bx, h - 36, bx + bw, h - 31, 0xFF1B2A3A);
-        g.fill(bx, h - 36, bx + Math.round(bw * fr), h - 31, wc);
+        g.fill(bx, h - 66, bx + bw, h - 60, 0xFF1B2A3A);
+        g.fill(bx, h - 66, bx + Math.round(bw * fr), h - 60, wc);
         String ill = ClientBody.ill;
-        if (ill != null && !ill.isEmpty()) g.drawString(f, "ILL " + ill, 12, h - 68, 0xFFFF7070, true);
+        if (ill != null && !ill.isEmpty()) g.drawString(f, "ILL " + ill, 12, h - 94, 0xFFFF7070, true);
     }
 
     static void render(ForgeGui gui, GuiGraphics g, float pt, int w, int h) {
