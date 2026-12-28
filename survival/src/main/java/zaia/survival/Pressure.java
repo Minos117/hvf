@@ -18,9 +18,14 @@ final class Pressure {
     static int depth(ServerPlayer p) {
         if (!p.isEyeInFluid(FluidTags.WATER)) return 0;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(p.getX(), p.getEyeY(), p.getZ());
-        int d = 0;
-        while (d < 90 && p.level().getFluidState(m).is(FluidTags.WATER)) { m.move(0, 1, 0); d++; }
-        return d;
+        int d = 0, top = 0;
+        while (d < 90) { // look through rock ledges, stop at open air, so overhangs do not fake a shallow dive
+            var st = p.level().getBlockState(m);
+            if (p.level().getFluidState(m).is(FluidTags.WATER)) top = d + 1;
+            else if (st.isAir()) break;
+            m.move(0, 1, 0); d++;
+        }
+        return top;
     }
 
     static boolean helmet(ServerPlayer p) { return p.getItemBySlot(EquipmentSlot.HEAD).is(ZaiaSurvival.HELMET.get()); }
@@ -37,12 +42,12 @@ final class Pressure {
         float prot = protection(p);
         boolean helmet = helmet(p);
         int start = (int) Cfg.PRESSURE_START;
-        if (depth > 0 && helmet && p.getAirSupply() < p.getMaxAirSupply()) p.setAirSupply(Math.min(p.getMaxAirSupply(), p.getAirSupply() + 14)); // slower drain
+        if (depth > 0 && helmet && !net.minecraft.world.effect.MobEffectUtil.hasWaterBreathing(p) && p.getAirSupply() < p.getMaxAirSupply()) p.setAirSupply(Math.min(p.getMaxAirSupply(), p.getAirSupply() + 14)); // slower drain
         int sec = t.getInt("psec") + 1;
         t.putInt("psec", sec);
         if (depth > start) {
             float over = depth - start;
-            if (!helmet) p.setAirSupply(Math.max(-19, p.getAirSupply() - 20)); // twice the air use
+            if (!helmet && !net.minecraft.world.effect.MobEffectUtil.hasWaterBreathing(p)) p.setAirSupply(Math.max(-19, p.getAirSupply() - 20)); // twice the air use
             if (sec % 2 == 0) {
                 float dmg = (0.5f + over / 10f) * (1f - prot);
                 if (dmg >= 0.5f) Body.hurt(p, p.damageSources().generic(), dmg);
@@ -53,9 +58,9 @@ final class Pressure {
         } else if (depth == 0) t.putBoolean("pwarn", false);
         // surfacing too fast from deep water: decompression sickness
         int dmax = t.getInt("dmax"), dts = t.getInt("dts");
-        if (depth >= dmax) { dmax = depth; dts = 0; }
+        if (depth >= dmax) { dmax = depth; dts = 0; t.putDouble("dy", p.getY()); }
         else if (++dts > 10) { dmax = depth; dts = 0; }
-        if (Cfg.ILLNESS && dmax >= 30 && depth <= dmax - 25 && dts <= 10) {
+        if (Cfg.ILLNESS && dmax >= 30 && depth <= dmax - 25 && p.getY() >= t.getDouble("dy") + 20 && dts <= 10) {
             if (p.getRandom().nextFloat() < 1f - prot) Illness.infect(p, Illness.BENDS);
             dmax = depth; dts = 0;
         }

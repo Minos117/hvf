@@ -51,6 +51,7 @@ public class Body {
         if (p.isCreative() || p.isSpectator()) {
             t.putFloat("temp", 37f);
             t.putFloat("thirst", 100f);
+            t.remove("dmax"); t.remove("dts");
             Net.CH.send(PacketDistributor.PLAYER.with(() -> p), new Net.Sync(37f, Climate.ambient(p), 100f, "", Pressure.depth(p)));
             return;
         }
@@ -95,7 +96,8 @@ public class Body {
 
     /** like starvation: never kills on easy/normal, can kill on hard */
     static void hurt(ServerPlayer p, DamageSource src, float amt) {
-        if (p.getHealth() > 2f || p.level().getDifficulty() == Difficulty.HARD) p.hurt(src, amt);
+        if (p.level().getDifficulty() == Difficulty.HARD) p.hurt(src, amt);
+        else if (p.getHealth() > 2f) p.hurt(src, Math.min(amt, p.getHealth() - 1f));
     }
 
     static void addThirst(ServerPlayer p, float n) {
