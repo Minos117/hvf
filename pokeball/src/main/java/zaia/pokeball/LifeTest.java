@@ -392,8 +392,17 @@ public final class LifeTest {
             AutoTest.say("hollows built, ground y=" + g + ", raining=" + sl.isRaining());
         }));
         at(45, () -> mc.options.hideGui = true);
-        for (int k = 50; k < 520; k += 40) at(k, () -> server.execute(() -> sp.serverLevel().setWeatherParameters(0, 1000000, true, false)));
+        for (int k = 50; k < 300; k += 40) at(k, () -> server.execute(() -> sp.serverLevel().setWeatherParameters(0, 1000000, true, false)));
         at(60, () -> shot(mc, "f01_dry_hollows"));
+        at(300, () -> server.execute(() -> {
+            ServerLevel sl = sp.serverLevel();
+            int a = wet(sl, -12, 30), b = wet(sl, 0, 30), c = wet(sl, 12, 30);
+            AutoTest.say((a >= 9 ? "PASS" : "FAIL") + " puddles: stone hollow A holds " + a + " water blocks while raining (B=" + b + ", C=" + c + ")");
+            AutoTest.say((a > 9 ? "PASS" : "FAIL") + " flood: A rose over the rim, " + a + " blocks (a one-deep hollow alone holds 9)");
+            put(sp, 0.5, p1 + 14, 12.5, 0, 55);
+            sl.setWeatherParameters(1000000, 0, false, false);
+        }));
+        at(305, () -> shot(mc, "f02_puddles_and_flood"));
         at(500, () -> server.execute(() -> {
             ServerLevel sl = sp.serverLevel();
             int a = wet(sl, -12, 30), b = wet(sl, 0, 30), c = wet(sl, 12, 30);
@@ -408,13 +417,11 @@ public final class LifeTest {
                 var g2 = cc.getDeclaredField("PUDDLE_SAMPLES"); g2.setAccessible(true);
                 AutoTest.say("diag Cfg.PUDDLES=" + f.get(null) + " samples=" + g2.get(null));
             } catch (Throwable ex) { AutoTest.say("diag err " + ex); }
-            AutoTest.say((a >= 9 ? "PASS" : "FAIL") + " puddles: stone hollow A holds " + a + " water blocks after rain");
-            AutoTest.say((b < a ? "PASS" : "FAIL") + " drain: hollow B with iron bars holds " + b + " (less than A)");
+            AutoTest.say("after the rain stopped: A=" + a + " B=" + b + " C=" + c);
+            AutoTest.say((b < a ? "PASS" : "FAIL") + " drain: hollow B with iron bars holds " + b + " (less than A=" + a + ")");
             AutoTest.say((c < a ? "PASS" : "FAIL") + " soil: hollow C with dirt floor holds " + c + " (soaks in, less than A)");
-            AutoTest.say((a > 9 ? "PASS" : "FAIL") + " flood: A overflowed the rim, water blocks around it " + a + " (a one-deep hollow alone holds 9)");
-            put(sp, 0.5, p1 + 14, 12.5, 0, 55);
         }));
-        at(520, () -> shot(mc, "f02_puddles_and_flood"));
+        at(520, () -> shot(mc, "f03_after_rain_drained"));
         // rain stops: stone puddle evaporates slowly, squeegee clears it
         at(530, () -> server.execute(() -> {
             ServerLevel sl = sp.serverLevel();
