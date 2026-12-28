@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [winter, summer, rainy, autumn, dive]
+        scene: [winter, summer, rainy, autumn, dive, flood]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -38,7 +38,8 @@ jobs:
         run: |
           mkdir -p pokeball/run/config
           printf 'onboardAccessibility:false\ntutorialStep:none\nrenderDistance:6\nsimulationDistance:6\npauseOnLostFocus:false\nnarrator:0\njoinedFirstServer:true\nskipMultiplayerWarning:true\ngraphicsMode:1\nmaxFps:30\nguiScale:2\nsoundCategory_master:0.0\n' > pokeball/run/options.txt
-          printf 'force_season=${{ matrix.scene }}\nsamples=40\nleaf_samples=10\nradius=24\navalanche_chance=1.0\ngrow_chance=1.0\ndry_chance=0.5\nrain_cancel=1.0\n' > pokeball/run/config/zaiaseason.txt
+          FS=${{ matrix.scene }}; [ "$FS" = dive ] && FS=summer; [ "$FS" = flood ] && FS=rainy
+          printf "force_season=$FS\nsamples=40\nleaf_samples=10\nradius=24\navalanche_chance=1.0\ngrow_chance=1.0\ndry_chance=0.5\nrain_cancel=1.0\npuddle_samples=200\npuddle_radius=14\npuddle_chance=1.0\nflood_chance=1.0\nseep_chance=0.1\nsettle_picks=100\n" > pokeball/run/config/zaiaseason.txt
           printf 'thirst_minutes=1\ntemp_speed=0.3\n' > pokeball/run/config/zaiasurvival.txt
       - name: Run Minecraft scene
         env: { ZAIA_AUTOTEST: '1', ZAIA_AUTOTEST_SCENE: '${{ matrix.scene }}', LIBGL_ALWAYS_SOFTWARE: '1' }

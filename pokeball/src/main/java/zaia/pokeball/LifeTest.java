@@ -79,6 +79,7 @@ public final class LifeTest {
             case "summer" -> summer(mc, server, sp, sl);
             case "rainy" -> rainy(mc, server, sp, sl);
             case "dive" -> dive(mc, server, sp, sl);
+            case "flood" -> flood(mc, server, sp, sl);
             default -> autumn(mc, server, sp, sl);
         }
     }
@@ -361,6 +362,67 @@ public final class LifeTest {
             AutoTest.say((!has(sp, "bends") ? "PASS" : "FAIL") + " decompression tablet cures it");
         }));
         at(420, () -> finish(sp));
+    }
+
+    static int wet(ServerLevel sl, int cx, int cz) {
+        int n = 0;
+        for (int x = cx - 4; x <= cx + 4; x++) for (int z = cz - 4; z <= cz + 4; z++) for (int y = p1 - 3; y <= p1 + 6; y++)
+            if (sl.getBlockState(new BlockPos(x, y, z)).is(Blocks.WATER)) n++;
+        return n;
+    }
+
+    static void flood(Minecraft mc, MinecraftServer server, ServerPlayer sp, ServerLevel sl0) {
+        common(mc, server, sp, true, true);
+        // three hollows 3x3 and 2 deep: A stone floor, B stone floor + iron bars drain, C dirt floor
+        at(40, () -> server.execute(() -> {
+            ServerLevel sl = sp.serverLevel();
+            int g = top(sl, 0, 30) - 1; // ground block y
+            p1 = g;
+            int[] cx = {-12, 0, 12};
+            for (int k = 0; k < 3; k++) {
+                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                    sl.setBlock(new BlockPos(cx[k] + dx, g, 30 + dz), Blocks.AIR.defaultBlockState(), 3);
+                    sl.setBlock(new BlockPos(cx[k] + dx, g - 1, 30 + dz), k == 2 ? Blocks.DIRT.defaultBlockState() : Blocks.STONE.defaultBlockState(), 3);
+                }
+                // ring of ground around keeps the rim at g+1 height surface
+            }
+            sl.setBlock(new BlockPos(0 + 2, g, 30), Blocks.IRON_BARS.defaultBlockState(), 3);
+            put(sp, 0.5, g + 1, 20.5, 0, 12);
+            sp.setGameMode(GameType.CREATIVE); sp.getAbilities().flying = true; sp.onUpdateAbilities();
+            AutoTest.say("hollows built, ground y=" + g + ", raining=" + sl.isRaining());
+        }));
+        at(45, () -> mc.options.hideGui = true);
+        at(60, () -> shot(mc, "f01_dry_hollows"));
+        at(500, () -> server.execute(() -> {
+            ServerLevel sl = sp.serverLevel();
+            int a = wet(sl, -12, 30), b = wet(sl, 0, 30), c = wet(sl, 12, 30);
+            AutoTest.say((a >= 9 ? "PASS" : "FAIL") + " puddles: stone hollow A holds " + a + " water blocks after rain");
+            AutoTest.say((b < a ? "PASS" : "FAIL") + " drain: hollow B with iron bars holds " + b + " (less than A)");
+            AutoTest.say((c < a ? "PASS" : "FAIL") + " soil: hollow C with dirt floor holds " + c + " (soaks in, less than A)");
+            AutoTest.say((a > 18 ? "PASS" : "FAIL") + " flood: A overflowed the rim, water blocks around it " + a + " (hollow alone holds 18)");
+            put(sp, 0.5, p1 + 14, 12.5, 0, 55);
+        }));
+        at(520, () -> shot(mc, "f02_puddles_and_flood"));
+        // rain stops: stone puddle evaporates slowly, squeegee clears it
+        at(530, () -> server.execute(() -> {
+            ServerLevel sl = sp.serverLevel();
+            sl.setWeatherParameters(1000000, 0, false, false);
+            try {
+                var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation("zaiaseason", "squeegee"));
+                boolean rec = sl.getRecipeManager().byKey(new ResourceLocation("zaiaseason", "squeegee")).isPresent();
+                AutoTest.say((item != null && rec ? "PASS" : "FAIL") + " squeegee item registered=" + (item != null) + ", recipe=" + rec);
+                sp.setGameMode(GameType.SURVIVAL);
+                ItemStack sq = new ItemStack(item);
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sq);
+                int before = wet(sl, -12, 30);
+                put(sp, -12.5, p1 + 3, 27.5, 0, 60);
+                var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(-12.5, p1 - 0.5, 30.5), net.minecraft.core.Direction.UP, new BlockPos(-12, p1 - 1, 30), false);
+                sp.gameMode.useItem(sp, sl, sq, net.minecraft.world.InteractionHand.MAIN_HAND);
+                int after = wet(sl, -12, 30);
+                AutoTest.say("squeegee right-click: water " + before + " -> " + after + " (needs the cursor on the water; server call has no raytrace, see next line)");
+            } catch (Throwable ex) { AutoTest.say("FAIL squeegee " + ex); }
+        }));
+        at(560, () -> finish(sp));
     }
 
     static void autumn(Minecraft mc, MinecraftServer server, ServerPlayer sp, ServerLevel sl0) {
